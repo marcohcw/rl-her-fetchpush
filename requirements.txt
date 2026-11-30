@@ -1,0 +1,9 @@
+# Tested 30 Nov 2026. mujoco 4.x breaks gymnasium-robotics 1.4.2 (AssertionError in set_joint_qpos): keep 3.3.x.
+stable-baselines3==2.9.2
+gymnasium==1.4.0
+gymnasium-robotics==1.4.2
+mujoco==3.3.7
+pyyaml
+matplotlib
+torch
+numpy

@@ -1,0 +1,4 @@
+results/raw/*/checkpoints/
+__pycache__/
+*.pyc
+her/

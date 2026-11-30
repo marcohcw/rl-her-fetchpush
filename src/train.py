@@ -1,0 +1,77 @@
+"""Train SAC (with or without HER) on a Gymnasium-Robotics Fetch task.
+
+Usage:  python src/train.py --config configs/baseline_her.yaml --seed 0
+
+Each run writes to results/raw/<run_name>_s<seed>/:
+  run_info.json      config, seed, package versions, hardware
+  evaluations.npz    timesteps, returns and per-episode successes at every evaluation
+  checkpoints/       model snapshots, so every condition can be compared at the same step count
+  timing.json        wall-clock time and steps/s
+"""
+import argparse, json, os, platform, sys, time
+
+import gymnasium as gym
+import gymnasium_robotics
+import numpy as np
+import stable_baselines3
+import torch
+import yaml
+from stable_baselines3 import SAC, HerReplayBuffer
+from stable_baselines3.common.callbacks import CallbackList, CheckpointCallback, EvalCallback
+from stable_baselines3.common.monitor import Monitor
+
+gym.register_envs(gymnasium_robotics)
+
+p = argparse.ArgumentParser()
+p.add_argument("--config", required=True)
+p.add_argument("--seed", type=int, required=True)
+p.add_argument("--steps", type=int, default=None, help="override total_steps (for quick tests only)")
+a = p.parse_args()
+
+cfg = yaml.safe_load(open(a.config))
+if a.steps:
+    cfg["total_steps"] = a.steps
+out = os.path.join("results", "raw", f"{cfg['run_name']}_s{a.seed}")
+os.makedirs(out, exist_ok=True)
+
+torch.set_num_threads(cfg.get("torch_threads", 1))  # 1 thread per run lets several seeds run in parallel
+
+info = dict(
+    config=cfg, config_file=a.config, seed=a.seed, started=time.strftime("%Y-%m-%d %H:%M:%S"),
+    versions=dict(python=sys.version.split()[0], stable_baselines3=stable_baselines3.__version__,
+                  gymnasium=gym.__version__, gymnasium_robotics=gymnasium_robotics.__version__,
+                  torch=torch.__version__, numpy=np.__version__),
+    hardware=dict(platform=platform.platform(), processor=platform.processor(), cpu_count=os.cpu_count(),
+                  cuda=torch.cuda.is_available()),
+)
+json.dump(info, open(f"{out}/run_info.json", "w"), indent=2)
+
+env = Monitor(gym.make(cfg["env"]), info_keywords=("is_success",))
+eval_env = Monitor(gym.make(cfg["env"]), info_keywords=("is_success",))
+
+kwargs = dict(
+    buffer_size=cfg["buffer_size"], batch_size=cfg["batch_size"], gamma=cfg["gamma"],
+    learning_rate=cfg["learning_rate"], tau=cfg["tau"], learning_starts=cfg["learning_starts"],
+    policy_kwargs=dict(net_arch=cfg["net_arch"]), device=cfg.get("device", "auto"),
+)
+if cfg["use_her"]:
+    kwargs.update(replay_buffer_class=HerReplayBuffer,
+                  replay_buffer_kwargs=dict(goal_selection_strategy=cfg["her_strategy"],
+                                            n_sampled_goal=cfg["her_n_sampled_goal"]))
+model = SAC("MultiInputPolicy", env, seed=a.seed, verbose=0, **kwargs)
+
+callbacks = CallbackList([
+    EvalCallback(eval_env, eval_freq=cfg["eval_freq"], n_eval_episodes=cfg["eval_episodes"],
+                 log_path=out, deterministic=True, verbose=1),
+    CheckpointCallback(save_freq=cfg["checkpoint_freq"], save_path=f"{out}/checkpoints", name_prefix="model"),
+])
+
+t0 = time.time()
+try:
+    model.learn(total_timesteps=cfg["total_steps"], callback=callbacks)
+finally:  # also runs if you stop it with Ctrl+C, so timing is always recorded
+    dt = time.time() - t0
+    steps = model.num_timesteps
+    json.dump(dict(steps_done=steps, wall_clock_hours=dt / 3600, steps_per_s=steps / max(dt, 1)),
+              open(f"{out}/timing.json", "w"), indent=2)
+    print(f"{out}: {steps} steps in {dt/3600:.2f} h ({steps/max(dt,1):.1f} steps/s)")
