@@ -1,4 +1,4 @@
-"""Train SAC (with or without HER) on a Gymnasium-Robotics Fetch task.
+"""Train SAC or TQC (with or without HER) on a Gymnasium-Robotics Fetch task.
 
 Usage:  python src/train.py --config configs/baseline_her.yaml --seed 0
 
@@ -16,9 +16,13 @@ import numpy as np
 import stable_baselines3
 import torch
 import yaml
+from sb3_contrib import TQC
 from stable_baselines3 import SAC, HerReplayBuffer
 from stable_baselines3.common.callbacks import CallbackList, CheckpointCallback, EvalCallback
 from stable_baselines3.common.monitor import Monitor
+
+sys.path.insert(0, os.path.dirname(__file__))
+from wrappers import make_env  # noqa: E402
 
 gym.register_envs(gymnasium_robotics)
 
@@ -46,8 +50,10 @@ info = dict(
 )
 json.dump(info, open(f"{out}/run_info.json", "w"), indent=2)
 
-env = Monitor(gym.make(cfg["env"]), info_keywords=("is_success",))
-eval_env = Monitor(gym.make(cfg["env"]), info_keywords=("is_success",))
+# training env may randomise dynamics; the learning-curve eval env always uses default dynamics
+env = Monitor(make_env(cfg, seed=a.seed), info_keywords=("is_success",))
+eval_cfg = {k: v for k, v in cfg.items() if k != "domain_randomisation"}
+eval_env = Monitor(make_env(eval_cfg), info_keywords=("is_success",))
 
 kwargs = dict(
     buffer_size=cfg["buffer_size"], batch_size=cfg["batch_size"], gamma=cfg["gamma"],
@@ -58,7 +64,12 @@ if cfg["use_her"]:
     kwargs.update(replay_buffer_class=HerReplayBuffer,
                   replay_buffer_kwargs=dict(goal_selection_strategy=cfg["her_strategy"],
                                             n_sampled_goal=cfg["her_n_sampled_goal"]))
-model = SAC("MultiInputPolicy", env, seed=a.seed, verbose=0, **kwargs)
+algo = cfg.get("algo", "sac").lower()
+if algo == "tqc":  # Truncated Quantile Critics (Kuznetsov et al., 2020): the zoo's tuned choice for Fetch tasks
+    kwargs["policy_kwargs"]["n_critics"] = cfg.get("n_critics", 2)
+    model = TQC("MultiInputPolicy", env, seed=a.seed, verbose=0, **kwargs)
+else:
+    model = SAC("MultiInputPolicy", env, seed=a.seed, verbose=0, **kwargs)
 
 callbacks = CallbackList([
     EvalCallback(eval_env, eval_freq=cfg["eval_freq"], n_eval_episodes=cfg["eval_episodes"],
