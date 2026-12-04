@@ -75,7 +75,7 @@ def make_env(cfg, seed=None, mass_scale=1.0, friction_scale=1.0):
     dr = cfg.get("domain_randomisation")
     if dr:
         env = DynamicsWrapper(env, mass_range=dr["mass_range"], friction_range=dr["friction_range"], seed=seed)
-    else:
+    elif mass_scale != 1.0 or friction_scale != 1.0:  # default dynamics need no wrapper (and Reach has no block)
         env = DynamicsWrapper(env, mass_scale=mass_scale, friction_scale=friction_scale)
     if cfg.get("history", 1) > 1:
         env = HistoryWrapper(env, k=cfg["history"])
