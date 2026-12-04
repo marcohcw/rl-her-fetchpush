@@ -1,4 +1,4 @@
-"""Train SAC or TQC (with or without HER) on a Gymnasium-Robotics Fetch task.
+"""Train DDPG, SAC or TQC (with or without HER) on a Gymnasium-Robotics Fetch task.
 
 Usage:  python src/train.py --config configs/baseline_her.yaml --seed 0
 
@@ -17,7 +17,9 @@ import stable_baselines3
 import torch
 import yaml
 from sb3_contrib import TQC
-from stable_baselines3 import SAC, HerReplayBuffer
+from stable_baselines3 import DDPG, SAC, HerReplayBuffer
+from stable_baselines3.common.noise import NormalActionNoise
+from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 from stable_baselines3.common.callbacks import CallbackList, CheckpointCallback, EvalCallback
 from stable_baselines3.common.monitor import Monitor
 
@@ -54,18 +56,30 @@ json.dump(info, open(f"{out}/run_info.json", "w"), indent=2)
 env = Monitor(make_env(cfg, seed=a.seed), info_keywords=("is_success",))
 eval_cfg = {k: v for k, v in cfg.items() if k != "domain_randomisation"}
 eval_env = Monitor(make_env(eval_cfg), info_keywords=("is_success",))
+if cfg.get("normalize"):  # running mean/std normalisation of observations and goals, as in the HER paper (clip 5)
+    env = VecNormalize(DummyVecEnv([lambda: env]), norm_obs=True, norm_reward=False, clip_obs=5.0)
+    eval_env = VecNormalize(DummyVecEnv([lambda: eval_env]), norm_obs=True, norm_reward=False, clip_obs=5.0,
+                            training=False)
 
 kwargs = dict(
     buffer_size=cfg["buffer_size"], batch_size=cfg["batch_size"], gamma=cfg["gamma"],
     learning_rate=cfg["learning_rate"], tau=cfg["tau"], learning_starts=cfg["learning_starts"],
     policy_kwargs=dict(net_arch=cfg["net_arch"]), device=cfg.get("device", "auto"),
 )
+if "train_freq" in cfg:  # e.g. [2, "episode"]: collect 2 episodes, then do gradient_steps updates
+    kwargs["train_freq"] = tuple(cfg["train_freq"])
+if "gradient_steps" in cfg:
+    kwargs["gradient_steps"] = cfg["gradient_steps"]
 if cfg["use_her"]:
     kwargs.update(replay_buffer_class=HerReplayBuffer,
                   replay_buffer_kwargs=dict(goal_selection_strategy=cfg["her_strategy"],
                                             n_sampled_goal=cfg["her_n_sampled_goal"]))
 algo = cfg.get("algo", "sac").lower()
-if algo == "tqc":  # Truncated Quantile Critics (Kuznetsov et al., 2020): the zoo's tuned choice for Fetch tasks
+if algo == "ddpg":  # the algorithm used in the original HER paper
+    n_act = env.action_space.shape[0]
+    noise = NormalActionNoise(mean=np.zeros(n_act), sigma=cfg.get("action_noise", 0.2) * np.ones(n_act))
+    model = DDPG("MultiInputPolicy", env, seed=a.seed, verbose=0, action_noise=noise, **kwargs)
+elif algo == "tqc":  # Truncated Quantile Critics (Kuznetsov et al., 2020): the zoo's tuned choice for Fetch tasks
     kwargs["policy_kwargs"]["n_critics"] = cfg.get("n_critics", 2)
     model = TQC("MultiInputPolicy", env, seed=a.seed, verbose=0, **kwargs)
 else:
@@ -74,7 +88,8 @@ else:
 callbacks = CallbackList([
     EvalCallback(eval_env, eval_freq=cfg["eval_freq"], n_eval_episodes=cfg["eval_episodes"],
                  log_path=out, deterministic=True, verbose=1),
-    CheckpointCallback(save_freq=cfg["checkpoint_freq"], save_path=f"{out}/checkpoints", name_prefix="model"),
+    CheckpointCallback(save_freq=cfg["checkpoint_freq"], save_path=f"{out}/checkpoints", name_prefix="model",
+                       save_vecnormalize=bool(cfg.get("normalize"))),
 ])
 
 t0 = time.time()
