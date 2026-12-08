@@ -1,0 +1,315 @@
+AdroitHandRelocateDense-v1, AdroitHandHammerDense-v1, AdroitHandDoorDense-v1 environment's reward functions were updated in v1.2.1 without an environment version update. Therefore, use gymnasium-robotics==1.2.0 for v1 reproducibility or use v2 in gymnasium-robotics>=1.4.3. See https://github.com/Farama-Foundation/Gymnasium-Robotics/pull/220 for more details
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796601619.013796      76 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796601636.554613      76 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Eval num_timesteps=10000, episode_reward=-8.69 +/- 4.47
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+New best mean reward!
+Eval num_timesteps=20000, episode_reward=-8.60 +/- 4.35
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+New best mean reward!
+Eval num_timesteps=30000, episode_reward=-9.25 +/- 4.35
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=40000, episode_reward=-11.93 +/- 4.47
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=50000, episode_reward=-8.64 +/- 3.71
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=60000, episode_reward=-8.32 +/- 3.50
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+New best mean reward!
+Eval num_timesteps=70000, episode_reward=-7.86 +/- 4.44
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+New best mean reward!
+Eval num_timesteps=80000, episode_reward=-5.71 +/- 3.88
+Episode length: 50.00 +/- 0.00
+Success rate: 35.00%
+New best mean reward!
+Eval num_timesteps=90000, episode_reward=-9.65 +/- 3.85
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=100000, episode_reward=-7.94 +/- 3.93
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=110000, episode_reward=-9.02 +/- 4.89
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=120000, episode_reward=-8.85 +/- 4.11
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=130000, episode_reward=-8.05 +/- 3.57
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=140000, episode_reward=-9.28 +/- 4.07
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=150000, episode_reward=-8.79 +/- 3.77
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=160000, episode_reward=-6.44 +/- 3.66
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=170000, episode_reward=-9.37 +/- 3.63
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=180000, episode_reward=-8.31 +/- 3.04
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=190000, episode_reward=-8.69 +/- 3.43
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=200000, episode_reward=-8.46 +/- 3.25
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=210000, episode_reward=-10.02 +/- 3.28
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=220000, episode_reward=-9.52 +/- 3.77
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=230000, episode_reward=-7.95 +/- 4.03
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=240000, episode_reward=-8.67 +/- 4.61
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=250000, episode_reward=-8.84 +/- 4.82
+Episode length: 50.00 +/- 0.00
+Success rate: 20.00%
+Eval num_timesteps=260000, episode_reward=-7.99 +/- 3.52
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=270000, episode_reward=-8.57 +/- 3.31
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=280000, episode_reward=-8.79 +/- 4.12
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=290000, episode_reward=-8.59 +/- 3.82
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=300000, episode_reward=-8.50 +/- 3.88
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=310000, episode_reward=-8.51 +/- 4.27
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=320000, episode_reward=-9.40 +/- 3.62
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=330000, episode_reward=-7.44 +/- 4.27
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=340000, episode_reward=-8.23 +/- 2.89
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=350000, episode_reward=-8.16 +/- 5.22
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=360000, episode_reward=-9.86 +/- 3.60
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=370000, episode_reward=-7.03 +/- 3.22
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=380000, episode_reward=-10.65 +/- 3.34
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=390000, episode_reward=-8.19 +/- 4.29
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=400000, episode_reward=-8.47 +/- 3.14
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=410000, episode_reward=-9.23 +/- 4.11
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=420000, episode_reward=-8.61 +/- 3.49
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=430000, episode_reward=-8.34 +/- 3.29
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=440000, episode_reward=-10.75 +/- 2.82
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=450000, episode_reward=-9.26 +/- 4.19
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=460000, episode_reward=-8.38 +/- 3.44
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=470000, episode_reward=-8.04 +/- 3.60
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=480000, episode_reward=-8.27 +/- 3.22
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=490000, episode_reward=-8.74 +/- 3.09
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=500000, episode_reward=-8.70 +/- 4.69
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=510000, episode_reward=-8.27 +/- 4.28
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=520000, episode_reward=-8.87 +/- 4.82
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=530000, episode_reward=-8.18 +/- 3.22
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=540000, episode_reward=-8.71 +/- 4.32
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=550000, episode_reward=-9.58 +/- 3.63
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=560000, episode_reward=-9.27 +/- 3.51
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=570000, episode_reward=-7.71 +/- 4.02
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=580000, episode_reward=-7.51 +/- 3.50
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=590000, episode_reward=-7.27 +/- 3.10
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=600000, episode_reward=-9.36 +/- 3.50
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=610000, episode_reward=-8.47 +/- 3.88
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=620000, episode_reward=-10.13 +/- 3.90
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=630000, episode_reward=-9.44 +/- 2.77
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=640000, episode_reward=-9.95 +/- 3.61
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=650000, episode_reward=-8.22 +/- 3.95
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=660000, episode_reward=-8.91 +/- 2.97
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=670000, episode_reward=-9.44 +/- 3.63
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=680000, episode_reward=-9.16 +/- 4.18
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=690000, episode_reward=-9.54 +/- 3.39
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=700000, episode_reward=-8.73 +/- 3.94
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=710000, episode_reward=-9.51 +/- 3.88
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=720000, episode_reward=-8.74 +/- 3.17
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=730000, episode_reward=-7.21 +/- 3.61
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=740000, episode_reward=-8.96 +/- 4.01
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=750000, episode_reward=-8.42 +/- 3.27
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=760000, episode_reward=-7.87 +/- 3.55
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=770000, episode_reward=-8.42 +/- 3.77
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=780000, episode_reward=-8.54 +/- 3.88
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=790000, episode_reward=-9.00 +/- 3.46
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=800000, episode_reward=-7.54 +/- 3.70
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=810000, episode_reward=-9.31 +/- 4.01
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=820000, episode_reward=-9.65 +/- 3.61
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=830000, episode_reward=-8.83 +/- 3.72
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=840000, episode_reward=-8.69 +/- 4.17
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=850000, episode_reward=-8.62 +/- 3.27
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=860000, episode_reward=-7.10 +/- 3.44
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=870000, episode_reward=-9.30 +/- 3.25
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=880000, episode_reward=-7.02 +/- 4.04
+Episode length: 50.00 +/- 0.00
+Success rate: 20.00%
+Eval num_timesteps=890000, episode_reward=-8.11 +/- 3.27
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=900000, episode_reward=-9.16 +/- 3.66
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=910000, episode_reward=-8.20 +/- 3.66
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=920000, episode_reward=-9.60 +/- 4.56
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=930000, episode_reward=-9.51 +/- 3.70
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=940000, episode_reward=-9.25 +/- 3.01
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=950000, episode_reward=-7.09 +/- 3.09
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=960000, episode_reward=-10.15 +/- 3.28
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=970000, episode_reward=-6.81 +/- 4.05
+Episode length: 50.00 +/- 0.00
+Success rate: 20.00%
+Eval num_timesteps=980000, episode_reward=-8.84 +/- 4.14
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=990000, episode_reward=-10.34 +/- 3.85
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=1000000, episode_reward=-7.82 +/- 3.68
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+results/raw/ddpg_her_dense_s0: 1000000 steps in 6.81 h (40.8 steps/s)

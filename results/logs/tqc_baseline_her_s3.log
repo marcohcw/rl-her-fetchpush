@@ -1,0 +1,153 @@
+AdroitHandRelocateDense-v1, AdroitHandHammerDense-v1, AdroitHandDoorDense-v1 environment's reward functions were updated in v1.2.1 without an environment version update. Therefore, use gymnasium-robotics==1.2.0 for v1 reproducibility or use v2 in gymnasium-robotics>=1.4.3. See https://github.com/Farama-Foundation/Gymnasium-Robotics/pull/220 for more details
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796603525.895767      84 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Eval num_timesteps=10000, episode_reward=-49.65 +/- 1.06
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+New best mean reward!
+Eval num_timesteps=20000, episode_reward=-49.75 +/- 1.09
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=30000, episode_reward=-49.70 +/- 1.10
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=40000, episode_reward=-39.65 +/- 19.85
+Episode length: 50.00 +/- 0.00
+Success rate: 20.00%
+New best mean reward!
+Eval num_timesteps=50000, episode_reward=-47.80 +/- 9.59
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=60000, episode_reward=-47.45 +/- 9.79
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=70000, episode_reward=-50.00 +/- 0.00
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=80000, episode_reward=-49.80 +/- 0.60
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=90000, episode_reward=-47.40 +/- 10.88
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=100000, episode_reward=-50.00 +/- 0.00
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=110000, episode_reward=-47.10 +/- 10.88
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=120000, episode_reward=-47.50 +/- 10.90
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=130000, episode_reward=-47.05 +/- 10.88
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=140000, episode_reward=-50.00 +/- 0.00
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=150000, episode_reward=-45.55 +/- 13.46
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=160000, episode_reward=-47.50 +/- 10.90
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=170000, episode_reward=-39.80 +/- 19.91
+Episode length: 50.00 +/- 0.00
+Success rate: 20.00%
+Eval num_timesteps=180000, episode_reward=-50.00 +/- 0.00
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=190000, episode_reward=-50.00 +/- 0.00
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=200000, episode_reward=-49.85 +/- 0.65
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=210000, episode_reward=-47.50 +/- 10.90
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=220000, episode_reward=-47.30 +/- 10.89
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=230000, episode_reward=-44.70 +/- 14.93
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=240000, episode_reward=-49.15 +/- 1.85
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=250000, episode_reward=-49.65 +/- 0.85
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=260000, episode_reward=-48.35 +/- 6.09
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=270000, episode_reward=-47.50 +/- 10.90
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=280000, episode_reward=-49.75 +/- 0.77
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=290000, episode_reward=-49.55 +/- 1.12
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=300000, episode_reward=-47.35 +/- 10.88
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=310000, episode_reward=-49.85 +/- 0.65
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=320000, episode_reward=-49.75 +/- 1.09
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=330000, episode_reward=-49.80 +/- 0.87
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=340000, episode_reward=-50.00 +/- 0.00
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=350000, episode_reward=-47.25 +/- 10.89
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+results/raw/tqc_baseline_her_s3: 351325 steps in 10.99 h (8.9 steps/s)
+Traceback (most recent call last):
+  File "/kaggle/working/rl-her-fetchpush/src/train.py", line 97, in <module>
+    model.learn(total_timesteps=cfg["total_steps"], callback=callbacks)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sb3_contrib/tqc/tqc.py", line 308, in learn
+    return super().learn(
+           ~~~~~~~~~~~~~^
+        total_timesteps=total_timesteps,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        progress_bar=progress_bar,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/stable_baselines3/common/off_policy_algorithm.py", line 347, in learn
+    rollout = self.collect_rollouts(
+        self.env,
+    ...<5 lines>...
+        log_interval=log_interval,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/stable_baselines3/common/off_policy_algorithm.py", line 577, in collect_rollouts
+    actions, buffer_actions = self._sample_action(learning_starts, action_noise, env.num_envs)
+                              ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/stable_baselines3/common/off_policy_algorithm.py", line 410, in _sample_action
+    unscaled_action, _ = self.predict(self._last_obs, deterministic=False)
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/stable_baselines3/common/base_class.py", line 557, in predict
+    return self.policy.predict(observation, state, episode_start, deterministic)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/stable_baselines3/common/policies.py", line 365, in predict
+    obs_tensor, vectorized_env = self.obs_to_tensor(observation)
+                                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/stable_baselines3/common/policies.py", line 276, in obs_to_tensor
+    obs_tensor = obs_as_tensor(observation, self.device)
+  File "/usr/local/lib/python3.13/dist-packages/stable_baselines3/common/utils.py", line 567, in obs_as_tensor
+    return {key: th.as_tensor(_obs, device=device) for (key, _obs) in obs.items()}
+                 ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

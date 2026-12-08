@@ -1,0 +1,180 @@
+AdroitHandRelocateDense-v1, AdroitHandHammerDense-v1, AdroitHandDoorDense-v1 environment's reward functions were updated in v1.2.1 without an environment version update. Therefore, use gymnasium-robotics==1.2.0 for v1 reproducibility or use v2 in gymnasium-robotics>=1.4.3. See https://github.com/Farama-Foundation/Gymnasium-Robotics/pull/220 for more details
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796603525.895767      86 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Eval num_timesteps=10000, episode_reward=-47.50 +/- 10.90
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+New best mean reward!
+Eval num_timesteps=20000, episode_reward=-42.50 +/- 17.85
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+New best mean reward!
+Eval num_timesteps=30000, episode_reward=-50.00 +/- 0.00
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=40000, episode_reward=-45.00 +/- 15.00
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=50000, episode_reward=-50.00 +/- 0.00
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=60000, episode_reward=-40.00 +/- 20.00
+Episode length: 50.00 +/- 0.00
+Success rate: 20.00%
+New best mean reward!
+Eval num_timesteps=70000, episode_reward=-44.85 +/- 14.96
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=80000, episode_reward=-45.00 +/- 15.00
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=90000, episode_reward=-45.00 +/- 15.00
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=100000, episode_reward=-47.50 +/- 10.90
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=110000, episode_reward=-45.45 +/- 13.30
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=120000, episode_reward=-47.10 +/- 10.89
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=130000, episode_reward=-48.15 +/- 7.40
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=140000, episode_reward=-43.20 +/- 16.39
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=150000, episode_reward=-42.35 +/- 15.36
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=160000, episode_reward=-47.10 +/- 10.88
+Episode length: 50.00 +/- 0.00
+Success rate: 5.00%
+Eval num_timesteps=170000, episode_reward=-49.50 +/- 2.18
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+Eval num_timesteps=180000, episode_reward=-39.55 +/- 18.24
+Episode length: 50.00 +/- 0.00
+Success rate: 25.00%
+New best mean reward!
+Eval num_timesteps=190000, episode_reward=-44.95 +/- 12.11
+Episode length: 50.00 +/- 0.00
+Success rate: 10.00%
+Eval num_timesteps=200000, episode_reward=-42.50 +/- 17.85
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=210000, episode_reward=-36.85 +/- 19.84
+Episode length: 50.00 +/- 0.00
+Success rate: 30.00%
+New best mean reward!
+Eval num_timesteps=220000, episode_reward=-38.95 +/- 18.93
+Episode length: 50.00 +/- 0.00
+Success rate: 25.00%
+Eval num_timesteps=230000, episode_reward=-28.35 +/- 20.07
+Episode length: 50.00 +/- 0.00
+Success rate: 55.00%
+New best mean reward!
+Eval num_timesteps=240000, episode_reward=-43.80 +/- 12.84
+Episode length: 50.00 +/- 0.00
+Success rate: 15.00%
+Eval num_timesteps=250000, episode_reward=-37.80 +/- 20.28
+Episode length: 50.00 +/- 0.00
+Success rate: 25.00%
+Eval num_timesteps=260000, episode_reward=-38.25 +/- 17.04
+Episode length: 50.00 +/- 0.00
+Success rate: 30.00%
+Eval num_timesteps=270000, episode_reward=-33.70 +/- 18.81
+Episode length: 50.00 +/- 0.00
+Success rate: 40.00%
+Eval num_timesteps=280000, episode_reward=-31.25 +/- 20.54
+Episode length: 50.00 +/- 0.00
+Success rate: 45.00%
+Eval num_timesteps=290000, episode_reward=-22.65 +/- 21.57
+Episode length: 50.00 +/- 0.00
+Success rate: 60.00%
+New best mean reward!
+Eval num_timesteps=300000, episode_reward=-34.60 +/- 20.09
+Episode length: 50.00 +/- 0.00
+Success rate: 35.00%
+Eval num_timesteps=310000, episode_reward=-39.35 +/- 15.78
+Episode length: 50.00 +/- 0.00
+Success rate: 30.00%
+Eval num_timesteps=320000, episode_reward=-34.20 +/- 19.10
+Episode length: 50.00 +/- 0.00
+Success rate: 35.00%
+Eval num_timesteps=330000, episode_reward=-38.60 +/- 18.09
+Episode length: 50.00 +/- 0.00
+Success rate: 25.00%
+Eval num_timesteps=340000, episode_reward=-31.05 +/- 20.10
+Episode length: 50.00 +/- 0.00
+Success rate: 45.00%
+Eval num_timesteps=350000, episode_reward=-33.20 +/- 19.06
+Episode length: 50.00 +/- 0.00
+Success rate: 40.00%
+Eval num_timesteps=360000, episode_reward=-31.15 +/- 19.80
+Episode length: 50.00 +/- 0.00
+Success rate: 45.00%
+Eval num_timesteps=370000, episode_reward=-26.10 +/- 21.52
+Episode length: 50.00 +/- 0.00
+Success rate: 50.00%
+Eval num_timesteps=380000, episode_reward=-37.70 +/- 17.85
+Episode length: 50.00 +/- 0.00
+Success rate: 30.00%
+Eval num_timesteps=390000, episode_reward=-34.05 +/- 19.73
+Episode length: 50.00 +/- 0.00
+Success rate: 40.00%
+Eval num_timesteps=400000, episode_reward=-29.85 +/- 19.16
+Episode length: 50.00 +/- 0.00
+Success rate: 50.00%
+Eval num_timesteps=410000, episode_reward=-28.80 +/- 21.00
+Episode length: 50.00 +/- 0.00
+Success rate: 55.00%
+Eval num_timesteps=420000, episode_reward=-30.70 +/- 20.55
+Episode length: 50.00 +/- 0.00
+Success rate: 45.00%
+Eval num_timesteps=430000, episode_reward=-38.50 +/- 17.06
+Episode length: 50.00 +/- 0.00
+Success rate: 30.00%
+results/raw/tqc_baseline_noher_s2: 430487 steps in 10.99 h (10.9 steps/s)
+Traceback (most recent call last):
+  File "/kaggle/working/rl-her-fetchpush/src/train.py", line 97, in <module>
+    model.learn(total_timesteps=cfg["total_steps"], callback=callbacks)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sb3_contrib/tqc/tqc.py", line 308, in learn
+    return super().learn(
+           ~~~~~~~~~~~~~^
+        total_timesteps=total_timesteps,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        progress_bar=progress_bar,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/stable_baselines3/common/off_policy_algorithm.py", line 366, in learn
+    self.train(batch_size=self.batch_size, gradient_steps=gradient_steps)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sb3_contrib/tqc/tqc.py", line 222, in train
+    actions_pi, log_prob = self.actor.action_log_prob(replay_data.observations)
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sb3_contrib/tqc/policies.py", line 172, in action_log_prob
+    mean_actions, log_std, kwargs = self.get_action_dist_params(obs)
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/sb3_contrib/tqc/policies.py", line 154, in get_action_dist_params
+    features = self.extract_features(obs, self.features_extractor)
+  File "/usr/local/lib/python3.13/dist-packages/stable_baselines3/common/policies.py", line 131, in extract_features
+    return features_extractor(preprocessed_obs)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/stable_baselines3/common/torch_layers.py", line 311, in forward
+    return th.cat(encoded_tensor_list, dim=1)
+           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

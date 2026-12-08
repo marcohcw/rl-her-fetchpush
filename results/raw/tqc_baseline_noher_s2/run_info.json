@@ -1,0 +1,45 @@
+{
+  "config": {
+    "run_name": "tqc_baseline_noher",
+    "algo": "tqc",
+    "env": "FetchPush-v4",
+    "use_her": false,
+    "her_strategy": "future",
+    "her_n_sampled_goal": 4,
+    "total_steps": 1000000,
+    "buffer_size": 1000000,
+    "batch_size": 2048,
+    "gamma": 0.95,
+    "learning_rate": 0.001,
+    "tau": 0.05,
+    "learning_starts": 1000,
+    "net_arch": [
+      512,
+      512,
+      512
+    ],
+    "n_critics": 2,
+    "eval_freq": 10000,
+    "eval_episodes": 20,
+    "checkpoint_freq": 50000,
+    "torch_threads": 1,
+    "device": "auto"
+  },
+  "config_file": "configs/tqc_baseline_noher.yaml",
+  "seed": 2,
+  "started": "2026-12-07 00:32:13",
+  "versions": {
+    "python": "3.13.16",
+    "stable_baselines3": "2.9.2",
+    "gymnasium": "1.4.0",
+    "gymnasium_robotics": "1.4.2",
+    "torch": "2.11.0+cu130",
+    "numpy": "2.1.3"
+  },
+  "hardware": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "cpu_count": 4,
+    "cuda": true
+  }
+}
