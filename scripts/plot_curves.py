@@ -38,7 +38,7 @@ print(f"common budget: {budget} steps ({common} evaluations per run)")
 rows = []
 fig, ax = plt.subplots(figsize=(3.5, 2.6))
 for name, runs in curves.items():
-    t = runs[0][1][:common]
+    t = runs[0][1][:common] / 1e6  # plot in millions of steps so tick labels stay readable
     s = np.stack([r[2][:common] for r in runs])
     m, sd = s.mean(0), s.std(0)
     ax.plot(t, m, label=f"{name} (n={len(runs)})")
@@ -48,7 +48,7 @@ for name, runs in curves.items():
     print(f"{name}: final success {finals.mean():.2f} +/- {finals.std():.2f} over {len(runs)} seeds  [{per_seed}]")
     rows.append(dict(run=name, seeds=len(runs), budget_steps=int(budget), final_mean=round(finals.mean(), 3),
                      final_std=round(finals.std(), 3), per_seed=per_seed))
-ax.set_xlabel("Environment steps")
+ax.set_xlabel("Environment steps (millions)")
 ax.set_ylabel("Success rate")
 ax.set_ylim(-0.02, 1.02)
 ax.legend(fontsize=6)
