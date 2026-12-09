@@ -1,0 +1,22 @@
+# [PandaPush-v3] TQC + HER with the rl-baselines3-zoo PandaPush hyperparameters (minus TimeFeatureWrapper).
+# Exact FetchPush hyperparameters from rl-baselines3-zoo (hyperparams/tqc.yml); intended for a GPU.
+run_name: panda_tqc_her
+algo: tqc
+env: PandaPush-v3
+use_her: true
+her_strategy: future
+her_n_sampled_goal: 4
+total_steps: 1000000
+buffer_size: 1000000
+batch_size: 2048
+gamma: 0.95
+learning_rate: 0.001
+tau: 0.05
+learning_starts: 1000
+net_arch: [512, 512, 512]
+n_critics: 2
+eval_freq: 10000
+eval_episodes: 20
+checkpoint_freq: 50000
+torch_threads: 1
+device: cpu

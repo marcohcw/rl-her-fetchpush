@@ -13,6 +13,10 @@ import mujoco
 import numpy as np
 
 gym.register_envs(gymnasium_robotics)
+try:  # Panda arm environments (Gallouedec et al., 2021); optional
+    import panda_gym  # noqa: F401  (importing registers PandaReach-v3, PandaPush-v3, ...)
+except ImportError:
+    panda_gym = None
 
 
 class DynamicsWrapper(gym.Wrapper):
@@ -69,9 +73,42 @@ class HistoryWrapper(gym.ObservationWrapper):
         return out
 
 
+class NoTerminationWrapper(gym.Wrapper):
+    """panda-gym v3 ends an episode as soon as the goal is reached; v1/v2 (used in the panda-gym paper) and Fetch
+    always run the full 50 steps. This restores fixed-length episodes so the setup matches the paper."""
+
+    def step(self, action):
+        obs, reward, terminated, truncated, info = self.env.step(action)
+        return obs, reward, False, truncated, info
+
+
+class PandaObjectWrapper(gym.Wrapper):
+    """Set the Panda task's object mass / lateral friction in PyBullet (e.g. to match panda-gym v1: mass 2 kg)."""
+
+    def __init__(self, env, mass=None, friction=None):
+        super().__init__(env)
+        self.mass, self.friction = mass, friction
+
+    def reset(self, **kwargs):
+        obs, info = self.env.reset(**kwargs)
+        sim = self.env.unwrapped.sim
+        kw = {}
+        if self.mass is not None:
+            kw["mass"] = self.mass
+        if self.friction is not None:
+            kw["lateralFriction"] = self.friction
+        if kw:
+            sim.physics_client.changeDynamics(sim._bodies_idx["object"], -1, **kw)
+        return obs, info
+
+
 def make_env(cfg, seed=None, mass_scale=1.0, friction_scale=1.0):
     """Build the environment described by a config. Evaluation can pin mass_scale/friction_scale."""
     env = gym.make(cfg["env"])
+    if "panda_object_mass" in cfg or "panda_object_friction" in cfg:
+        env = PandaObjectWrapper(env, cfg.get("panda_object_mass"), cfg.get("panda_object_friction"))
+    if cfg.get("terminate_on_success") is False:
+        env = NoTerminationWrapper(env)
     dr = cfg.get("domain_randomisation")
     if dr:
         env = DynamicsWrapper(env, mass_range=dr["mass_range"], friction_range=dr["friction_range"], seed=seed)

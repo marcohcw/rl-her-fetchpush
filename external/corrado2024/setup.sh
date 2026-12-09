@@ -1,0 +1,33 @@
+#!/bin/bash
+# Sets up the code of Corrado & Hanna (ICLR 2024) so it runs today (Linux, e.g. a Kaggle notebook).
+# Usage: bash external/corrado2024/setup.sh [WORKDIR]   (default WORKDIR: ./corrado2024_work)
+# Creates WORKDIR/venv (Python 3.11) and WORKDIR/uda (their code, pinned + patched).
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+WORK="${1:-$PWD/corrado2024_work}"
+mkdir -p "$WORK" && cd "$WORK"
+
+# 1. Python 3.11 in its own venv (their stack needs numpy<1.24, which has no wheels for newer Pythons)
+command -v uv >/dev/null || pip install -q uv
+uv python install 3.11
+uv venv -q -p 3.11 venv
+PY="$WORK/venv/bin/python"
+
+# 2. Their code at the exact commits we tested
+[ -d uda ] || git clone -q https://github.com/Badger-RL/UnderstandingDataAugmentationForRL.git uda
+git -C uda checkout -q 7997192808479ecc4e9dadb7aae8d665ab230638
+[ -d panda-gym ] || git clone -q -b sb3 https://github.com/NicholasCorrado/panda-gym.git panda-gym
+git -C panda-gym checkout -q 3fed800ae479865dbf621926d3950e7ccd8aeca4
+
+# 3. Our 3 small fixes (see README): drop the unused dm_control import, add an old-gym API shim
+git -C uda apply --check "$HERE/repro.patch" 2>/dev/null && git -C uda apply "$HERE/repro.patch" || echo "patch already applied"
+
+# 4. Dependencies. Their repo pins none; these are the versions we found that run their code:
+#    stable-baselines3 at upstream commit 5ef10c8 (Oct 2022, 1.7.0a0) - the code needs BaseAlgorithmSelf,
+#    which only existed Sep-Nov 2022; gym 0.25.2 + gymnasium 0.26.3 (their panda-gym fork); numpy<1.24 (np.bool).
+uv pip install -q -p "$PY" torch --index-url https://download.pytorch.org/whl/cpu
+uv pip install -q -p "$PY" "numpy<1.24" "pandas<2.1" "matplotlib<3.9" "scipy<1.12" pyyaml cloudpickle pybullet \
+    "gym==0.25.2" "gymnasium==0.26.3" gym-notices
+uv pip install -q -p "$PY" --no-deps "git+https://github.com/DLR-RM/stable-baselines3.git@5ef10c8" \
+    -e panda-gym -e uda/augment/my-gym -e uda
+"$PY" -c "import stable_baselines3, gym, gymnasium, panda_gym, torch; print('setup OK: sb3', stable_baselines3.__version__, '| gym', gym.__version__, '| gymnasium', gymnasium.__version__, '| torch', torch.__version__)"

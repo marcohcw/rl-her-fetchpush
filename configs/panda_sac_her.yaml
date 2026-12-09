@@ -1,0 +1,28 @@
+# [PandaPush-v3] SAC + HER with the panda-gym paper's hyperparameters (Gallouedec et al. 2021, Table 1):
+# 3x256 networks, Adam lr 1e-3, batch 256, polyak 0.95 (tau 0.05), alpha 0.2, HER k=4, 50-step episodes.
+# gamma 0.98 and 40 updates per 2 episodes as in the OpenAI Baselines HER code they built on. Single worker (paper: 8).
+run_name: panda_sac_her
+algo: sac
+env: PandaPush-v3
+terminate_on_success: false   # v1/v2 used in the paper never end episodes early; v3 does
+use_her: true
+her_strategy: future
+her_n_sampled_goal: 4
+total_steps: 400000
+buffer_size: 1000000
+batch_size: 256
+gamma: 0.98
+learning_rate: 0.001
+tau: 0.05
+ent_coef: 0.2
+learning_starts: 1000
+net_arch: [256, 256, 256]
+train_freq: [2, episode]
+gradient_steps: 40
+normalize: true
+normalize_epsilon: 0.0001
+eval_freq: 10000
+eval_episodes: 20
+checkpoint_freq: 50000
+torch_threads: 1
+device: cpu

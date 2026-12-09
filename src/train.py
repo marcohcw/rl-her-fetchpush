@@ -25,6 +25,7 @@ from stable_baselines3.common.monitor import Monitor
 
 sys.path.insert(0, os.path.dirname(__file__))
 from wrappers import make_env  # noqa: E402
+from her_ddpg import HerDDPG  # noqa: E402
 
 gym.register_envs(gymnasium_robotics)
 
@@ -57,9 +58,12 @@ env = Monitor(make_env(cfg, seed=a.seed), info_keywords=("is_success",))
 eval_cfg = {k: v for k, v in cfg.items() if k != "domain_randomisation"}
 eval_env = Monitor(make_env(eval_cfg), info_keywords=("is_success",))
 if cfg.get("normalize"):  # running mean/std normalisation of observations and goals, as in the HER paper (clip 5)
-    env = VecNormalize(DummyVecEnv([lambda: env]), norm_obs=True, norm_reward=False, clip_obs=5.0)
+    # epsilon floors the std: the HER code uses std >= 0.01 (eps=1e-4 here). With SB3's default 1e-8, inputs that
+    # barely vary (e.g. the block's height or rotation before it is touched) get blown up into noise.
+    eps = cfg.get("normalize_epsilon", 1e-8)
+    env = VecNormalize(DummyVecEnv([lambda: env]), norm_obs=True, norm_reward=False, clip_obs=5.0, epsilon=eps)
     eval_env = VecNormalize(DummyVecEnv([lambda: eval_env]), norm_obs=True, norm_reward=False, clip_obs=5.0,
-                            training=False)
+                            training=False, epsilon=eps)
 
 kwargs = dict(
     buffer_size=cfg["buffer_size"], batch_size=cfg["batch_size"], gamma=cfg["gamma"],
@@ -78,11 +82,18 @@ algo = cfg.get("algo", "sac").lower()
 if algo == "ddpg":  # the algorithm used in the original HER paper
     n_act = env.action_space.shape[0]
     noise = NormalActionNoise(mean=np.zeros(n_act), sigma=cfg.get("action_noise", 0.2) * np.ones(n_act))
-    model = DDPG("MultiInputPolicy", env, seed=a.seed, verbose=0, action_noise=noise, **kwargs)
+    if cfg.get("baselines_tricks"):  # random_eps, action_l2, clip_return as in the original HER code
+        model = HerDDPG("MultiInputPolicy", env, seed=a.seed, verbose=0, action_noise=noise,
+                        random_eps=cfg.get("random_eps", 0.3), action_l2=cfg.get("action_l2", 1.0),
+                        target_every_train=cfg.get("target_every_train", False), **kwargs)
+    else:
+        model = DDPG("MultiInputPolicy", env, seed=a.seed, verbose=0, action_noise=noise, **kwargs)
 elif algo == "tqc":  # Truncated Quantile Critics (Kuznetsov et al., 2020): the zoo's tuned choice for Fetch tasks
     kwargs["policy_kwargs"]["n_critics"] = cfg.get("n_critics", 2)
     model = TQC("MultiInputPolicy", env, seed=a.seed, verbose=0, **kwargs)
 else:
+    if "ent_coef" in cfg:  # e.g. 0.2 (fixed temperature, as in the panda-gym paper) instead of SB3's automatic tuning
+        kwargs["ent_coef"] = cfg["ent_coef"]
     model = SAC("MultiInputPolicy", env, seed=a.seed, verbose=0, **kwargs)
 
 callbacks = CallbackList([

@@ -1,0 +1,103 @@
+diff --git a/augment/my-gym/my_gym/__init__.py b/augment/my-gym/my_gym/__init__.py
+index 2cd25ed..652ea68 100644
+--- a/augment/my-gym/my_gym/__init__.py
++++ b/augment/my-gym/my_gym/__init__.py
+@@ -202,56 +202,3 @@ register(
+ 
+ ############################################
+ 
+-import dm_control.suite
+-
+-def register_env(
+-        domain_name,
+-        task_name,
+-        seed=0,
+-        visualize_reward=True,
+-        from_pixels=False,
+-        height=84,
+-        width=84,
+-        camera_id=0,
+-        frame_skip=1,
+-        episode_length=1000,
+-        environment_kwargs=None,
+-        time_limit=None,
+-        channels_first=True
+-):
+-    env_id = 'dmc_%s_%s_%s-v1' % (domain_name, task_name, seed)
+-
+-    if from_pixels:
+-        assert not visualize_reward, 'cannot use visualize reward when learning from pixels'
+-
+-    # shorten episode length
+-    max_episode_steps = (episode_length + frame_skip - 1) // frame_skip
+-
+-    if not env_id in gym.envs.registry:
+-        task_kwargs = {}
+-        if seed is not None:
+-            task_kwargs['random'] = seed
+-        if time_limit is not None:
+-            task_kwargs['time_limit'] = time_limit
+-        register(
+-            id=env_id,
+-            entry_point='my_gym.envs.dm_control.gym_wrapper:DMCWrapper',
+-            kwargs=dict(
+-                domain_name=domain_name,
+-                task_name=task_name,
+-                task_kwargs=task_kwargs,
+-                environment_kwargs=environment_kwargs,
+-                visualize_reward=visualize_reward,
+-                from_pixels=from_pixels,
+-                height=height,
+-                width=width,
+-                camera_id=camera_id,
+-                frame_skip=frame_skip,
+-                channels_first=channels_first,
+-            ),
+-            max_episode_steps=max_episode_steps,
+-        )
+-
+-tasks = dm_control.suite.ALL_TASKS
+-for domain, task in tasks:
+-    register_env(domain, task)
+\ No newline at end of file
+diff --git a/augment/rl/gym_compat.py b/augment/rl/gym_compat.py
+new file mode 100644
+index 0000000..a5a3c04
+--- /dev/null
++++ b/augment/rl/gym_compat.py
+@@ -0,0 +1,18 @@
++# Compatibility shim (added for reproduction, not in the authors' repo): panda-gym v3 uses the gymnasium API
++# (reset -> (obs, info), no seed()), while the authors' code runs on stable-baselines3 1.6.x + gym 0.25,
++# which call env.seed(s) and expect reset() -> obs. gym 0.25's TimeLimit already converts step() to the 4-tuple API.
++import gym
++
++class OldGymAPI(gym.Wrapper):
++    def __init__(self, env):
++        super().__init__(env)
++        self._next_seed = None
++    def seed(self, seed=None):
++        self._next_seed = seed
++        return [seed]
++    def reset(self, **kwargs):
++        kwargs.pop("return_info", None)
++        if self._next_seed is not None:
++            kwargs["seed"], self._next_seed = self._next_seed, None
++        out = self.env.reset(**kwargs)
++        return out[0] if isinstance(out, tuple) else out
+diff --git a/augment/rl/train.py b/augment/rl/train.py
+index 6bdd97f..9337f35 100644
+--- a/augment/rl/train.py
++++ b/augment/rl/train.py
+@@ -165,9 +165,10 @@ if __name__ == '__main__':
+     # env_eval = VecNormalize(vec_env, norm_reward=False, gamma=0.95, training=False)
+ 
+     # Make envs
+-    env = Monitor(gym.make(env_id, **args.env_kwargs),)
++    from gym_compat import OldGymAPI  # reproduction shim, see gym_compat.py
++    env = Monitor(OldGymAPI(gym.make(env_id, **args.env_kwargs)),)
+     if not args.eval_env_kwargs: args.eval_env_kwargs = args.env_kwargs
+-    env_eval = Monitor(gym.make(env_id, **args.eval_env_kwargs), filename=save_dir)
++    env_eval = Monitor(OldGymAPI(gym.make(env_id, **args.eval_env_kwargs)), filename=save_dir)
+ 
+     hyperparams['obs_active_layer_mask'] = args.obs_active_layer_mask
+     hyperparams['aug_active_layer_mask'] = args.aug_active_layer_mask

@@ -1,0 +1,43 @@
+# Reproducing Corrado & Hanna (ICLR 2024) on PandaPush-v3
+
+Paper: N. E. Corrado and J. P. Hanna, "Understanding when Dynamics-Invariant Data Augmentations Benefit
+Model-Free Reinforcement Learning Updates", ICLR 2024. arXiv:2310.17786.
+Code: https://github.com/Badger-RL/UnderstandingDataAugmentationForRL (commit 7997192, 14 Apr 2024).
+
+## What we reproduce
+
+Figure 3 (benchmark), Push panel: DDPG with
+- `no_da`: no extra data,
+- `translate_goal`: one augmented transition per real one (TranslateGoal, update ratio α = 1),
+- `x2_policy`: twice as much real data between updates (`--data-factor 2`),
+
+600k environment steps, evaluation every 10k steps over 80 episodes, IQM over seeds with a 95 % bootstrap band.
+Paper's result: TranslateGoal roughly doubles data efficiency over no extra data; extra real data matches or beats it.
+
+## Their code does not run as published; what we changed
+
+| Problem | Fix |
+|---|---|
+| No dependency versions; the `stable-baselines3` submodule points at 1.6.1a0 (Jul 2022), but the code imports `BaseAlgorithmSelf`, which existed only Sep-Nov 2022 | SB3 at upstream commit `5ef10c8` (17 Oct 2022) |
+| `np.bool` (removed in numpy 1.24) | `numpy<1.24`, hence Python 3.11 in its own venv |
+| `my_gym` imports `dm_control` (only for MuJoCo tasks we don't use) | patch drops that block |
+| panda-gym fork uses the gymnasium API; SB3 1.x + gym 0.25 call `env.seed()` and expect `reset() -> obs` | `gym_compat.py` shim (`OldGymAPI` wrapper) in `train.py` |
+| install script is for their cluster | `setup.sh` |
+
+All fixes are in `repro.patch`; `setup.sh` pins every version. Tested on Linux (Python 3.11.15, torch 2.15 CPU):
+about 85 env steps/s per run on one core.
+
+## Files
+
+- `setup.sh` - installs everything into `<work>/venv`, clones their code + panda-gym fork at fixed commits, applies the patch
+- `runs.txt` - the experiments (their arguments)
+- `launch.py` - runs experiments x seeds in parallel, with a time limit
+- `plot.py` - IQM + bootstrap figure, like the paper
+- `../../kaggle_corrado2024.ipynb` - the Kaggle notebook
+
+## Known differences from the paper
+
+- 3 seeds instead of 10.
+- `commands.txt` in their repo has no line for Figure 3; our arguments follow the paper's text (α = 1, m = 1).
+- Their replay-ratio commands do not set random action probability 0, which the paper's Table 2 note says the
+  β experiments use: check before reproducing Figure 6.
