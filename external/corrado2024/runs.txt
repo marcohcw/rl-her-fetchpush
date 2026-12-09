@@ -1,0 +1,6 @@
+# Corrado & Hanna (ICLR 2024), Figure 3 benchmark on PandaPush-v3: does augmented data help as much as real data?
+# One line per experiment: <name> | <extra arguments for their train.py>
+# Common arguments (added by launch.py): --algo ddpg --env PandaPush-v3 -n 600000 --eval-episodes 80 --device cpu
+no_da         |
+translate_goal| --aug-function translate_goal --aug-ratio 1 --aug-n 1
+x2_policy     | --data-factor 2
