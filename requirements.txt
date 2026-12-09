@@ -8,3 +8,4 @@ matplotlib
 torch
 numpy
 sb3-contrib==2.9.*
+panda-gym==3.0.7

@@ -11,7 +11,7 @@ env: PandaPush-v3
 use_her: true
 her_strategy: future
 her_n_sampled_goal: 4
-total_steps: 1000000
+total_steps: 400000
 buffer_size: 1000000
 batch_size: 256
 gamma: 0.98
