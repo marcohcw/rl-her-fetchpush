@@ -19,3 +19,5 @@ n50_a05       | --aug-function noisy_translate_goal --aug-function-kwargs sigma:
 # Round 2 (after round 1 showed 1 cm already removes the benefit): smaller errors, alpha 1
 n02_a1        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.002 --aug-ratio 1 --aug-n 1
 n05_a1        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.005 --aug-ratio 1 --aug-n 1
+# Error only on the outcome of pushes (block moved > 1 mm in the real transition); resting blocks stay exact
+m10_a1        | --aug-function moving_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1

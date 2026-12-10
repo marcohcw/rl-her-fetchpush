@@ -1,8 +1,8 @@
 diff --git a/augment/rl/augmentation_functions/panda/common.py b/augment/rl/augmentation_functions/panda/common.py
-index 118b382..cfed41e 100644
+index 118b382..3ee9b54 100644
 --- a/augment/rl/augmentation_functions/panda/common.py
 +++ b/augment/rl/augmentation_functions/panda/common.py
-@@ -52,6 +52,25 @@ class TranslateGoal(GoalAugmentationFunction):
+@@ -52,6 +52,43 @@ class TranslateGoal(GoalAugmentationFunction):
          ep_length = next_obs.shape[0]
          return self.env.task._sample_n_goals(ep_length)
  
@@ -25,14 +25,33 @@ index 118b382..cfed41e 100644
 +        super()._augment(obs, next_obs, action, reward, done, infos, p=p, **kwargs)
 +
 +
++class MovingNoisyTranslateGoal(NoisyTranslateGoal):
++    """Like NoisyTranslateGoal, but the error is added only where the block actually moved in the real transition
++    (> `min_move` metres in x/y), i.e. only to the outcome of pushes. Copies where the block was at rest stay exact.
++    Models an augmentation (or learned model) that gets contact outcomes slightly wrong but knows a resting block stays put."""
++
++    def __init__(self, env, sigma=0.0, min_move=0.001, **kwargs):
++        super().__init__(env=env, sigma=sigma, **kwargs)
++        self.min_move = float(min_move)
++
++    def _augment(self, obs, next_obs, action, reward, done, infos, p=None, **kwargs):
++        if self.sigma > 0:
++            moved = np.linalg.norm(next_obs[:, self.xy_idx] - obs[:, self.xy_idx], axis=-1) > self.min_move
++            n = int(moved.sum())
++            if n:
++                next_obs[np.ix_(moved, self.xy_idx)] += np.random.normal(0.0, self.sigma, size=(n, 2))
++        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
++
++
  class TranslateGoalProximal(GoalAugmentationFunction):
  
      def __init__(self, env, p=0.5,  **kwargs):
-@@ -1075,6 +1094,7 @@ PANDA_AUG_FUNCTIONS = {
+@@ -1075,6 +1112,8 @@ PANDA_AUG_FUNCTIONS = {
      'her_translate_goal_proximal': HERTranslateGoalProximal,
      'her_translate_goal_proximal_0': HERTranslateGoalProximal0,
      'translate_goal': TranslateGoal,
 +    'noisy_translate_goal': NoisyTranslateGoal,
++    'moving_noisy_translate_goal': MovingNoisyTranslateGoal,
      'translate_goal_proximal': TranslateGoalProximal,
      'translate_goal_proximal_0': TranslateGoalProximal0,
      # 'translate_goal_dynamic': TranslateGoalDynamic,
