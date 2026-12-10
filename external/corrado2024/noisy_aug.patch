@@ -1,0 +1,38 @@
+diff --git a/augment/rl/augmentation_functions/panda/common.py b/augment/rl/augmentation_functions/panda/common.py
+index 118b382..cfed41e 100644
+--- a/augment/rl/augmentation_functions/panda/common.py
++++ b/augment/rl/augmentation_functions/panda/common.py
+@@ -52,6 +52,25 @@ class TranslateGoal(GoalAugmentationFunction):
+         ep_length = next_obs.shape[0]
+         return self.env.task._sample_n_goals(ep_length)
+ 
++class NoisyTranslateGoal(TranslateGoal):
++    """TranslateGoal whose augmented copies carry a controlled physical error (added for our contribution).
++
++    Before the goal is relabelled, the block's NEXT position in the copy is shifted on the table plane by Gaussian
++    noise with standard deviation `sigma` (metres) on each of x and y. The reward is then recomputed from that wrong
++    position, so the transition is physically incorrect by a known amount. sigma = 0 is exactly TranslateGoal.
++    """
++
++    def __init__(self, env, sigma=0.0, **kwargs):
++        super().__init__(env=env, **kwargs)
++        self.sigma = float(sigma)
++        self.xy_idx = np.where(self.env.achieved_idx)[0][:2]  # block x, y inside the flat observation
++
++    def _augment(self, obs, next_obs, action, reward, done, infos, p=None, **kwargs):
++        if self.sigma > 0:
++            next_obs[:, self.xy_idx] += np.random.normal(0.0, self.sigma, size=(next_obs.shape[0], 2))
++        super()._augment(obs, next_obs, action, reward, done, infos, p=p, **kwargs)
++
++
+ class TranslateGoalProximal(GoalAugmentationFunction):
+ 
+     def __init__(self, env, p=0.5,  **kwargs):
+@@ -1075,6 +1094,7 @@ PANDA_AUG_FUNCTIONS = {
+     'her_translate_goal_proximal': HERTranslateGoalProximal,
+     'her_translate_goal_proximal_0': HERTranslateGoalProximal0,
+     'translate_goal': TranslateGoal,
++    'noisy_translate_goal': NoisyTranslateGoal,
+     'translate_goal_proximal': TranslateGoalProximal,
+     'translate_goal_proximal_0': TranslateGoalProximal0,
+     # 'translate_goal_dynamic': TranslateGoalDynamic,

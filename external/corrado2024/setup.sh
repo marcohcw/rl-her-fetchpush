@@ -10,7 +10,7 @@ mkdir -p "$WORK" && cd "$WORK"
 # 1. Python 3.11 in its own venv (their stack needs numpy<1.24, which has no wheels for newer Pythons)
 command -v uv >/dev/null || pip install -q uv
 uv python install 3.11
-uv venv -q -p 3.11 venv
+[ -x venv/bin/python ] || uv venv -q -p 3.11 venv
 PY="$WORK/venv/bin/python"
 
 # 2. Their code at the exact commits we tested
@@ -21,6 +21,8 @@ git -C panda-gym checkout -q 3fed800ae479865dbf621926d3950e7ccd8aeca4
 
 # 3. Our 3 small fixes (see README): drop the unused dm_control import, add an old-gym API shim
 git -C uda apply --check "$HERE/repro.patch" 2>/dev/null && git -C uda apply "$HERE/repro.patch" || echo "patch already applied"
+# 3b. Our contribution: NoisyTranslateGoal (augmented copies with a controlled physical error)
+git -C uda apply --check "$HERE/noisy_aug.patch" 2>/dev/null && git -C uda apply "$HERE/noisy_aug.patch" || echo "noisy_aug patch already applied"
 
 # 4. Dependencies. Their repo pins none; these are the versions we found that run their code:
 #    stable-baselines3 at upstream commit 5ef10c8 (Oct 2022, 1.7.0a0) - the code needs BaseAlgorithmSelf,
