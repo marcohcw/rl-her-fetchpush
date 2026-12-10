@@ -1,0 +1,47 @@
+!!python/object:argparse.Namespace
+actor_data_source: both
+add_policy_kwargs: {}
+algo: ddpg
+aug_active_layer_mask: []
+aug_buffer: true
+aug_buffer_size: null
+aug_constraint: null
+aug_freq: 1
+aug_function: noisy_translate_goal
+aug_function_kwargs:
+  sigma: 0.025
+aug_n: 1.0
+aug_ratio: 1.0
+aug_schedule: constant
+aug_schedule_kwargs: {}
+coda_n: 1
+critic_data_source: both
+data_factor: 1
+device: cpu
+env: PandaPush-v3
+env_kwargs: &id001 {}
+eval_env_kwargs: *id001
+eval_episodes: 80
+eval_freq: 10000
+experiment_name: n25_a1
+freeze_features_for_aug_update: 0
+hyperparams: null
+layers: null
+linear: false
+linear_neural: false
+log_folder: /kaggle/working/cw/results
+model_save_freq: null
+n_critics: null
+n_timesteps: 600000
+obs_active_layer_mask: []
+random_hyperparameters: false
+run_id: 0
+run_id_offset: 0
+save_aug_replay_buffer: false
+save_best_model: true
+save_replay_buffer: false
+seed: 0
+separate_aug_critic: false
+trained_agent: ''
+use_coda: false
+verbose: 0
