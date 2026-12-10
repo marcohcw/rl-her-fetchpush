@@ -4,3 +4,14 @@
 no_da         |
 translate_goal| --aug-function translate_goal --aug-ratio 1 --aug-n 1
 x2_policy     | --data-factor 2
+
+# Contribution: augmented data with a controlled physical error (NoisyTranslateGoal).
+# sigma = std of the error added to the block's next x and y position in each augmented copy (metres);
+# --aug-ratio = alpha, augmented samples per real sample in each update (translate_goal above is sigma 0, alpha 1).
+n10_a1        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
+n25_a1        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.025 --aug-ratio 1 --aug-n 1
+n50_a1        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.05 --aug-ratio 1 --aug-n 1
+tg_a05        | --aug-function translate_goal --aug-ratio 0.5 --aug-n 1
+n10_a05       | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 0.5 --aug-n 1
+n25_a05       | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.025 --aug-ratio 0.5 --aug-n 1
+n50_a05       | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.05 --aug-ratio 0.5 --aug-n 1

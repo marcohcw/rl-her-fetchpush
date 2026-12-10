@@ -11,7 +11,9 @@ import argparse, glob, os
 import numpy as np
 import matplotlib.pyplot as plt
 
-LABELS = {"no_da": "no extra data", "translate_goal": "x2 via TranslateGoal (augmented)", "x2_policy": "x2 policy data (real)"}
+LABELS = {"no_da": "no extra data", "translate_goal": "x2 via TranslateGoal (augmented)", "x2_policy": "x2 policy data (real)",
+          "n10_a1": "error 1 cm, alpha 1", "n25_a1": "error 2.5 cm, alpha 1", "n50_a1": "error 5 cm, alpha 1",
+          "tg_a05": "error 0, alpha 0.5", "n10_a05": "error 1 cm, alpha 0.5", "n25_a05": "error 2.5 cm, alpha 0.5", "n50_a05": "error 5 cm, alpha 0.5"}
 COLORS = {"no_da": "#8c8c8c", "translate_goal": "#1f5fa8", "x2_policy": "#d08c00"}
 
 def iqm(a, axis=0):

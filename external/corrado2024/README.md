@@ -41,3 +41,12 @@ about 85 env steps/s per run on one core.
 - `commands.txt` in their repo has no line for Figure 3; our arguments follow the paper's text (α = 1, m = 1).
 - Their replay-ratio commands do not set random action probability 0, which the paper's Table 2 note says the
   β experiments use: check before reproducing Figure 6.
+
+## Contribution: noisy augmentation (`noisy_aug.patch`)
+
+`NoisyTranslateGoal` is TranslateGoal whose augmented copies carry a known physical error: the block's next x and y
+position in each copy is shifted by Gaussian noise with std `sigma` (metres), and the reward is recomputed from that
+wrong position. `sigma = 0` is exactly TranslateGoal. Arms in `runs.txt`: `n10/n25/n50` = sigma 1 / 2.5 / 5 cm,
+`_a1` / `_a05` = update ratio alpha 1 / 0.5 (`tg_a05` = sigma 0 at alpha 0.5). Kaggle sessions C and D run them.
+Tested here: with sigma 2.5 cm the block's next x/y moves by 1.8 cm on average per axis, z is untouched, and the
+recomputed reward matches the shifted position.
