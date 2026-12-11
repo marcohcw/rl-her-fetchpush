@@ -1,8 +1,8 @@
 diff --git a/augment/rl/augmentation_functions/panda/common.py b/augment/rl/augmentation_functions/panda/common.py
-index 118b382..3ee9b54 100644
+index 118b382..115a18b 100644
 --- a/augment/rl/augmentation_functions/panda/common.py
 +++ b/augment/rl/augmentation_functions/panda/common.py
-@@ -52,6 +52,43 @@ class TranslateGoal(GoalAugmentationFunction):
+@@ -52,6 +52,77 @@ class TranslateGoal(GoalAugmentationFunction):
          ep_length = next_obs.shape[0]
          return self.env.task._sample_n_goals(ep_length)
  
@@ -43,15 +43,50 @@ index 118b382..3ee9b54 100644
 +        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
 +
 +
++class LocalityCorrectedNoisyTranslateGoal(NoisyTranslateGoal):
++    """Our proposed fix: NoisyTranslateGoal followed by a locality-consistency correction.
++
++    The augmented copies first get the same physical error as NoisyTranslateGoal (an imperfect generator). Then each
++    copy is checked against one physical rule, using only its own current state: if the block is at rest (planar speed
++    < `v_max` m/s) and the gripper is more than `d_min` metres from it, the arm cannot touch the block within one step,
++    so the block must stay where it is. Such copies get their next block x, y reset to the current block x, y; all other
++    copies keep their error. d_min = 0.10 follows the hand-written locality rule of CoDA (Pitis et al., 2020) for Fetch.
++    """
++
++    def __init__(self, env, sigma=0.0, d_min=0.10, v_max=0.01, **kwargs):
++        super().__init__(env=env, sigma=sigma, **kwargs)
++        self.d_min, self.v_max = float(d_min), float(v_max)
++        pos = np.where(self.env.achieved_idx)[0][:3]
++        self.blk_idx = pos                  # block x, y, z
++        self.vel_idx = pos[:2] + 6          # block linear velocity x, y (after position (3) and rotation (3))
++        self.ee_idx = np.arange(3)          # end-effector x, y, z
++        self.n_seen, self.n_fixed, self._next_report = 0, 0, 100_000
++
++    def _augment(self, obs, next_obs, action, reward, done, infos, p=None, **kwargs):
++        if self.sigma > 0:
++            next_obs[:, self.xy_idx] += np.random.normal(0.0, self.sigma, size=(next_obs.shape[0], 2))
++            far = np.linalg.norm(obs[:, self.ee_idx] - obs[:, self.blk_idx], axis=-1) > self.d_min
++            rest = np.linalg.norm(obs[:, self.vel_idx], axis=-1) < self.v_max
++            fix = far & rest
++            next_obs[np.ix_(fix, self.xy_idx)] = obs[np.ix_(fix, self.xy_idx)]
++            self.n_seen += len(fix); self.n_fixed += int(fix.sum())
++            if self.n_seen >= self._next_report:
++                print(f"[locality-correction] {self.n_fixed}/{self.n_seen} augmented copies corrected "
++                      f"({self.n_fixed / self.n_seen:.1%})", flush=True)
++                self._next_report += 100_000
++        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
++
++
  class TranslateGoalProximal(GoalAugmentationFunction):
  
      def __init__(self, env, p=0.5,  **kwargs):
-@@ -1075,6 +1112,8 @@ PANDA_AUG_FUNCTIONS = {
+@@ -1075,6 +1146,9 @@ PANDA_AUG_FUNCTIONS = {
      'her_translate_goal_proximal': HERTranslateGoalProximal,
      'her_translate_goal_proximal_0': HERTranslateGoalProximal0,
      'translate_goal': TranslateGoal,
 +    'noisy_translate_goal': NoisyTranslateGoal,
 +    'moving_noisy_translate_goal': MovingNoisyTranslateGoal,
++    'lcc_noisy_translate_goal': LocalityCorrectedNoisyTranslateGoal,
      'translate_goal_proximal': TranslateGoalProximal,
      'translate_goal_proximal_0': TranslateGoalProximal0,
      # 'translate_goal_dynamic': TranslateGoalDynamic,

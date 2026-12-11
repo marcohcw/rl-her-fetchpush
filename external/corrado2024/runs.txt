@@ -24,3 +24,7 @@ m10_a1        | --aug-function moving_noisy_translate_goal --aug-function-kwargs
 # Round 3: an intermediate error and the push-only variant at a larger error
 n03_a1        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.003 --aug-ratio 1 --aug-n 1
 m25_a1        | --aug-function moving_noisy_translate_goal --aug-function-kwargs sigma:0.025 --aug-ratio 1 --aug-n 1
+# Round 4 (proposed fix): error on every copy, then the locality-consistency correction
+# (block at rest and gripper > 10 cm away -> next block position reset to the current one)
+l10_a1        | --aug-function lcc_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
+l25_a1        | --aug-function lcc_noisy_translate_goal --aug-function-kwargs sigma:0.025 --aug-ratio 1 --aug-n 1
