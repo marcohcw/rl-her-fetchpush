@@ -43,7 +43,7 @@ const tabCap = (roman, x) => [
   new Paragraph({style: "TableCap", spacing: {after: 80}, children: [t(x, {smallCaps: true})]}),
 ];
 const fig = (file, wpx) => {
-  const [w, h] = file.includes("fig1") ? [1372, 971] : [1412, 971];
+  const buf = fs.readFileSync(file); const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);  // PNG header size
   return new Paragraph({alignment: AlignmentType.CENTER, spacing: {before: 120, after: 40}, keepNext: true,
     children: [new ImageRun({type: "png", data: fs.readFileSync(file), transformation: {width: wpx, height: Math.round(wpx * h / w)}})]});
 };
@@ -68,8 +68,7 @@ const front = [
 // ---------------- body ----------------
 const main = [
   new Paragraph({style: "Abstract", children: [t("Abstract", {italics: true, bold: true}), t("—", {bold: true}),
-    t("Reinforcement learning for robot manipulation needs large amounts of interaction data, and data augmentation is increasingly used to generate it synthetically. Corrado and Hanna (ICLR 2024) showed that dynamics-invariant goal relabelling (TranslateGoal) makes DDPG almost as data-efficient as collecting twice as much real data, but their analysis assumes that every augmented transition is physically exact. We first reproduce their PandaPush-v3 result at reduced scale (3 seeds): after 1.8×10⁵ updates, TranslateGoal reaches 0.89 ± 0.04 test success against 0.88 ± 0.08 for twice the real data and 0.29 ± 0.09 without augmentation. We then add a controlled physical error to the augmented transitions, shifting the block’s next position by Gaussian noise of standard deviation σ. An error of only 1 cm, a fifth of the 5 cm success tolerance, removes the entire benefit: success falls to 0.16 ± 0.08, below the no-augmentation baseline. "),
-    hint("Round 2: break-even error σ* between X and Y cm; push-only error result in one sentence."),
+    t("Reinforcement learning for robot manipulation needs large amounts of interaction data, and data augmentation is increasingly used to generate it synthetically. Corrado and Hanna (ICLR 2024) showed that dynamics-invariant goal relabelling (TranslateGoal) makes DDPG almost as data-efficient as collecting twice as much real data, but their analysis assumes that every augmented transition is physically exact. We first reproduce their PandaPush-v3 result at reduced scale (3 seeds): after 1.8×10⁵ updates, TranslateGoal reaches 0.89 ± 0.04 test success against 0.88 ± 0.08 for twice the real data and 0.29 ± 0.09 without augmentation. We then add a controlled physical error to the augmented transitions, shifting the block’s next position by Gaussian noise of standard deviation σ. An error of only 1 cm, a fifth of the 5 cm success tolerance, removes the entire benefit: success falls to 0.16 ± 0.08, no better than (and on average below) the no-augmentation baseline. Sweeping σ from 0.2 to 2.5 cm places the break-even error at about 0.4 cm (seed-bootstrap 95% interval 0.2–0.6 cm), under a tenth of the tolerance. Restricting the same 1 cm error to the outcome of pushes, instead of every transition, raises success from 0.16 ± 0.08 to 0.40 ± 0.08."),
     t(" Augmented data therefore helps only when its physics is accurate to well under the task tolerance, which matters for augmentation produced by imperfect models.")]}),
   new Paragraph({style: "Abstract", spacing: {after: 160}, children: [t("Index Terms", {italics: true, bold: true}), t("—", {bold: true}),
     t("deep reinforcement learning, data augmentation, DDPG, robotic manipulation, goal-conditioned learning, reproducibility")]}),
@@ -82,8 +81,8 @@ const main = [
   body("The contributions of this paper are:"),
   item("1) A scaled reproduction of the PandaPush-v3 result of [1] (Fig. 3 of [1]) using the authors’ code, with 3 seeds instead of 10, including the fixes needed to run the published code today."),
   item("2) NoisyTranslateGoal, a version of TranslateGoal whose augmented transitions carry a controlled error in the block’s position, evaluated against the exact augmentation and against no augmentation under matched budgets."),
-  item("3) A comparison of two kinds of error: error on every transition, and error only on the outcome of pushes. ", hint("Round 2 result.")),
-  body("We find that a 1 cm error already removes the benefit of augmentation entirely (0.16 ± 0.08 success versus 0.89 ± 0.04 for exact augmentation). ", hint("Round 2: σ* and push-only finding.")),
+  item("3) A comparison of two kinds of error: error on every transition, and error only on the outcome of pushes, showing that error confined to contact outcomes is far less harmful."),
+  body("We find that a 1 cm error already removes the benefit of augmentation entirely (0.16 ± 0.08 success versus 0.89 ± 0.04 for exact augmentation), that the break-even error is about 0.42 cm, and that the same 1 cm error applied only to push outcomes leaves success at 0.40 ± 0.08."),
 
   h1("II", "Related Work"),
   h2("A", "Data Augmentation in Reinforcement Learning"),
@@ -117,9 +116,9 @@ const main = [
   h2("B", "Variables and Controls"),
   body("The independent variables are the error size σ ∈ {0, 0.2, 0.5, 1, 2.5} cm and the error type (every transition, or pushes only). The dependent variables are test success rate over training, success at 1.8×10⁵ updates, and the number of updates to reach 50% and 90% success. The controls are x1 (no augmentation) and σ = 0 (exact TranslateGoal). All conditions use the same hyperparameters, budget and evaluation protocol, with no per-condition tuning."),
   h2("C", "Evaluation Protocol"),
-  body("Every 10⁴ environment steps the deterministic policy is evaluated on 80 episodes, and the success rate is the fraction that end with the block within 5 cm of the goal. Each condition is run with 3 seeds. Curves are smoothed over 3 evaluations and reported as mean ± one standard deviation across seeds; success at 1.8×10⁵ updates is the mean of the 5 evaluations nearest that point. With 3 seeds these are indicative; we call a difference clear only when it exceeds 0.1 and the ±1 s.d. bands do not overlap."),
+  body("Every 10⁴ environment steps the deterministic policy is evaluated on 80 episodes, and the success rate is the fraction that end with the block within 5 cm of the goal. Each condition is run with 3 seeds (2 so far for the push-only variant). Curves are smoothed over 3 evaluations and reported as mean ± one standard deviation across seeds; success at 1.8×10⁵ updates is the mean of the 5 evaluations nearest that point. With 3 seeds these are indicative; we call a difference clear only when it exceeds 0.1 and the ±1 s.d. bands do not overlap."),
   h2("D", "Hyperparameters and Compute"),
-  body("Table II lists the hyperparameters, taken unchanged from [1]. Runs used Kaggle CPU sessions (4 vCPUs, one core per run) with Python 3.11, PyTorch (CPU) and the library versions above. A 6×10⁵-step run took 5 to 11 hours depending on load. ", hint("Total CPU-hours for all runs.")),
+  body("Table II lists the hyperparameters, taken unchanged from [1]. Runs used Kaggle CPU sessions (4 vCPUs, one core per run) with Python 3.11, PyTorch (CPU) and the library versions above. A 6×10⁵-step run took 5 to 11 hours depending on load; the 27 runs reported here used 183 run-hours, one CPU core each."),
   ...tabCap("II", "DDPG hyperparameters (PandaPush-v3)"),
   table([2300, 2300], ["Setting", "Value"], [
     ["Actor and critic", "3 layers × 256 units"], ["Learning rate", "1×10⁻³ (Adam)"], ["Discount γ", "0.95"],
@@ -133,32 +132,36 @@ const main = [
   fig("fig1_baseline.png", 310),
   figCap(1, "Reproduced PandaPush-v3 baseline of [1] (Fig. 3, Push). Test success rate (80 episodes per evaluation) against gradient updates for DDPG with no extra data (x1), twice the real data (x2 policy) and one TranslateGoal copy per real transition. Lines: mean of 3 seeds; bands: ±1 s.d. Curves end at the shortest run of each condition (two TranslateGoal seeds stopped at 1.85×10⁵ updates)."),
   h2("B", "Baseline vs. Contribution"),
-  body("Adding error to the augmented transitions removes their benefit quickly (Fig. 2, Table I). With σ = 1 cm, success after 1.8×10⁵ updates is 0.16 ± 0.08: below exact augmentation (0.89 ± 0.04) and also below no augmentation (0.29 ± 0.09). No seed reached 50% success within 2.7×10⁵ updates. With σ = 2.5 cm (one seed so far) success stays at the 0.08 chance level, the rate at which the block starts within 5 cm of the goal. ", hint("Round 2: σ = 0.2 and 0.5 cm results, σ* estimate, push-only result.")),
+  body("Adding error to the augmented transitions removes their benefit quickly (Fig. 2, Table I). With σ = 1 cm, success after 1.8×10⁵ updates is 0.16 ± 0.08: far below exact augmentation (0.89 ± 0.04) and, on average, below no augmentation (0.29 ± 0.09), though within the seed spread. No seed reached 50% success within 2.7×10⁵ updates. With σ = 2.5 cm success stays at the 0.08 chance level, the rate at which the block starts within 5 cm of the goal."),
+  body("Smaller errors locate the break-even point (Fig. 3). At σ = 0.2 cm, success is 0.53 ± 0.29: one seed matched exact augmentation (0.84) and the other two fell to 0.28 and 0.46, so even a 2 mm error makes learning unreliable. At σ = 0.5 cm, success is 0.20 ± 0.04, no longer above no augmentation. Interpolating the mean success between 0.2 and 0.5 cm, augmentation stops paying off at σ* ≈ 0.42 cm (seed-bootstrap 95% interval 0.20–0.64 cm), about 8% of the 5 cm tolerance."),
+  body("The kind of error matters as much as its size. With the 1 cm error applied only where the block moved, success is 0.40 ± 0.08 (2 seeds), against 0.16 ± 0.08 when the same error is applied to every transition; the ±1 s.d. bands do not overlap. It is also above no augmentation on average (0.29 ± 0.09), but that difference is within the seed spread."),
   fig("fig2_error.png", 310),
-  figCap(2, "Test success with error added to the augmented transitions (NoisyTranslateGoal, α = 1), compared with exact TranslateGoal (error 0) and no augmentation (x1). σ is the standard deviation of the shift applied to the block’s next x and y position in each augmented copy. Lines: mean over n seeds; bands: ±1 s.d. ", hint("Update with round 2 arms.")),
+  figCap(2, "Test success with error added to every augmented transition (NoisyTranslateGoal, α = 1), compared with exact TranslateGoal (σ = 0) and no augmentation (x1), up to 2×10⁵ updates. σ is the standard deviation of the shift applied to the block’s next x and y position in each augmented copy. Lines: mean of 3 seeds; bands: ±1 s.d."),
+  fig("fig3_error_curve.png", 310),
+  figCap(3, "Success after 1.8×10⁵ updates against the error σ in the augmented block position. Light dots: single seeds; markers and bars: mean ± 1 s.d. (3 seeds; 2 for pushes only). Grey band: no augmentation, mean ± 1 s.d. Dashed line: break-even error σ* where the mean crosses the no-augmentation mean (linear interpolation; seed-bootstrap 95% interval 0.20–0.64 cm)."),
   ...tabCap("I", "Test success at 1.8×10⁵ updates and updates to 50% success, mean ± s.d. over n seeds"),
   table([1900, 400, 1200, 1300], ["Condition", "n", "Success", "Updates to 50%"], [
     ["x1 (no augmentation)", "3", "0.29 ± 0.09", "2.7×10⁵ (3/3)"],
     ["x2 policy data", "3", "0.88 ± 0.08", "1.1×10⁵ (3/3)"],
     ["TranslateGoal, σ = 0", "3", "0.89 ± 0.04", "1.2×10⁵ (3/3)"],
-    ["σ = 0.2 cm", smallHint("3"), smallHint("pending"), smallHint("pending")],
-    ["σ = 0.5 cm", smallHint("3"), smallHint("pending"), smallHint("pending")],
+    ["σ = 0.2 cm", "3", "0.53 ± 0.29", "1.5×10⁵ (2/3)"],
+    ["σ = 0.5 cm", "3", "0.20 ± 0.04", "not reached (0/3)"],
     ["σ = 1 cm", "3", "0.16 ± 0.08", "not reached (0/3)"],
-    ["σ = 2.5 cm", "1", "0.08", "not reached (0/1)"],
-    ["σ = 1 cm, pushes only", smallHint("3"), smallHint("pending"), smallHint("pending")],
+    ["σ = 2.5 cm", "3", "0.09 ± 0.02", "not reached (0/3)"],
+    ["σ = 1 cm, pushes only", "2", "0.40 ± 0.08", "1.8×10⁵ (1/2)"],
   ]),
   new Paragraph({style: "Body", spacing: {after: 120}, children: []}),
 
   h1("VI", "Discussion"),
   body("The reproduction supports the central claim of [1]: on Push, exact goal relabelling gives almost the same speed-up as doubling the real data. That it matched the doubled real data even more closely here than in [1] is within what 3 seeds can resolve."),
-  body("The size of the damage from a 1 cm error is the main finding so far. A likely reason is that the error is added to every augmented transition, while in most real transitions the arm is not touching the block and the block does not move. The augmented data therefore shows resting blocks jumping by about a centimetre, which contradicts the real data and makes the critic’s targets inconsistent, so that bias outweighs the variance reduction that makes augmentation useful. The push-only variant tests this explanation directly. ", hint("Round 2: does push-only error do much better?")),
-  body("Other explanations remain open. The noise also changes the inputs the networks see for the next state, not only the targets; the recomputed rewards change near the goal; and with 3 seeds a single unlucky seed moves the mean noticeably, as the spread of the σ = 1 cm runs (0.09 to 0.25) shows. We also tried an update ratio of α = 0.5: even without error, it learned in only one of three seeds (0.72 versus 0.14 and 0.06), so we do not draw conclusions about α."),
+  body("The size of the damage from a 1 cm error is the main finding so far. A likely reason is that the error is added to every augmented transition, while in most real transitions the arm is not touching the block and the block does not move. The augmented data therefore shows resting blocks jumping by about a centimetre, which contradicts the real data and makes the critic’s targets inconsistent, so that bias outweighs the variance reduction that makes augmentation useful. The push-only variant supports this explanation: keeping resting blocks exact and erring only on push outcomes raised success from 0.16 to 0.40 at the same 1 cm. Errors that contradict basic physics, such as objects moving on their own, appear far more damaging than errors in what happens during contact."),
+  body("Other explanations remain open. The noise also changes the inputs the networks see for the next state, not only the targets; the recomputed rewards change near the goal; and with 3 seeds a single unlucky seed moves the mean noticeably, as the spread of the σ = 0.2 cm runs (0.28 to 0.84) shows. We also tried an update ratio of α = 0.5: even without error, it learned in only one of three seeds (0.72 versus 0.14 and 0.06), so we do not draw conclusions about α."),
 
   h1("VII", "Limitations"),
-  body("The study uses one task, one algorithm and 3 seeds per condition, so small differences are not resolved. The error is synthetic Gaussian noise on the block position, not the structured error of a real learned or generative model, and all results are in simulation. Several runs were cut short by the 11-hour session limit, and the values of [1] are read by eye from its figure. The published code also needed reconstructed library versions, which may differ from the ones the authors used."),
+  body("The study uses one task, one algorithm and 3 seeds per condition (2 for the push-only variant), so small differences are not resolved and the 0.2 cm condition in particular is highly variable; σ* is an interpolation between two tested values. The error is synthetic Gaussian noise on the block position, not the structured error of a real learned or generative model, and all results are in simulation. Several runs were cut short by the 11-hour session limit, and the values of [1] are read by eye from its figure. The published code also needed reconstructed library versions, which may differ from the ones the authors used."),
 
   h1("VIII", "Conclusion"),
-  body("We reproduced the PandaPush result of [1] at reduced scale: exact goal-relabelling augmentation nearly matches twice the real data. We then showed that this benefit is fragile: an error of 1 cm in the augmented block positions, a fifth of the success tolerance, makes augmented data worse than none. ", hint("Round 2: σ* and the push-only result."), " Augmented and generated robot data should therefore be checked for physical accuracy well below the task tolerance before it is mixed into training."),
+  body("We reproduced the PandaPush result of [1] at reduced scale: exact goal-relabelling augmentation nearly matches twice the real data. We then showed that this benefit is fragile: an error of 1 cm in the augmented block positions, a fifth of the success tolerance, leaves augmented data no better than none, and augmentation stops paying off at about 0.42 cm, under a tenth of the tolerance. Errors confined to push outcomes are much less harmful than errors that make resting objects move. Augmented and generated robot data should therefore be checked for physical accuracy well below the task tolerance before it is mixed into training."),
 
   h1("", "Code and Data Availability"),
   body("Code, configurations, Kaggle notebooks, evaluation curves and logs: https://github.com/marcohcw/rl-her-fetchpush. The reproduction kit (setup script, patches for the code of [1], launcher and plotting) is in external/corrado2024/. ", hint("Tag the release that matches this submission and give the commit; list the supplementary zip contents.")),
