@@ -32,8 +32,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", default="corrado2024_work")
     ap.add_argument("--runs", default=str(Path(__file__).with_name("runs.txt")))
-    ap.add_argument("--names", nargs="+", required=True)
+    ap.add_argument("--names", nargs="+", default=[])
     ap.add_argument("--seeds", nargs="+", type=int, default=[0])
+    ap.add_argument("--pairs", nargs="+", default=[], help="explicit runs as arm:seed (instead of names x seeds)")
     ap.add_argument("--parallel", type=int, default=os.cpu_count())
     ap.add_argument("--max-hours", type=float, default=11.0)
     ap.add_argument("--steps", type=int, default=None, help="override -n (e.g. 6000 for a smoke test)")
@@ -45,7 +46,7 @@ def main():
     runs = read_runs(a.runs)
     common = COMMON if a.steps is None else COMMON.replace("-n 600000", f"-n {a.steps}")
     (work / "logs").mkdir(parents=True, exist_ok=True)
-    queue = [(n, s) for n in a.names for s in a.seeds]
+    queue = [(n, s) for n in a.names for s in a.seeds] + [(p.split(":")[0], int(p.split(":")[1])) for p in a.pairs]
     env = dict(os.environ, OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", PYTHONUNBUFFERED="1")
     running, t0, last_report = {}, time.time(), 0.0
 

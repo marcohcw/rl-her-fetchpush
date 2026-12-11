@@ -21,3 +21,6 @@ n02_a1        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:
 n05_a1        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.005 --aug-ratio 1 --aug-n 1
 # Error only on the outcome of pushes (block moved > 1 mm in the real transition); resting blocks stay exact
 m10_a1        | --aug-function moving_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
+# Round 3: an intermediate error and the push-only variant at a larger error
+n03_a1        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.003 --aug-ratio 1 --aug-n 1
+m25_a1        | --aug-function moving_noisy_translate_goal --aug-function-kwargs sigma:0.025 --aug-ratio 1 --aug-n 1
