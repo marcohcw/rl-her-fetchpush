@@ -1,0 +1,30 @@
+diff --git a/panda_gym/envs/panda_tasks.py b/panda_gym/envs/panda_tasks.py
+index ad74992..be1f5ea 100644
+--- a/panda_gym/envs/panda_tasks.py
++++ b/panda_gym/envs/panda_tasks.py
+@@ -55,10 +55,10 @@ class PandaPushEnv(RobotTaskEnv):
+             Defaults to "ee".
+     """
+ 
+-    def __init__(self, render: bool = False, reward_type: str = "sparse", control_type: str = "ee", fixed_goal: bool = False, quadrant=False) -> None:
++    def __init__(self, render: bool = False, reward_type: str = "sparse", control_type: str = "ee", fixed_goal: bool = False, quadrant=False, distance_threshold: float = 0.05) -> None:
+         sim = PyBullet(render=render)
+         robot = Panda(sim, block_gripper=True, base_position=np.array([-0.6, 0.0, 0.0]), control_type=control_type)
+-        task = Push(sim, reward_type=reward_type, fixed_goal=fixed_goal, quadrant=quadrant)
++        task = Push(sim, reward_type=reward_type, fixed_goal=fixed_goal, quadrant=quadrant, distance_threshold=distance_threshold)
+         super().__init__(robot, task)
+ 
+ 
+@@ -89,10 +89,10 @@ class PandaSlideEnv(RobotTaskEnv):
+             Defaults to "ee".
+     """
+ 
+-    def __init__(self, render: bool = False, reward_type: str = "sparse", control_type: str = "ee", fixed_goal: bool = False, quadrant=False) -> None:
++    def __init__(self, render: bool = False, reward_type: str = "sparse", control_type: str = "ee", fixed_goal: bool = False, quadrant=False, distance_threshold: float = 0.05) -> None:
+         sim = PyBullet(render=render)
+         robot = Panda(sim, block_gripper=True, base_position=np.array([-0.6, 0.0, 0.0]), control_type=control_type)
+-        task = Slide(sim, reward_type=reward_type, fixed_goal=fixed_goal, quadrant=quadrant)
++        task = Slide(sim, reward_type=reward_type, fixed_goal=fixed_goal, quadrant=quadrant, distance_threshold=distance_threshold)
+         super().__init__(robot, task)
+ 
+ 

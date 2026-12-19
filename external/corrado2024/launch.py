@@ -66,7 +66,8 @@ def main():
         if hours - last_report >= a.report_minutes / 60:
             last_report = hours
             for (name, seed) in running:
-                st = latest(work / f"results/PandaPush-v3/{name}/ddpg/run_{seed}/evaluations.npz")
+                hits = sorted(work.glob(f"results/Panda*-v3/{name}/ddpg/run_{seed}/evaluations.npz"))
+                st = latest(hits[0]) if hits else None
                 print(f"[{hours:.1f} h] {name} s{seed}: " + (f"{st[0]} steps, success {st[1]:.0%}" if st else "no eval yet"), flush=True)
         if hours > a.max_hours:
             print("[stop] time limit reached; stopping runs (their curves so far are kept)", flush=True)

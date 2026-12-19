@@ -24,6 +24,9 @@ git -C uda apply --check "$HERE/repro.patch" 2>/dev/null && git -C uda apply "$H
 # 3b. Our contribution: NoisyTranslateGoal (augmented copies with a controlled physical error)
 git -C uda apply --check "$HERE/noisy_aug.patch" 2>/dev/null && git -C uda apply "$HERE/noisy_aug.patch" || echo "noisy_aug patch already applied"
 
+# 3c. panda-gym: let Push and Slide take the success tolerance as an argument (--env-kwargs distance_threshold:0.10)
+git -C panda-gym apply --check "$HERE/panda_gym.patch" 2>/dev/null && git -C panda-gym apply "$HERE/panda_gym.patch" || echo "panda_gym patch already applied"
+
 # 4. Dependencies. Their repo pins none; these are the versions we found that run their code:
 #    stable-baselines3 at upstream commit 5ef10c8 (Oct 2022, 1.7.0a0) - the code needs BaseAlgorithmSelf,
 #    which only existed Sep-Nov 2022; gym 0.25.2 + gymnasium 0.26.3 (their panda-gym fork); numpy<1.24 (np.bool).
