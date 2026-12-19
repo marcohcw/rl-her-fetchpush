@@ -1,8 +1,8 @@
 diff --git a/augment/rl/augmentation_functions/panda/common.py b/augment/rl/augmentation_functions/panda/common.py
-index 118b382..115a18b 100644
+index 118b382..9f18ca2 100644
 --- a/augment/rl/augmentation_functions/panda/common.py
 +++ b/augment/rl/augmentation_functions/panda/common.py
-@@ -52,6 +52,77 @@ class TranslateGoal(GoalAugmentationFunction):
+@@ -52,6 +52,99 @@ class TranslateGoal(GoalAugmentationFunction):
          ep_length = next_obs.shape[0]
          return self.env.task._sample_n_goals(ep_length)
  
@@ -77,16 +77,40 @@ index 118b382..115a18b 100644
 +        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
 +
 +
++class RewardOnlyNoisyTranslateGoal(NoisyTranslateGoal):
++    """Mechanism ablation: the error reaches the copy's REWARD only. The reward is computed from the shifted block
++    position, but the stored next state keeps the true position."""
++
++    def _augment(self, obs, next_obs, action, reward, done, infos, p=None, **kwargs):
++        true_xy = next_obs[:, self.xy_idx].copy()
++        if self.sigma > 0:
++            next_obs[:, self.xy_idx] += np.random.normal(0.0, self.sigma, size=(next_obs.shape[0], 2))
++        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
++        next_obs[:, self.xy_idx] = true_xy
++
++
++class StateOnlyNoisyTranslateGoal(NoisyTranslateGoal):
++    """Mechanism ablation: the error reaches the copy's NEXT STATE only. The reward is computed from the true block
++    position, then the stored next block position is shifted."""
++
++    def _augment(self, obs, next_obs, action, reward, done, infos, p=None, **kwargs):
++        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
++        if self.sigma > 0:
++            next_obs[:, self.xy_idx] += np.random.normal(0.0, self.sigma, size=(next_obs.shape[0], 2))
++
++
  class TranslateGoalProximal(GoalAugmentationFunction):
  
      def __init__(self, env, p=0.5,  **kwargs):
-@@ -1075,6 +1146,9 @@ PANDA_AUG_FUNCTIONS = {
+@@ -1075,6 +1168,11 @@ PANDA_AUG_FUNCTIONS = {
      'her_translate_goal_proximal': HERTranslateGoalProximal,
      'her_translate_goal_proximal_0': HERTranslateGoalProximal0,
      'translate_goal': TranslateGoal,
 +    'noisy_translate_goal': NoisyTranslateGoal,
 +    'moving_noisy_translate_goal': MovingNoisyTranslateGoal,
 +    'lcc_noisy_translate_goal': LocalityCorrectedNoisyTranslateGoal,
++    'reward_noisy_translate_goal': RewardOnlyNoisyTranslateGoal,
++    'state_noisy_translate_goal': StateOnlyNoisyTranslateGoal,
      'translate_goal_proximal': TranslateGoalProximal,
      'translate_goal_proximal_0': TranslateGoalProximal0,
      # 'translate_goal_dynamic': TranslateGoalDynamic,
