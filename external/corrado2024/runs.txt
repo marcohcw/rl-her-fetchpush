@@ -28,3 +28,6 @@ m25_a1        | --aug-function moving_noisy_translate_goal --aug-function-kwargs
 # (block at rest and gripper > 10 cm away -> next block position reset to the current one)
 l10_a1        | --aug-function lcc_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
 l25_a1        | --aug-function lcc_noisy_translate_goal --aug-function-kwargs sigma:0.025 --aug-ratio 1 --aug-n 1
+# Round 6 (mechanism ablation at 1 cm): does the error hurt through the reward or through the next state?
+r10_a1        | --aug-function reward_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
+s10_a1        | --aug-function state_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
