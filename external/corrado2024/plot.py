@@ -33,8 +33,9 @@ def main():
     a = ap.parse_args()
     runs = {}
     for folder in a.folders:
-        for f in glob.glob(os.path.join(folder, "PandaPush-v3", "*", "ddpg", "run_*", "evaluations.npz")):
-            name = f.split(os.sep)[-4]
+        for f in glob.glob(os.path.join(folder, "Panda*-v3", "*", "ddpg", "run_*", "evaluations.npz")):
+            name = f.split(os.sep)[-4]; envn = f.split(os.sep)[-5]
+            name = name if envn == "PandaPush-v3" else f"{envn[5:-3]}:{name}"
             d = np.load(f)
             runs.setdefault(name, []).append((d["updates"], d["successes"].mean(axis=1), f))
     fig, ax = plt.subplots(figsize=(5, 3.2))
@@ -49,7 +50,7 @@ def main():
         ax.plot(x, iqm(Y), color=c, lw=1.8, label=f"{LABELS.get(name, name)} (n={len(Y)})")
         ax.fill_between(x, lo, hi, color=c, alpha=0.2, lw=0)
     ax.set_xlabel("gradient updates"); ax.set_ylabel("success rate (IQM)")
-    ax.set_ylim(-0.02, 1.02); ax.set_title("PandaPush-v3, DDPG (Corrado & Hanna 2024 code)", loc="left", fontsize=9)
+    ax.set_ylim(-0.02, 1.02); ax.set_title("panda-gym, DDPG (Corrado & Hanna 2024 code)", loc="left", fontsize=9)
     ax.legend(frameon=False, fontsize=7, loc="lower right")
     for side in ("top", "right"): ax.spines[side].set_visible(False)
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)

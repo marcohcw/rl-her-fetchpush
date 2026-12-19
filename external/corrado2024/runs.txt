@@ -31,3 +31,20 @@ l25_a1        | --aug-function lcc_noisy_translate_goal --aug-function-kwargs si
 # Round 6 (mechanism ablation at 1 cm): does the error hurt through the reward or through the next state?
 r10_a1        | --aug-function reward_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
 s10_a1        | --aug-function state_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
+
+# ---- Generalisation (after the coursework rounds) ----
+# Tolerance study on Push: success tolerance delta = 2.5 cm and 10 cm (default 5 cm). Tests whether the tolerated error
+# scales with delta (reward scale) or stays fixed (push scale). sigma chosen so the two hypotheses predict different outcomes.
+d25_x1        | --env-kwargs distance_threshold:0.025
+d25_tg        | --env-kwargs distance_threshold:0.025 --aug-function translate_goal --aug-ratio 1 --aug-n 1
+d25_n015      | --env-kwargs distance_threshold:0.025 --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.0015 --aug-ratio 1 --aug-n 1
+d25_n03       | --env-kwargs distance_threshold:0.025 --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.003 --aug-ratio 1 --aug-n 1
+d100_x1       | --env-kwargs distance_threshold:0.10
+d100_tg       | --env-kwargs distance_threshold:0.10 --aug-function translate_goal --aug-ratio 1 --aug-n 1
+d100_n03      | --env-kwargs distance_threshold:0.10 --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.003 --aug-ratio 1 --aug-n 1
+d100_n06      | --env-kwargs distance_threshold:0.10 --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.006 --aug-ratio 1 --aug-n 1
+# Second task: PandaSlide-v3 (puck slides after a hit). Sessions run these for 8e5 env steps (their paper used 1e6; 8e5 fits a Kaggle session).
+s_x1          | --env PandaSlide-v3
+s_tg          | --env PandaSlide-v3 --aug-function translate_goal --aug-ratio 1 --aug-n 1
+s_n10         | --env PandaSlide-v3 --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
+s_l10         | --env PandaSlide-v3 --aug-function lcc_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
