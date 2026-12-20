@@ -1,0 +1,283 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment CartPole-v1[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment Walker2d-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment Humanoid-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment HumanoidStandup-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment Reacher-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment InvertedPendulum-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment InvertedDoublePendulum-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/_fontconfig_pattern.py:88: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+  parse = parser.parseString(pattern)
+/kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/_fontconfig_pattern.py:92: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+  parser.resetCache()
+/kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+  ParserElement.enablePackrat()
+In /kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'parseString' deprecated - use 'parse_string'
+In /kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'resetCache' deprecated - use 'reset_cache'
+Results will be saved to /kaggle/working/cw/results/PandaPush-v3/l10_a1/ddpg//run_3
+Overwriting n_timesteps with n=400000
+pybullet build time: Jan 29 2025 23:17:20
+argv[0]=--background_color_red=0.8745098114013672
+argv[1]=
+argv[2]=
+argv[3]=
+argv[4]=
+argv[5]=
+argv[6]=
+argv[7]=
+argv[8]=
+argv[9]=
+argv[10]=
+argv[11]=
+argv[12]=
+argv[13]=
+argv[14]=
+argv[15]=
+argv[16]=
+argv[17]=
+argv[18]=
+argv[19]=
+argv[20]=
+argv[21]=--background_color_green=0.21176470816135406
+argv[22]=
+argv[23]=
+argv[24]=
+argv[25]=
+argv[26]=
+argv[27]=
+argv[28]=
+argv[29]=
+argv[30]=
+argv[31]=
+argv[32]=
+argv[33]=
+argv[34]=
+argv[35]=
+argv[36]=
+argv[37]=
+argv[38]=
+argv[39]=
+argv[40]=
+argv[41]=
+argv[42]=--background_color_blue=0.1764705926179886
+PyBullet: Constraint Solver: MLCP + Dantzig
+switched solver
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/core.py:317: DeprecationWarning: [33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.[0m
+  deprecation(
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: [33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.[0m
+  deprecation(
+argv[0]=--background_color_red=0.8745098114013672
+argv[1]=
+argv[2]=
+argv[3]=
+argv[4]=
+argv[5]=
+argv[6]=
+argv[7]=
+argv[8]=
+argv[9]=
+argv[10]=
+argv[11]=
+argv[12]=
+argv[13]=
+argv[14]=
+argv[15]=
+argv[16]=
+argv[17]=
+argv[18]=
+argv[19]=
+argv[20]=
+argv[21]=--background_color_green=0.21176470816135406
+argv[22]=
+argv[23]=
+argv[24]=
+argv[25]=
+argv[26]=
+argv[27]=
+argv[28]=
+argv[29]=
+argv[30]=
+argv[31]=
+argv[32]=
+argv[33]=
+argv[34]=
+argv[35]=
+argv[36]=
+argv[37]=
+argv[38]=
+argv[39]=
+argv[40]=
+argv[41]=
+argv[42]=--background_color_blue=0.1764705926179886
+Applying normal noise with std 0.2
+both both
+Namespace(algo='ddpg', env='PandaPush-v3', seed=3, n_timesteps=400000, eval_freq=10000, eval_episodes=80, trained_agent='', device='cpu', env_kwargs={}, eval_env_kwargs={}, hyperparams=None, linear=False, linear_neural=False, data_factor=1, layers=None, n_critics=None, use_coda=False, coda_n=1, aug_function='lcc_noisy_translate_goal', aug_function_kwargs={'sigma': 0.01}, aug_n=1.0, aug_ratio=1.0, aug_freq=1, aug_schedule='constant', aug_schedule_kwargs={}, aug_buffer=True, aug_buffer_size=None, aug_constraint=None, separate_aug_critic=False, freeze_features_for_aug_update=0, actor_data_source='both', critic_data_source='both', obs_active_layer_mask=[], aug_active_layer_mask=[], add_policy_kwargs={}, log_folder='/kaggle/working/cw/results', save_best_model=True, model_save_freq=None, experiment_name='l10_a1', run_id=3, run_id_offset=0, save_replay_buffer=False, save_aug_replay_buffer=False, verbose=0, random_hyperparameters=False)
+{'learning_rate': 0.001, 'buffer_size': 1000000, 'learning_starts': 1000, 'batch_size': 256, 'tau': 0.05, 'gamma': 0.95, 'train_freq': 2, 'extra_collect_info': (0, 0), 'gradient_steps': 1, 'random_action_prob': 0.3, 'replay_buffer_class': <class 'augment.rl.algs.buffers.ReplayBuffer'>, 'replay_buffer_kwargs': None, 'optimize_memory_usage': False, 'tensorboard_log': None, 'policy_kwargs': {'net_arch': [256, 256, 256], 'n_critics': 1}, 'verbose': 0, 'seed': None, 'device': 'cpu', '_init_setup_model': True, 'aug_function': 'lcc_noisy_translate_goal', 'aug_ratio': <function constant_schedule.<locals>.func at 0x7d249752a020>, 'aug_n': 1.0, 'aug_freq': 1, 'aug_buffer': True, 'aug_buffer_size': None, 'aug_constraint': None, 'actor_data_source': 'both', 'critic_data_source': 'both', 'obs_active_layer_mask': [], 'aug_active_layer_mask': [], 'separate_aug_critic': False, 'coda_function': None, 'coda_n': 1, 'policy': 'MlpPolicy', 'noise_type': 'normal', 'noise_std': 0.2, 'aug_function_kwargs': {'sigma': 0.01}}
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/utils/passive_env_checker.py:190: UserWarning: [33mWARN: Future gym versions will require that `Env.reset` can be passed `return_info` to return information from the environment resetting.[0m
+  logger.warn(
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/utils/passive_env_checker.py:137: UserWarning: [33mWARN: The obs returned by the `reset()` method was expecting a numpy array, actual type: <class 'tuple'>[0m
+  logger.warn(
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/spaces/box.py:226: UserWarning: [33mWARN: Casting input x to numpy array.[0m
+  logger.warn("Casting input x to numpy array.")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/utils/passive_env_checker.py:167: UserWarning: [33mWARN: The obs returned by the `reset()` method is not within the observation space with exception: setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (2,) + inhomogeneous part.[0m
+  logger.warn(f"{pre} is not within the observation space with exception: {e}")
+/kaggle/working/cw/uda/augment/rl/augmentation_functions/augmentation_function.py:28: DeprecationWarning: `np.bool` is a deprecated alias for the builtin `bool`. To silence this warning, use `bool` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.bool_` here.
+Deprecated in NumPy 1.20; for more details and guidance: https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations
+  aug_done = np.tile(done, (augmentation_n,1,1)).astype(np.bool)
+Eval num_timesteps=10000, episode_reward=-46.25 +/- 13.17
+Episode length: 46.33 +/- 12.91
+Success rate: 7.50%
+New best mean reward!
+/kaggle/working/cw/uda/augment/rl/augmentation_functions/augmentation_function.py:28: DeprecationWarning: `np.bool` is a deprecated alias for the builtin `bool`. To silence this warning, use `bool` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.bool_` here.
+Deprecated in NumPy 1.20; for more details and guidance: https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations
+  aug_done = np.tile(done, (augmentation_n,1,1)).astype(np.bool)
+Eval num_timesteps=20000, episode_reward=-49.49 +/- 4.56
+Episode length: 49.50 +/- 4.44
+Success rate: 1.25%
+Eval num_timesteps=30000, episode_reward=-45.80 +/- 13.64
+Episode length: 45.89 +/- 13.36
+Success rate: 8.75%
+New best mean reward!
+Eval num_timesteps=40000, episode_reward=-45.88 +/- 13.36
+Episode length: 45.96 +/- 13.08
+Success rate: 8.75%
+Eval num_timesteps=50000, episode_reward=-43.98 +/- 15.99
+Episode length: 44.10 +/- 15.66
+Success rate: 12.50%
+New best mean reward!
+Eval num_timesteps=60000, episode_reward=-46.77 +/- 11.30
+Episode length: 46.86 +/- 11.04
+Success rate: 8.75%
+Eval num_timesteps=70000, episode_reward=-44.55 +/- 15.19
+Episode length: 44.67 +/- 14.87
+Success rate: 12.50%
+Eval num_timesteps=80000, episode_reward=-44.71 +/- 14.17
+Episode length: 44.84 +/- 13.84
+Success rate: 12.50%
+Eval num_timesteps=90000, episode_reward=-40.05 +/- 18.62
+Episode length: 40.27 +/- 18.21
+Success rate: 22.50%
+New best mean reward!
+Eval num_timesteps=100000, episode_reward=-42.16 +/- 16.55
+Episode length: 42.35 +/- 16.16
+Success rate: 18.75%
+[locality-correction] 81263/100000 augmented copies corrected (81.3%)
+Eval num_timesteps=110000, episode_reward=-41.70 +/- 17.15
+Episode length: 41.90 +/- 16.76
+Success rate: 20.00%
+Eval num_timesteps=120000, episode_reward=-44.90 +/- 14.45
+Episode length: 45.01 +/- 14.14
+Success rate: 11.25%
+Eval num_timesteps=130000, episode_reward=-39.58 +/- 19.10
+Episode length: 39.81 +/- 18.69
+Success rate: 23.75%
+New best mean reward!
+Eval num_timesteps=140000, episode_reward=-41.52 +/- 16.41
+Episode length: 41.75 +/- 16.01
+Success rate: 22.50%
+Eval num_timesteps=150000, episode_reward=-36.77 +/- 19.77
+Episode length: 37.10 +/- 19.32
+Success rate: 32.50%
+New best mean reward!
+Eval num_timesteps=160000, episode_reward=-36.65 +/- 20.71
+Episode length: 36.95 +/- 20.26
+Success rate: 30.00%
+New best mean reward!
+Eval num_timesteps=170000, episode_reward=-30.59 +/- 20.43
+Episode length: 31.09 +/- 19.95
+Success rate: 50.00%
+New best mean reward!
+Eval num_timesteps=180000, episode_reward=-33.39 +/- 21.51
+Episode length: 33.77 +/- 21.04
+Success rate: 38.75%
+Eval num_timesteps=190000, episode_reward=-32.95 +/- 21.17
+Episode length: 33.38 +/- 20.71
+Success rate: 42.50%
+Eval num_timesteps=200000, episode_reward=-29.19 +/- 20.86
+Episode length: 29.71 +/- 20.39
+Success rate: 52.50%
+New best mean reward!
+[locality-correction] 147547/200000 augmented copies corrected (73.8%)
+Eval num_timesteps=210000, episode_reward=-27.77 +/- 20.93
+Episode length: 28.34 +/- 20.47
+Success rate: 56.25%
+New best mean reward!
+Eval num_timesteps=220000, episode_reward=-27.27 +/- 20.83
+Episode length: 27.84 +/- 20.36
+Success rate: 56.25%
+New best mean reward!
+Eval num_timesteps=230000, episode_reward=-24.89 +/- 20.50
+Episode length: 25.51 +/- 20.04
+Success rate: 62.50%
+New best mean reward!
+Eval num_timesteps=240000, episode_reward=-23.41 +/- 20.16
+Episode length: 24.06 +/- 19.70
+Success rate: 65.00%
+New best mean reward!
+Eval num_timesteps=250000, episode_reward=-23.57 +/- 19.13
+Episode length: 24.26 +/- 18.70
+Success rate: 68.75%
+Eval num_timesteps=260000, episode_reward=-20.96 +/- 19.61
+Episode length: 21.69 +/- 19.20
+Success rate: 72.50%
+New best mean reward!
+Eval num_timesteps=270000, episode_reward=-22.49 +/- 18.90
+Episode length: 23.20 +/- 18.49
+Success rate: 71.25%
+Eval num_timesteps=280000, episode_reward=-22.57 +/- 19.45
+Episode length: 23.26 +/- 19.01
+Success rate: 68.75%
+Eval num_timesteps=290000, episode_reward=-17.40 +/- 17.12
+Episode length: 18.20 +/- 16.74
+Success rate: 80.00%
+New best mean reward!
+Eval num_timesteps=300000, episode_reward=-18.00 +/- 17.64
+Episode length: 18.80 +/- 17.28
+Success rate: 80.00%
+[locality-correction] 193469/300000 augmented copies corrected (64.5%)
+Eval num_timesteps=310000, episode_reward=-16.98 +/- 15.79
+Episode length: 17.84 +/- 15.50
+Success rate: 86.25%
+New best mean reward!
+Eval num_timesteps=320000, episode_reward=-16.12 +/- 14.57
+Episode length: 17.01 +/- 14.31
+Success rate: 88.75%
+New best mean reward!
+Eval num_timesteps=330000, episode_reward=-17.12 +/- 14.90
+Episode length: 18.02 +/- 14.68
+Success rate: 90.00%
+Eval num_timesteps=340000, episode_reward=-16.57 +/- 14.80
+Episode length: 17.45 +/- 14.52
+Success rate: 87.50%
+Eval num_timesteps=350000, episode_reward=-16.64 +/- 15.10
+Episode length: 17.51 +/- 14.83
+Success rate: 87.50%
+Eval num_timesteps=360000, episode_reward=-14.26 +/- 14.54
+Episode length: 15.15 +/- 14.27
+Success rate: 88.75%
+New best mean reward!
+Eval num_timesteps=370000, episode_reward=-12.95 +/- 12.89
+Episode length: 13.88 +/- 12.67
+Success rate: 92.50%
+New best mean reward!
+Eval num_timesteps=380000, episode_reward=-13.59 +/- 14.02
+Episode length: 14.50 +/- 13.80
+Success rate: 91.25%
+Eval num_timesteps=390000, episode_reward=-12.65 +/- 10.87
+Episode length: 13.60 +/- 10.70
+Success rate: 95.00%
+New best mean reward!
+Eval num_timesteps=400000, episode_reward=-13.88 +/- 11.93
+Episode length: 14.82 +/- 11.78
+Success rate: 95.00%
+[locality-correction] 227996/400000 augmented copies corrected (57.0%)
+Results saved to /kaggle/working/cw/results/PandaPush-v3/l10_a1/ddpg//run_3
