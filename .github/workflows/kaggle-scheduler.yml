@@ -1,0 +1,38 @@
+name: Kaggle scheduler
+
+# Every hour: collect finished Kaggle sessions into the repo and launch the next ones from automation/queue.txt.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kaggle-scheduler
+  cancel-in-progress: false
+
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q kaggle
+      - name: Collect finished sessions and launch the next ones
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python automation/kaggle_scheduler.py
+      - name: Commit results and state
+        run: |
+          git config user.name "kaggle-scheduler"
+          git config user.email "kaggle-scheduler@users.noreply.github.com"
+          git add automation/state.json results/corrado2024
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "Kaggle scheduler: $(date -u +'%Y-%m-%d %H:%M') update"
+          git pull -q --rebase && git push -q
