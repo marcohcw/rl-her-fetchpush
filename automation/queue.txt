@@ -1,5 +1,10 @@
 # Sessions the scheduler launches, in order (one per line). Edit to reorder, add or remove.
 # A session listed in state.json is never launched twice.
+R16
+R17
+R18
+R19
+R20
 R21
 R22
 R23
