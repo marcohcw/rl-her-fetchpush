@@ -1,19 +1,24 @@
 {
  "launched": {
   "R16": {
-   "launched": "2026-12-20T14:04+00:00"
+   "launched": "2026-12-20T14:04+00:00",
+   "last_status": "running"
   },
   "R17": {
-   "launched": "2026-12-20T14:04+00:00"
+   "launched": "2026-12-20T14:04+00:00",
+   "last_status": "running"
   },
   "R18": {
-   "launched": "2026-12-20T14:04+00:00"
+   "launched": "2026-12-20T14:04+00:00",
+   "last_status": "running"
   },
   "R19": {
-   "launched": "2026-12-20T14:04+00:00"
+   "launched": "2026-12-20T14:04+00:00",
+   "last_status": "running"
   },
   "R20": {
-   "launched": "2026-12-20T14:04+00:00"
+   "launched": "2026-12-20T14:04+00:00",
+   "last_status": "running"
   }
  }
 }
