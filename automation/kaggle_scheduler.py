@@ -8,7 +8,7 @@ Each run:
   3. counts how many of your Kaggle notebooks are running or queued right now (including ones you started by hand);
   4. launches the next sessions from the queue until MAX_SLOTS are busy.
 
-Needs the Kaggle command-line tool (`pip install kaggle`) and KAGGLE_USERNAME / KAGGLE_KEY in the environment.
+Needs the Kaggle command-line tool (`pip install kaggle`), KAGGLE_USERNAME and KAGGLE_API_TOKEN (or the older KAGGLE_KEY) in the environment.
 `--dry-run` prints what it would do without launching or downloading anything.
 """
 import argparse, csv, io, json, os, re, shutil, subprocess, sys, zipfile
@@ -130,8 +130,8 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     user = os.environ.get("KAGGLE_USERNAME")
-    if not user or not os.environ.get("KAGGLE_KEY"):
-        print("KAGGLE_USERNAME / KAGGLE_KEY are not set: add them as GitHub repository secrets (see automation/README.md).")
+    if not user or not (os.environ.get("KAGGLE_API_TOKEN") or os.environ.get("KAGGLE_KEY")):
+        print("KAGGLE_USERNAME and KAGGLE_API_TOKEN are not set: add them as GitHub repository secrets (see automation/README.md).")
         return 0
     state_f = AUTO / "state.json"
     state = json.loads(state_f.read_text())
