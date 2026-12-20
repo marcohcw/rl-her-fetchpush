@@ -2,3 +2,8 @@ results/raw/*/checkpoints/
 __pycache__/
 *.pyc
 her/
+
+# trained model checkpoints (12 MB each) are not kept in the repo
+best_model.zip
+# scratch folder of the Kaggle scheduler
+automation/_work/
