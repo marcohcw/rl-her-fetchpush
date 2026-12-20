@@ -9,10 +9,12 @@ A GitHub Action (`.github/workflows/kaggle-scheduler.yml`) runs `kaggle_schedule
 3. launches the next sessions from `queue.txt` (as private notebooks named `corrado-r21`, `corrado-r22`, ...) until 5 are busy.
 
 ## One-time setup
-1. Kaggle: **Settings → API → Create New Token**. This downloads `kaggle.json` with your username and key.
-2. GitHub: this repo → **Settings → Secrets and variables → Actions → New repository secret**. Add
-   `KAGGLE_USERNAME` and `KAGGLE_KEY` with the two values from `kaggle.json`. Never commit the file or paste the key anywhere else.
-3. To start it straight away instead of waiting for the next hour: **Actions → Kaggle scheduler → Run workflow**.
+1. Kaggle: **Settings → API → Create New Token**. Copy the token (it starts with `KGAT_`); Kaggle shows it only once.
+2. GitHub: this repo → **Settings → Secrets and variables → Actions → Secrets tab → New repository secret**. Add two secrets:
+   - Name `KAGGLE_API_TOKEN`, Secret: the token.
+   - Name `KAGGLE_USERNAME`, Secret: your Kaggle username (the name in your profile address, kaggle.com/<username>).
+   Never paste the token anywhere else (chat, code, commits). If it leaks, expire it on Kaggle and make a new one.
+3. To start straight away instead of waiting for the next hour: **Actions → Kaggle scheduler → Run workflow**.
 
 ## Day to day
 - Progress: the **Actions** tab shows each hourly run's log; `state.json` lists every session launched and collected.
