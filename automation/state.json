@@ -83,7 +83,8 @@
    "last_status": "running"
   },
   "R31": {
-   "launched": "2026-12-21T16:28+00:00"
+   "launched": "2026-12-21T16:28+00:00",
+   "last_status": "running"
   }
  }
 }
