@@ -1,13 +1,16 @@
 name: Kaggle scheduler
 
-# Every hour: collect finished Kaggle sessions into the repo and launch the next ones from automation/queue.txt.
+# One job checks Kaggle every 10 minutes for about 5.5 hours, then starts its successor, so the 5 Kaggle slots are
+# refilled within minutes of a session finishing. GitHub's own timer below is only a backup: it is best-effort and can
+# be hours late. The chain stops once the queue is empty and every session has been collected.
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "23 */3 * * *"
   workflow_dispatch: {}
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: kaggle-scheduler
@@ -16,23 +19,36 @@ concurrency:
 jobs:
   schedule:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - run: pip install -q --upgrade kaggle six
-      - name: Collect finished sessions and launch the next ones
+      - name: Check every 10 minutes, collect finished sessions, launch the next ones
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-        run: python automation/kaggle_scheduler.py
-      - name: Commit results and state
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "kaggle-scheduler"
           git config user.email "kaggle-scheduler@users.noreply.github.com"
-          git add automation/state.json results/corrado2024
-          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
-          git commit -q -m "Kaggle scheduler: $(date -u +'%Y-%m-%d %H:%M') update"
-          git pull -q --rebase && git push -q
+          end=$((SECONDS + 5*3600 + 30*60))
+          while true; do
+            echo "=== $(date -u +'%Y-%m-%d %H:%M') ==="
+            git pull -q --rebase
+            python automation/kaggle_scheduler.py | tee run.log
+            git add automation/state.json results/corrado2024
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Kaggle scheduler: $(date -u +'%Y-%m-%d %H:%M') update"
+              git pull -q --rebase && git push -q
+            fi
+            if grep -q "ALL DONE" run.log; then echo "queue finished, chain stops"; break; fi
+            if [ $SECONDS -ge $end ]; then
+              echo "handing over to the next job"
+              gh workflow run kaggle-scheduler.yml --ref main
+              break
+            fi
+            sleep 600
+          done
