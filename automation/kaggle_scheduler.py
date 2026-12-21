@@ -167,6 +167,8 @@ def main():
             break
     left = [s for s in queue if s not in state["launched"]]
     print(f"  queue left: {len(left)} sessions" + (f" (next {left[0]})" if left else ""))
+    if not left and all(v.get("collected") for v in state["launched"].values()):
+        print("ALL DONE: queue empty and every session collected")
     if not a.dry_run:
         state_f.write_text(json.dumps(state, indent=1) + "\n")
     return 0
