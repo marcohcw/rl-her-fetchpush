@@ -2,23 +2,48 @@
  "launched": {
   "R16": {
    "launched": "2026-12-20T14:04+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2026-12-21T01:05+00:00",
+   "runs_with_results": 4
   },
   "R17": {
    "launched": "2026-12-20T14:04+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2026-12-21T01:05+00:00",
+   "runs_with_results": 4
   },
   "R18": {
    "launched": "2026-12-20T14:04+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2026-12-21T01:05+00:00",
+   "runs_with_results": 4
   },
   "R19": {
    "launched": "2026-12-20T14:04+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2026-12-21T01:05+00:00",
+   "runs_with_results": 4
   },
   "R20": {
    "launched": "2026-12-20T14:04+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2026-12-21T01:05+00:00",
+   "runs_with_results": 4
+  },
+  "R21": {
+   "launched": "2026-12-21T01:05+00:00"
+  },
+  "R22": {
+   "launched": "2026-12-21T01:05+00:00"
+  },
+  "R23": {
+   "launched": "2026-12-21T01:05+00:00"
+  },
+  "R24": {
+   "launched": "2026-12-21T01:05+00:00"
+  },
+  "R25": {
+   "launched": "2026-12-21T01:05+00:00"
   }
  }
 }
