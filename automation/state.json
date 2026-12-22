@@ -113,7 +113,8 @@
    "last_status": "running"
   },
   "R36": {
-   "launched": "2026-12-22T02:07+00:00"
+   "launched": "2026-12-22T02:07+00:00",
+   "last_status": "running"
   }
  }
 }
