@@ -131,7 +131,8 @@
    "last_status": "running"
   },
   "R39": {
-   "launched": "2026-12-22T03:38+00:00"
+   "launched": "2026-12-22T03:38+00:00",
+   "last_status": "running"
   }
  }
 }
