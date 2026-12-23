@@ -203,7 +203,8 @@
    "last_status": "running"
   },
   "R51": {
-   "launched": "2026-12-23T04:15+00:00"
+   "launched": "2026-12-23T04:15+00:00",
+   "last_status": "running"
   }
  }
 }
