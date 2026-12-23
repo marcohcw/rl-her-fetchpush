@@ -1,0 +1,337 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment CartPole-v1[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment Walker2d-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment Humanoid-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment HumanoidStandup-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment Reacher-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment InvertedPendulum-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment InvertedDoublePendulum-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/_fontconfig_pattern.py:88: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+  parse = parser.parseString(pattern)
+/kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/_fontconfig_pattern.py:92: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+  parser.resetCache()
+/kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+  ParserElement.enablePackrat()
+In /kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'parseString' deprecated - use 'parse_string'
+In /kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'resetCache' deprecated - use 'reset_cache'
+Results will be saved to /kaggle/working/cw/results/PandaPush-v3/x2_policy/ddpg//run_5
+Overwriting n_timesteps with n=600000
+pybullet build time: Jan 29 2025 23:17:20
+argv[0]=--background_color_red=0.8745098114013672
+argv[1]=
+argv[2]=
+argv[3]=
+argv[4]=
+argv[5]=
+argv[6]=
+argv[7]=
+argv[8]=
+argv[9]=
+argv[10]=
+argv[11]=
+argv[12]=
+argv[13]=
+argv[14]=
+argv[15]=
+argv[16]=
+argv[17]=
+argv[18]=
+argv[19]=
+argv[20]=
+argv[21]=--background_color_green=0.21176470816135406
+argv[22]=
+argv[23]=
+argv[24]=
+argv[25]=
+argv[26]=
+argv[27]=
+argv[28]=
+argv[29]=
+argv[30]=
+argv[31]=
+argv[32]=
+argv[33]=
+argv[34]=
+argv[35]=
+argv[36]=
+argv[37]=
+argv[38]=
+argv[39]=
+argv[40]=
+argv[41]=
+argv[42]=--background_color_blue=0.1764705926179886
+PyBullet: Constraint Solver: MLCP + Dantzig
+switched solver
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/core.py:317: DeprecationWarning: [33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.[0m
+  deprecation(
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: [33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.[0m
+  deprecation(
+argv[0]=--background_color_red=0.8745098114013672
+argv[1]=
+argv[2]=
+argv[3]=
+argv[4]=
+argv[5]=
+argv[6]=
+argv[7]=
+argv[8]=
+argv[9]=
+argv[10]=
+argv[11]=
+argv[12]=
+argv[13]=
+argv[14]=
+argv[15]=
+argv[16]=
+argv[17]=
+argv[18]=
+argv[19]=
+argv[20]=
+argv[21]=--background_color_green=0.21176470816135406
+argv[22]=
+argv[23]=
+argv[24]=
+argv[25]=
+argv[26]=
+argv[27]=
+argv[28]=
+argv[29]=
+argv[30]=
+argv[31]=
+argv[32]=
+argv[33]=
+argv[34]=
+argv[35]=
+argv[36]=
+argv[37]=
+argv[38]=
+argv[39]=
+argv[40]=
+argv[41]=
+argv[42]=--background_color_blue=0.1764705926179886
+Applying normal noise with std 0.2
+both both
+Namespace(algo='ddpg', env='PandaPush-v3', seed=5, n_timesteps=1200000, eval_freq=20000, eval_episodes=80, trained_agent='', device='cpu', env_kwargs={}, eval_env_kwargs={}, hyperparams=None, linear=False, linear_neural=False, data_factor=2.0, layers=None, n_critics=None, use_coda=False, coda_n=1, aug_function=None, aug_function_kwargs={}, aug_n=1, aug_ratio=1, aug_freq=1, aug_schedule='constant', aug_schedule_kwargs={}, aug_buffer=True, aug_buffer_size=None, aug_constraint=None, separate_aug_critic=False, freeze_features_for_aug_update=0, actor_data_source='both', critic_data_source='both', obs_active_layer_mask=[], aug_active_layer_mask=[], add_policy_kwargs={}, log_folder='/kaggle/working/cw/results', save_best_model=True, model_save_freq=None, experiment_name='x2_policy', run_id=5, run_id_offset=0, save_replay_buffer=False, save_aug_replay_buffer=False, verbose=0, random_hyperparameters=False)
+{'learning_rate': 0.001, 'buffer_size': 2000000, 'learning_starts': 1000, 'batch_size': 512, 'tau': 0.05, 'gamma': 0.95, 'train_freq': 4, 'extra_collect_info': (0, 0), 'gradient_steps': 1, 'random_action_prob': 0.3, 'replay_buffer_class': <class 'augment.rl.algs.buffers.ReplayBuffer'>, 'replay_buffer_kwargs': None, 'optimize_memory_usage': False, 'tensorboard_log': None, 'policy_kwargs': {'net_arch': [256, 256, 256], 'n_critics': 1}, 'verbose': 0, 'seed': None, 'device': 'cpu', '_init_setup_model': True, 'aug_function': None, 'aug_ratio': None, 'aug_n': 1, 'aug_freq': 1, 'aug_buffer': True, 'aug_buffer_size': None, 'aug_constraint': 0, 'actor_data_source': 'both', 'critic_data_source': 'both', 'obs_active_layer_mask': [], 'aug_active_layer_mask': [], 'separate_aug_critic': False, 'coda_function': None, 'coda_n': 1, 'policy': 'MlpPolicy', 'noise_type': 'normal', 'noise_std': 0.2, 'aug_function_kwargs': {}}
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/utils/passive_env_checker.py:190: UserWarning: [33mWARN: Future gym versions will require that `Env.reset` can be passed `return_info` to return information from the environment resetting.[0m
+  logger.warn(
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/utils/passive_env_checker.py:137: UserWarning: [33mWARN: The obs returned by the `reset()` method was expecting a numpy array, actual type: <class 'tuple'>[0m
+  logger.warn(
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/spaces/box.py:226: UserWarning: [33mWARN: Casting input x to numpy array.[0m
+  logger.warn("Casting input x to numpy array.")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/utils/passive_env_checker.py:167: UserWarning: [33mWARN: The obs returned by the `reset()` method is not within the observation space with exception: setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (2,) + inhomogeneous part.[0m
+  logger.warn(f"{pre} is not within the observation space with exception: {e}")
+Eval num_timesteps=20000, episode_reward=-46.25 +/- 13.17
+Episode length: 46.33 +/- 12.91
+Success rate: 7.50%
+New best mean reward!
+/kaggle/working/cw/venv/lib/python3.11/site-packages/numpy/lib/function_base.py:518: RuntimeWarning: Mean of empty slice.
+  avg = a.mean(axis, **keepdims_kw)
+/kaggle/working/cw/venv/lib/python3.11/site-packages/numpy/core/_methods.py:190: RuntimeWarning: invalid value encountered in double_scalars
+  ret = ret.dtype.type(ret / rcount)
+Eval num_timesteps=40000, episode_reward=-42.71 +/- 17.44
+Episode length: 42.86 +/- 17.09
+Success rate: 15.00%
+New best mean reward!
+Eval num_timesteps=60000, episode_reward=-46.34 +/- 12.88
+Episode length: 46.41 +/- 12.62
+Success rate: 7.50%
+Eval num_timesteps=80000, episode_reward=-44.56 +/- 15.09
+Episode length: 44.69 +/- 14.78
+Success rate: 12.50%
+Eval num_timesteps=100000, episode_reward=-40.95 +/- 17.88
+Episode length: 41.16 +/- 17.49
+Success rate: 21.25%
+New best mean reward!
+Eval num_timesteps=120000, episode_reward=-41.35 +/- 17.58
+Episode length: 41.55 +/- 17.19
+Success rate: 20.00%
+Eval num_timesteps=140000, episode_reward=-42.84 +/- 16.59
+Episode length: 43.00 +/- 16.23
+Success rate: 16.25%
+Eval num_timesteps=160000, episode_reward=-39.02 +/- 18.43
+Episode length: 39.30 +/- 17.99
+Success rate: 27.50%
+New best mean reward!
+Eval num_timesteps=180000, episode_reward=-38.44 +/- 18.53
+Episode length: 38.74 +/- 18.10
+Success rate: 30.00%
+New best mean reward!
+Eval num_timesteps=200000, episode_reward=-36.98 +/- 19.21
+Episode length: 37.31 +/- 18.76
+Success rate: 33.75%
+New best mean reward!
+Eval num_timesteps=220000, episode_reward=-38.25 +/- 18.81
+Episode length: 38.55 +/- 18.37
+Success rate: 30.00%
+Eval num_timesteps=240000, episode_reward=-33.64 +/- 20.48
+Episode length: 34.05 +/- 20.02
+Success rate: 41.25%
+New best mean reward!
+Eval num_timesteps=260000, episode_reward=-35.17 +/- 20.94
+Episode length: 35.51 +/- 20.47
+Success rate: 33.75%
+Eval num_timesteps=280000, episode_reward=-31.71 +/- 21.47
+Episode length: 32.15 +/- 20.99
+Success rate: 43.75%
+New best mean reward!
+Eval num_timesteps=300000, episode_reward=-30.85 +/- 21.45
+Episode length: 31.30 +/- 20.96
+Success rate: 45.00%
+New best mean reward!
+Eval num_timesteps=320000, episode_reward=-30.04 +/- 20.76
+Episode length: 30.54 +/- 20.28
+Success rate: 50.00%
+New best mean reward!
+Eval num_timesteps=340000, episode_reward=-30.14 +/- 21.06
+Episode length: 30.62 +/- 20.58
+Success rate: 48.75%
+Eval num_timesteps=360000, episode_reward=-27.85 +/- 21.37
+Episode length: 28.38 +/- 20.88
+Success rate: 52.50%
+New best mean reward!
+Eval num_timesteps=380000, episode_reward=-20.65 +/- 19.60
+Episode length: 21.36 +/- 19.17
+Success rate: 71.25%
+New best mean reward!
+Eval num_timesteps=400000, episode_reward=-21.82 +/- 20.82
+Episode length: 22.49 +/- 20.36
+Success rate: 66.25%
+Eval num_timesteps=420000, episode_reward=-24.88 +/- 20.29
+Episode length: 25.51 +/- 19.84
+Success rate: 63.75%
+Eval num_timesteps=440000, episode_reward=-23.15 +/- 20.06
+Episode length: 23.81 +/- 19.61
+Success rate: 66.25%
+Eval num_timesteps=460000, episode_reward=-18.62 +/- 18.39
+Episode length: 19.40 +/- 18.00
+Success rate: 77.50%
+New best mean reward!
+Eval num_timesteps=480000, episode_reward=-21.65 +/- 18.97
+Episode length: 22.38 +/- 18.56
+Success rate: 72.50%
+Eval num_timesteps=500000, episode_reward=-19.91 +/- 18.93
+Episode length: 20.66 +/- 18.53
+Success rate: 75.00%
+Eval num_timesteps=520000, episode_reward=-16.52 +/- 15.09
+Episode length: 17.39 +/- 14.79
+Success rate: 86.25%
+New best mean reward!
+Eval num_timesteps=540000, episode_reward=-17.90 +/- 17.20
+Episode length: 18.71 +/- 16.85
+Success rate: 81.25%
+Eval num_timesteps=560000, episode_reward=-19.76 +/- 18.95
+Episode length: 20.51 +/- 18.56
+Success rate: 75.00%
+Eval num_timesteps=580000, episode_reward=-14.00 +/- 13.85
+Episode length: 14.91 +/- 13.62
+Success rate: 91.25%
+New best mean reward!
+Eval num_timesteps=600000, episode_reward=-15.19 +/- 14.27
+Episode length: 16.07 +/- 14.00
+Success rate: 88.75%
+Eval num_timesteps=620000, episode_reward=-15.90 +/- 16.73
+Episode length: 16.74 +/- 16.39
+Success rate: 83.75%
+Eval num_timesteps=640000, episode_reward=-12.24 +/- 11.51
+Episode length: 13.20 +/- 11.38
+Success rate: 96.25%
+New best mean reward!
+Eval num_timesteps=660000, episode_reward=-14.54 +/- 12.46
+Episode length: 15.46 +/- 12.24
+Success rate: 92.50%
+Eval num_timesteps=680000, episode_reward=-13.07 +/- 12.51
+Episode length: 14.01 +/- 12.33
+Success rate: 93.75%
+Eval num_timesteps=700000, episode_reward=-12.91 +/- 13.08
+Episode length: 13.82 +/- 12.84
+Success rate: 91.25%
+Eval num_timesteps=720000, episode_reward=-11.84 +/- 13.18
+Episode length: 12.75 +/- 12.93
+Success rate: 91.25%
+New best mean reward!
+Eval num_timesteps=740000, episode_reward=-13.35 +/- 11.55
+Episode length: 14.30 +/- 11.40
+Success rate: 95.00%
+Eval num_timesteps=760000, episode_reward=-10.97 +/- 10.22
+Episode length: 11.94 +/- 10.08
+Success rate: 96.25%
+New best mean reward!
+Eval num_timesteps=780000, episode_reward=-13.04 +/- 12.62
+Episode length: 13.97 +/- 12.43
+Success rate: 93.75%
+Eval num_timesteps=800000, episode_reward=-11.40 +/- 11.32
+Episode length: 12.35 +/- 11.15
+Success rate: 95.00%
+Eval num_timesteps=820000, episode_reward=-11.10 +/- 10.55
+Episode length: 12.07 +/- 10.46
+Success rate: 97.50%
+Eval num_timesteps=840000, episode_reward=-10.35 +/- 9.90
+Episode length: 11.31 +/- 9.76
+Success rate: 96.25%
+New best mean reward!
+Eval num_timesteps=860000, episode_reward=-13.01 +/- 12.41
+Episode length: 13.95 +/- 12.22
+Success rate: 93.75%
+Eval num_timesteps=880000, episode_reward=-12.26 +/- 13.91
+Episode length: 13.16 +/- 13.64
+Success rate: 90.00%
+Eval num_timesteps=900000, episode_reward=-12.04 +/- 12.54
+Episode length: 12.96 +/- 12.32
+Success rate: 92.50%
+Eval num_timesteps=920000, episode_reward=-11.54 +/- 11.51
+Episode length: 12.49 +/- 11.34
+Success rate: 95.00%
+Eval num_timesteps=940000, episode_reward=-12.00 +/- 12.32
+Episode length: 12.94 +/- 12.13
+Success rate: 93.75%
+Eval num_timesteps=960000, episode_reward=-11.78 +/- 12.90
+Episode length: 12.69 +/- 12.64
+Success rate: 91.25%
+Eval num_timesteps=980000, episode_reward=-11.81 +/- 10.73
+Episode length: 12.76 +/- 10.56
+Success rate: 95.00%
+Eval num_timesteps=1000000, episode_reward=-12.05 +/- 12.45
+Episode length: 12.97 +/- 12.22
+Success rate: 92.50%
+Eval num_timesteps=1020000, episode_reward=-8.81 +/- 6.66
+Episode length: 9.81 +/- 6.66
+Success rate: 100.00%
+New best mean reward!
+Eval num_timesteps=1040000, episode_reward=-13.40 +/- 14.10
+Episode length: 14.29 +/- 13.81
+Success rate: 88.75%
+Eval num_timesteps=1060000, episode_reward=-9.61 +/- 9.68
+Episode length: 10.57 +/- 9.53
+Success rate: 96.25%
+Eval num_timesteps=1080000, episode_reward=-12.01 +/- 12.00
+Episode length: 12.95 +/- 11.80
+Success rate: 93.75%
+Eval num_timesteps=1100000, episode_reward=-11.16 +/- 9.63
+Episode length: 12.12 +/- 9.48
+Success rate: 96.25%
+Eval num_timesteps=1120000, episode_reward=-12.15 +/- 13.11
+Episode length: 13.06 +/- 12.86
+Success rate: 91.25%
+Eval num_timesteps=1140000, episode_reward=-11.29 +/- 13.06
+Episode length: 12.20 +/- 12.80
+Success rate: 91.25%
+Eval num_timesteps=1160000, episode_reward=-12.91 +/- 12.41
+Episode length: 13.82 +/- 12.15
+Success rate: 91.25%
+Eval num_timesteps=1180000, episode_reward=-10.82 +/- 9.84
+Episode length: 11.79 +/- 9.69
+Success rate: 96.25%
+Eval num_timesteps=1200000, episode_reward=-9.74 +/- 10.02
+Episode length: 10.70 +/- 9.87
+Success rate: 96.25%
+Results saved to /kaggle/working/cw/results/PandaPush-v3/x2_policy/ddpg//run_5
