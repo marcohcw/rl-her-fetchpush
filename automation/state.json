@@ -192,7 +192,9 @@
   },
   "R48": {
    "launched": "2026-12-22T21:50+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2026-12-23T05:46+00:00",
+   "runs_with_results": 4
   },
   "R49": {
    "launched": "2026-12-22T23:01+00:00",
@@ -205,6 +207,9 @@
   "R51": {
    "launched": "2026-12-23T04:15+00:00",
    "last_status": "running"
+  },
+  "R52": {
+   "launched": "2026-12-23T05:46+00:00"
   }
  }
 }
