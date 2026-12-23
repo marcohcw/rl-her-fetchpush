@@ -209,7 +209,8 @@
    "last_status": "running"
   },
   "R52": {
-   "launched": "2026-12-23T05:46+00:00"
+   "launched": "2026-12-23T05:46+00:00",
+   "last_status": "running"
   }
  }
 }
