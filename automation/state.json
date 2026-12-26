@@ -241,19 +241,24 @@
    "runs_with_results": 2
   },
   "R56": {
-   "launched": "2026-12-26T20:57+00:00"
+   "launched": "2026-12-26T20:57+00:00",
+   "last_status": "running"
   },
   "R57": {
-   "launched": "2026-12-26T20:57+00:00"
+   "launched": "2026-12-26T20:57+00:00",
+   "last_status": "running"
   },
   "R58": {
-   "launched": "2026-12-26T20:57+00:00"
+   "launched": "2026-12-26T20:57+00:00",
+   "last_status": "running"
   },
   "R59": {
-   "launched": "2026-12-26T20:57+00:00"
+   "launched": "2026-12-26T20:57+00:00",
+   "last_status": "running"
   },
   "R60": {
-   "launched": "2026-12-26T20:57+00:00"
+   "launched": "2026-12-26T20:57+00:00",
+   "last_status": "running"
   }
  }
 }
