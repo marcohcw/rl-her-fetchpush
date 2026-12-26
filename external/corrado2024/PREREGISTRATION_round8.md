@@ -63,3 +63,10 @@ Fisher's exact test on learned counts is reported beside P1 and P2.
 - If S1 fails, the Slide reproduction is reported as not matching [1]. If S2 fails, the correction is reported as not
   helping on Slide, with the coverage of the rule as a possible reason.
 - Every round-8 run is reported, whatever it shows.
+
+## Amendment (2026-12-26, before any round-8 result had been collected)
+
+Round-8 sessions launched after commit b0d856b use a `noisy_aug.patch` that also contains the round-9 class
+`ModelTranslateGoal`. The classes used in round 8 are unchanged (`offline/test_augmentations.py` checks each of them on
+real transitions), so the change does not affect any round-8 run. Session R83 (round 9) was queued among the round-8
+sessions as an early check of the new code; it is not part of round 8.
