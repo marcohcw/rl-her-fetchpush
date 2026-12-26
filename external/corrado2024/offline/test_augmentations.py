@@ -1,0 +1,109 @@
+"""Unit test of our augmentation classes on real transitions from the authors' panda-gym fork, without torch or SB3.
+
+Usage: python test_augmentations.py PATCHED_UDA_DIR PANDA_GYM_FORK_DIR
+PATCHED_UDA_DIR is their repository with repro.patch and noisy_aug.patch applied and the model files copied into
+augment/rl/augmentation_functions/panda/models/ (as setup.sh does). Feeds each class one real transition at a time,
+as the training loop does, and checks what each class must do to the copy. Exits non-zero on any failure.
+"""
+import sys, types
+import numpy as np
+
+uda, fork = sys.argv[1], sys.argv[2]
+if not hasattr(np, "bool8"):
+    np.bool8 = np.bool_
+sys.modules.setdefault("torch", types.ModuleType("torch"))          # common.py imports torch but these classes don't use it
+try:
+    import gym  # noqa: F401
+except ImportError:
+    import gymnasium
+    sys.modules["gym"] = types.ModuleType("gym"); sys.modules["gym"].spaces = gymnasium.spaces
+    sys.modules["gym"].Env = gymnasium.Env; sys.modules["gym.spaces"] = gymnasium.spaces
+sys.path[:0] = [fork, uda]
+import os                                                            # noqa: E402
+for pkg in ("augment", "augment.rl", "augment.rl.augmentation_functions", "augment.rl.augmentation_functions.panda"):
+    m = types.ModuleType(pkg); m.__path__ = [os.path.join(uda, *pkg.split("."))]   # skip their __init__ files, which
+    sys.modules[pkg] = m                                                          # import every MuJoCo task
+from panda_gym.envs.panda_tasks import PandaPushEnv                 # noqa: E402
+from augment.rl.augmentation_functions.panda.common import PANDA_AUG_FUNCTIONS as F   # noqa: E402
+
+env = PandaPushEnv()
+rng = np.random.default_rng(0)
+XY, EE, BLK, VEL, G = [6, 7], slice(0, 3), slice(6, 9), [12, 13], slice(18, 21)
+
+# real transitions: random actions half the time, otherwise drive the gripper into the block
+T = []
+for ep in range(40):
+    o, _ = env.reset(seed=ep)
+    for t in range(50):
+        a = rng.uniform(-1, 1, 3) if ep % 2 else np.clip((o[BLK] - o[EE]) / 0.05 + 0.3 * rng.normal(size=3), -1, 1)
+        o2, r, term, trunc, _ = env.step(a)
+        T.append((o.copy(), o2.copy(), a.astype(np.float32), np.float32(r), bool(term)))
+        o = o2
+        if term:
+            break
+print(f"{len(T)} real transitions; block moved > 1 mm in {np.mean([np.linalg.norm(b[XY] - a[XY]) > 1e-3 for a, b, *_ in T]):.0%}")
+
+
+def run(name, **kw):
+    aug = F[name](env=env, rbf_n=None, **kw)
+    out = []
+    for o, o2, a, r, d in T:
+        res = aug.augment(1, o[None].copy(), o2[None].copy(), a[None].copy(), np.array([r]), np.array([d]), [{}])
+        ao, an, aa, ar, ad, ai = res
+        out.append((o, o2, ao[0, 0], an[0, 0], ar[0, 0], ad[0, 0]))
+    return out
+
+
+fails = []
+def check(cond, msg):
+    print(("  ok   " if cond else "  FAIL ") + msg)
+    if not cond:
+        fails.append(msg)
+
+
+def common(name, out):
+    # the copy keeps the real current state (except the goal), gets a new goal, and its reward matches its own next state
+    check(all(np.allclose(ao[:18], o[:18]) for o, o2, ao, an, ar, ad in out), f"{name}: current state unchanged")
+    check(np.mean([not np.allclose(ao[G], o[G]) for o, o2, ao, an, ar, ad in out]) > 0.99, f"{name}: goal relabelled")
+    ok = [ar == (0.0 if np.linalg.norm(an[BLK] - an[G]) < 0.05 else -1.0) for o, o2, ao, an, ar, ad in out]
+    check(all(ok), f"{name}: reward computed from the copy's own next block position")
+
+
+mv = lambda o, o2: np.linalg.norm(o2[XY] - o[XY]) > 1e-3
+cov = lambda o: np.linalg.norm(o[EE] - o[BLK]) > 0.10 and np.linalg.norm(o[VEL]) < 0.01
+
+out = run("translate_goal"); common("translate_goal", out)
+check(all(np.allclose(an[:18], o2[:18]) for o, o2, ao, an, ar, ad in out), "translate_goal: next state exact")
+
+out = run("noisy_translate_goal", sigma=0.01); common("noisy(1 cm)", out)
+e = np.array([an[XY] - o2[XY] for o, o2, ao, an, ar, ad in out])
+check(abs(e.std() - 0.01) < 0.002, f"noisy(1 cm): x,y error sd {100 * e.std():.2f} cm (expected 1)")
+
+out = run("moving_noisy_translate_goal", sigma=0.01); common("pushes only", out)
+check(all(np.allclose(an[XY], o2[XY]) for o, o2, ao, an, ar, ad in out if not mv(o, o2)), "pushes only: resting copies exact")
+
+out = run("lcc_noisy_translate_goal", sigma=0.01); common("noisy + correction", out)
+check(all(np.allclose(an[XY], o[XY]) for o, o2, ao, an, ar, ad in out if cov(o)), "noisy + correction: covered copies set to current x,y")
+
+out = run("reward_noisy_translate_goal", sigma=0.01)
+check(all(np.allclose(an[:18], o2[:18]) for o, o2, ao, an, ar, ad in out), "reward only: stored next state exact")
+
+out = run("state_noisy_translate_goal", sigma=0.01)
+check(np.mean([not np.allclose(an[XY], o2[XY]) for o, o2, ao, an, ar, ad in out]) > 0.99, "state only: stored next x,y noisy")
+
+for n, corr in ((2000, 0), (40000, 0), (2000, 1)):
+    name = f"model(n={n}{', corrected' if corr else ''})"
+    out = run("model_translate_goal", model_n=n, correct=corr); common(name, out)
+    err = {c: [] for c in ("rest far", "rest near", "push")}
+    for o, o2, ao, an, ar, ad in out:
+        c = "push" if mv(o, o2) else ("rest far" if cov(o) else "rest near")
+        err[c].append(np.sum((an[XY] - o2[XY]) ** 2))
+    sig = {c: 100 * np.sqrt(np.mean(v) / 2) for c, v in err.items() if v}
+    print("    equivalent sigma (cm): " + ", ".join(f"{c} {s:.3f}" for c, s in sig.items()))
+    check(all(np.isfinite(an).all() for o, o2, ao, an, ar, ad in out), f"{name}: finite predictions")
+    check(sig["push"] < 2.0, f"{name}: push error below 2 cm")
+    if corr:
+        check(all(np.allclose(an[XY], o[XY]) for o, o2, ao, an, ar, ad in out if cov(o)), f"{name}: covered copies set to current x,y")
+
+print("ALL PASSED" if not fails else f"{len(fails)} FAILED")
+sys.exit(1 if fails else 0)

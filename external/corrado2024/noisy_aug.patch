@@ -1,8 +1,8 @@
 diff --git a/augment/rl/augmentation_functions/panda/common.py b/augment/rl/augmentation_functions/panda/common.py
-index 118b382..9f18ca2 100644
+index 118b382..384db9e 100644
 --- a/augment/rl/augmentation_functions/panda/common.py
 +++ b/augment/rl/augmentation_functions/panda/common.py
-@@ -52,6 +52,99 @@ class TranslateGoal(GoalAugmentationFunction):
+@@ -52,6 +52,166 @@ class TranslateGoal(GoalAugmentationFunction):
          ep_length = next_obs.shape[0]
          return self.env.task._sample_n_goals(ep_length)
  
@@ -99,10 +99,77 @@ index 118b382..9f18ca2 100644
 +            next_obs[:, self.xy_idx] += np.random.normal(0.0, self.sigma, size=(next_obs.shape[0], 2))
 +
 +
++class ModelTranslateGoal(NoisyTranslateGoal):
++    """Round 9: TranslateGoal whose copies take the block's next x, y from a LEARNED dynamics model (a real generator).
++
++    The model is an MBPO-style ensemble of 5 MLPs trained offline on transitions from random and scripted pushing in
++    this panda-gym fork (external/corrado2024/offline/train_dynamics_models.py). It predicts the block's one-step x, y
++    displacement from the copy's 18-D observation and action, and each copy uses one randomly chosen member, as in MBPO.
++    `model_n` picks the ensemble by its training-set size (2000 = weak model, 40000 = strong model); `correct=1` applies
++    the locality-consistency correction afterwards. The realised model error on the agent's own data is logged, by case,
++    every 100k copies, as an equivalent sigma (sqrt of half the mean squared x,y error) comparable with NoisyTranslateGoal.
++    """
++
++    CASES = ("resting out of reach", "resting near gripper", "pushed")
++
++    def __init__(self, env, model_n=2000, correct=0, d_min=0.10, v_max=0.01, **kwargs):
++        super().__init__(env=env, sigma=0.0, **kwargs)
++        import os
++        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", f"push_dyn_n{int(model_n)}.npz")
++        W = np.load(path)
++        self.x_mean, self.x_scale = W["x_mean"], W["x_scale"]
++        self.n_members, self.n_layers = int(W["n_members"]), int(W["n_layers"])
++        self.layers = [[(W[f"m{m}_w{k}"], W[f"m{m}_b{k}"]) for k in range(self.n_layers)] for m in range(self.n_members)]
++        self.correct, self.d_min, self.v_max = bool(int(correct)), float(d_min), float(v_max)
++        pos = np.where(self.env.achieved_idx)[0][:3]
++        self.blk_idx, self.vel_idx, self.ee_idx = pos, pos[:2] + 6, np.arange(3)
++        self.err_n, self.err_sq = np.zeros(3), np.zeros(3)
++        self.n_seen, self.n_fixed, self._next_report = 0, 0, 100_000
++        print(f"[model-aug] loaded {path} ({self.n_members} members), correction {'on' if self.correct else 'off'}", flush=True)
++
++    def _predict(self, obs, action):
++        x = ((np.concatenate([obs[:, :18], action], axis=1) - self.x_mean) / self.x_scale).astype(np.float32)
++        member = np.random.randint(self.n_members, size=len(x))
++        out = np.empty((len(x), 2), dtype=np.float32)
++        for m in np.unique(member):
++            h = x[member == m]
++            for k, (w, b) in enumerate(self.layers[m]):
++                h = h @ w + b
++                if k < self.n_layers - 1:
++                    h = np.maximum(h, 0.0)
++            out[member == m] = h
++        return out / 100.0                                   # the model predicts centimetres
++
++    def _augment(self, obs, next_obs, action, reward, done, infos, p=None, **kwargs):
++        cur_xy = obs[:, self.xy_idx]
++        true_xy = next_obs[:, self.xy_idx].copy()
++        pred_xy = cur_xy + self._predict(obs, action)
++        far = np.linalg.norm(obs[:, self.ee_idx] - obs[:, self.blk_idx], axis=-1) > self.d_min
++        rest = np.linalg.norm(obs[:, self.vel_idx], axis=-1) < self.v_max
++        if self.correct:
++            fix = far & rest
++            pred_xy[fix] = cur_xy[fix]
++            self.n_fixed += int(fix.sum())
++        next_obs[:, self.xy_idx] = pred_xy
++        moved = np.linalg.norm(true_xy - cur_xy, axis=-1) > 0.001
++        case = np.where(moved, 2, np.where(far & rest, 0, 1))
++        sq = np.sum((pred_xy - true_xy) ** 2, axis=-1)
++        for c in range(3):
++            self.err_n[c] += np.sum(case == c); self.err_sq[c] += np.sum(sq[case == c])
++        self.n_seen += len(obs)
++        if self.n_seen >= self._next_report:
++            sig = [100 * np.sqrt(self.err_sq[c] / (2 * max(self.err_n[c], 1))) for c in range(3)]
++            print(f"[model-error] after {self.n_seen} copies, equivalent sigma (cm): "
++                  + ", ".join(f"{self.CASES[c]} {sig[c]:.3f} ({self.err_n[c] / self.n_seen:.0%})" for c in range(3))
++                  + (f"; corrected {self.n_fixed / self.n_seen:.1%}" if self.correct else ""), flush=True)
++            self._next_report += 100_000
++        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
++
++
  class TranslateGoalProximal(GoalAugmentationFunction):
  
      def __init__(self, env, p=0.5,  **kwargs):
-@@ -1075,6 +1168,11 @@ PANDA_AUG_FUNCTIONS = {
+@@ -1075,6 +1235,12 @@ PANDA_AUG_FUNCTIONS = {
      'her_translate_goal_proximal': HERTranslateGoalProximal,
      'her_translate_goal_proximal_0': HERTranslateGoalProximal0,
      'translate_goal': TranslateGoal,
@@ -111,6 +178,7 @@ index 118b382..9f18ca2 100644
 +    'lcc_noisy_translate_goal': LocalityCorrectedNoisyTranslateGoal,
 +    'reward_noisy_translate_goal': RewardOnlyNoisyTranslateGoal,
 +    'state_noisy_translate_goal': StateOnlyNoisyTranslateGoal,
++    'model_translate_goal': ModelTranslateGoal,
      'translate_goal_proximal': TranslateGoalProximal,
      'translate_goal_proximal_0': TranslateGoalProximal0,
      # 'translate_goal_dynamic': TranslateGoalDynamic,

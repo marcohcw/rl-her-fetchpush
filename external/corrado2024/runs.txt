@@ -48,3 +48,8 @@ s_x1          | --env PandaSlide-v3
 s_tg          | --env PandaSlide-v3 --aug-function translate_goal --aug-ratio 1 --aug-n 1
 s_n10         | --env PandaSlide-v3 --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
 s_l10         | --env PandaSlide-v3 --aug-function lcc_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
+
+# round 9: augmented copies take the block's next x,y from a LEARNED dynamics model (MBPO-style ensemble, offline/)
+mw_a1         | --aug-function model_translate_goal --aug-function-kwargs model_n:2000 --aug-ratio 1 --aug-n 1
+ms_a1         | --aug-function model_translate_goal --aug-function-kwargs model_n:40000 --aug-ratio 1 --aug-n 1
+mwl_a1        | --aug-function model_translate_goal --aug-function-kwargs model_n:2000 correct:1 --aug-ratio 1 --aug-n 1

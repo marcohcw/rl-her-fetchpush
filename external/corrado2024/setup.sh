@@ -23,6 +23,8 @@ git -C panda-gym checkout -q 3fed800ae479865dbf621926d3950e7ccd8aeca4
 git -C uda apply --check "$HERE/repro.patch" 2>/dev/null && git -C uda apply "$HERE/repro.patch" || echo "patch already applied"
 # 3b. Our contribution: NoisyTranslateGoal (augmented copies with a controlled physical error)
 git -C uda apply --check "$HERE/noisy_aug.patch" 2>/dev/null && git -C uda apply "$HERE/noisy_aug.patch" || echo "noisy_aug patch already applied"
+# 3b'. Round 9: the learned dynamics models that model_translate_goal loads (trained by offline/train_dynamics_models.py)
+mkdir -p uda/augment/rl/augmentation_functions/panda/models && cp "$HERE"/models/*.npz uda/augment/rl/augmentation_functions/panda/models/
 
 # 3c. panda-gym: let Push and Slide take the success tolerance as an argument (--env-kwargs distance_threshold:0.10)
 git -C panda-gym apply --check "$HERE/panda_gym.patch" 2>/dev/null && git -C panda-gym apply "$HERE/panda_gym.patch" || echo "panda_gym patch already applied"

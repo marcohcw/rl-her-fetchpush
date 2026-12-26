@@ -46,6 +46,8 @@ R57
 R58
 R59
 R60
+# round 9 integration check, launched early so a code problem shows up within a day
+R83
 R61
 R62
 R63
@@ -68,3 +70,11 @@ R79
 R80
 R81
 R82
+# round 9 (pre-registered): learned-model augmentation
+R84
+R85
+R86
+R87
+R88
+R89
+R90
