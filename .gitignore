@@ -7,3 +7,6 @@ her/
 best_model.zip
 # scratch folder of the Kaggle scheduler
 automation/_work/
+
+# the paper stays out of the public repository until it has been marked (coursework brief)
+paper/

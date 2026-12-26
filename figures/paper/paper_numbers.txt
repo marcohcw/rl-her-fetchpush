@@ -1,0 +1,29 @@
+PRIMARY TESTS (Fisher exact, two-sided; Holm over the three)
+  H1 reward-only vs state-only, 1 cm: 5/10 vs 0/10, p = 0.033, Holm-adjusted 0.033
+  H2 pushes-only vs every copy, 1+2.5 cm: 12/20 vs 0/20, p = 4.5e-05, Holm-adjusted 9e-05
+  H3 corrected vs every copy, 1+2.5 cm: 18/20 vs 0/20, p = 3.4e-09, Holm-adjusted 1e-08
+  H2 on push-only runs made after the hypothesis (m10 seeds 4-9, m25 seeds 3-9): 9/13 vs 0/20, p = 1.9e-05
+EXPLORATORY (uncorrected)
+  exact vs none: 7/10 vs 0/10, Fisher p = 0.0031; MWU p = 0.14
+  x2 policy vs exact: 6/7 vs 7/10, Fisher p = 0.6; MWU p = 0.19
+  0.5 cm vs exact: 1/10 vs 7/10, Fisher p = 0.02; MWU p = 0.19
+  reward-only vs exact: 5/10 vs 7/10, Fisher p = 0.65; MWU p = 0.29
+  pushes-only 1 cm vs exact: 5/10 vs 7/10, Fisher p = 0.65; MWU p = 0.73
+  corrected 1 cm vs exact: 10/10 vs 7/10, Fisher p = 0.21; MWU p = 0.023
+  corrected 1 cm vs pushes-only 1 cm: 10/10 vs 5/10, Fisher p = 0.033; MWU p = 0.0058
+  1 cm every copy vs none: 0/10 vs 0/10, Fisher p = 1; MWU p = 0.00067
+  2.5 cm every copy vs none: 0/10 vs 0/10, Fisher p = 1; MWU p = 0.00018
+  exact TranslateGoal, seeds 0-2 vs 3-9: 3/3 vs 4/7, Fisher p = 0.47
+  failed exact seed 7: success over its last 10 evaluations to 1.8e5 in [0.05, 0.14]
+  failed exact seed 8: success over its last 10 evaluations to 1.8e5 in [0.05, 0.12]
+  failed exact seed 9: success over its last 10 evaluations to 1.8e5 in [0.03, 0.10]
+  pilot d100_n03 vs d100_tg: MWU p = 0.095
+  pilot d100_n06 vs d100_tg: MWU p = 0.082
+THRESHOLD CHECK (runs learned at 1.8e5 with threshold 0.3 / 0.5 / 0.7)
+  translate_goal: 7 / 7 / 6
+  l10_a1: 10 / 10 / 10
+BREAK-EVEN ERROR sigma* (first crossing of the no-augmentation level, linear interpolation; 5,000 seed bootstraps)
+  mean: 0.58 cm [0.30, 0.79] = 12% [6, 16] of delta; 0 of 5000 resamples had no crossing
+  IQM: 0.49 cm [0.28, 0.77] = 10% [6, 15] of delta; 2 of 5000 resamples had no crossing
+COMPUTE (from monitor.csv: elapsed seconds of the last finished episode)
+  runs with evaluations: 193; with timing logs: 176; run-hours 761; mean 4.3 h

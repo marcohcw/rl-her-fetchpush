@@ -1,0 +1,13 @@
+condition,setting,label,n,iqm_at_1.8e5,learned_at_1.8e5,iqm_at_common_end,common_end_updates
+d100_x1,Push, delta 10 cm,no augmentation,5,0.895,5,0.919,200000
+d100_tg,Push, delta 10 cm,exact TranslateGoal,5,0.904,5,0.909,200000
+d100_n03,Push, delta 10 cm,sigma 0.3 cm,5,0.704,5,0.724,200000
+d100_n06,Push, delta 10 cm,sigma 0.6 cm,6,0.640,5,0.668,200000
+d25_x1,Push, delta 2.5 cm,no augmentation,5,0.024,0,0.024,200000
+d25_tg,Push, delta 2.5 cm,exact TranslateGoal,5,0.101,0,0.111,200000
+d25_n015,Push, delta 2.5 cm,sigma 0.15 cm,6,0.027,0,0.029,200000
+d25_n03,Push, delta 2.5 cm,sigma 0.3 cm,5,0.047,0,0.044,200000
+s_x1,Slide, delta 5 cm,no augmentation,3,0.451,1,0.630,375000
+s_tg,Slide, delta 5 cm,exact TranslateGoal,3,0.674,3,0.882,375000
+s_n10,Slide, delta 5 cm,sigma 1 cm,2,0.481,1,0.688,375000
+s_l10,Slide, delta 5 cm,sigma 1 cm, corrected,2,0.574,2,0.758,375000

@@ -1,0 +1,247 @@
+"""Regenerate every figure and the main results table of the paper from the raw evaluation logs.
+
+Usage (from the repository root):
+    python external/corrado2024/make_paper_figures.py [results/corrado2024] [figures/paper]
+
+Reads   <results>/PandaPush-v3/<condition>/ddpg/run_<seed>/evaluations.npz
+Writes  <out>/fig1_reproduction.{svg,png}, fig2_dose_response.{svg,png}, fig3_mechanism.{svg,png},
+        fig4_seeds.{svg,png}, table1_results.csv (paper Table III), table3_budget.csv (paper Table IV),
+        table5_pilots.csv (paper Table V) and paper_numbers.txt (every test, interval and count quoted in the text)
+
+Conventions (stated in the paper):
+- gradient updates = environment steps / 2 (train_freq 2), and / 4 for "x2 policy data" (twice the steps per update);
+- the score of a run is the mean success of its 5 evaluations nearest 1.8e5 updates (80 test episodes each);
+- a run "learned" if that score is >= 0.5;
+- summaries are the interquartile mean (IQM) with 95% stratified-bootstrap intervals over seeds, as in Corrado & Hanna.
+"""
+import glob, os, sys
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from scipy.stats import trim_mean
+
+RES = sys.argv[1] if len(sys.argv) > 1 else "results/corrado2024"
+OUT = sys.argv[2] if len(sys.argv) > 2 else "figures/paper"
+os.makedirs(OUT, exist_ok=True)
+ENV = "PandaPush-v3"
+AT = 1.8e5
+RNG = np.random.default_rng(0)
+B = 2000
+
+plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "legend.fontsize": 7,
+                     "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.spines.top": False, "axes.spines.right": False,
+                     "legend.frameon": False, "savefig.dpi": 400, "savefig.bbox": "tight", "font.family": "DejaVu Sans",
+                     "axes.titlelocation": "left", "svg.fonttype": "path"})
+GREY, BLUE, ORANGE, GREEN, RED, PURPLE = "#8c8c8c", "#2b6cb0", "#d97706", "#2f855a", "#c0392b", "#6b46c1"
+
+
+def load(arm, env=ENV):
+    runs = []
+    for f in glob.glob(f"{RES}/{env}/{arm}/ddpg/run_*/evaluations.npz"):
+        seed = int(f.split("run_")[-1].split(os.sep)[0])
+        d = np.load(f)
+        per = 4 if arm == "x2_policy" else 2
+        runs.append((seed, d["timesteps"] / per, d["successes"].mean(axis=1)))
+    return sorted(runs)
+
+
+def score(runs, at=AT):
+    return np.array([s[np.argsort(np.abs(u - at))[:5]].mean() for _, u, s in runs])
+
+
+iqm = lambda v, axis=None: trim_mean(v, 0.25, axis=axis)
+
+
+def boot(v, f=iqm):
+    v = np.asarray(v)
+    idx = RNG.integers(0, len(v), (B, len(v)))
+    return np.percentile([f(v[i]) for i in idx], [2.5, 97.5])
+
+
+def curve(runs, xmax=2.0e5, step=5e3):
+    """IQM and 95% bootstrap band of the learning curves on a common grid of updates."""
+    grid = np.arange(step, xmax + 1, step)
+    Y = np.stack([np.interp(grid, u, s) for _, u, s in runs if u.max() >= xmax - step])
+    Ys = np.stack([np.convolve(np.pad(y, 1, mode="edge"), np.ones(3) / 3, mode="valid") for y in Y])  # 3-evaluation smoothing
+    m = iqm(Ys, axis=0)
+    idx = RNG.integers(0, len(Ys), (B, len(Ys)))
+    bs = np.stack([iqm(Ys[i], axis=0) for i in idx])
+    lo, hi = np.percentile(bs, [2.5, 97.5], axis=0)
+    return grid, m, lo, hi, len(Ys)
+
+
+CONDS = [("no_da", "No augmentation (x1)"), ("x2_policy", "x2 policy data"), ("translate_goal", "TranslateGoal (exact)"),
+         ("n02_a1", "Error 0.2 cm"), ("n03_a1", "Error 0.3 cm"), ("n05_a1", "Error 0.5 cm"), ("n10_a1", "Error 1 cm"),
+         ("n25_a1", "Error 2.5 cm"), ("r10_a1", "1 cm, reward only"), ("s10_a1", "1 cm, state only"),
+         ("m10_a1", "1 cm, pushes only"), ("m25_a1", "2.5 cm, pushes only"), ("l10_a1", "1 cm + correction"),
+         ("l25_a1", "2.5 cm + correction")]
+RUNS = {a: load(a) for a, _ in CONDS}
+S = {a: score(RUNS[a]) for a, _ in CONDS}
+
+# ---------------- Table I: score at 1.8e5 updates ----------------
+with open(f"{OUT}/table1_results.csv", "w") as fh:
+    fh.write("condition,label,n,seeds,iqm,ci_lo,ci_hi,mean,sd,learned\n")
+    for a, lab in CONDS:
+        v = S[a]; lo, hi = boot(v)
+        fh.write(f"{a},{lab},{len(v)},{' '.join(str(s) for s, _, _ in RUNS[a])},{iqm(v):.3f},{lo:.3f},{hi:.3f},"
+                 f"{v.mean():.3f},{v.std(ddof=1):.3f},{int((v >= .5).sum())}\n")
+# ---------------- Table III: robustness to the measurement point ----------------
+with open(f"{OUT}/table3_budget.csv", "w") as fh:
+    pts = [1.2e5, 1.5e5, 1.8e5, 2.0e5]
+    fh.write("condition," + ",".join(f"learned_at_{int(p)}" for p in pts) + "\n")
+    for a, lab in CONDS:
+        fh.write(a + "," + ",".join(f"{int((score(RUNS[a], p) >= .5).sum())}/{len(RUNS[a])}" for p in pts) + "\n")
+
+# ---------------- Fig. 1: reproduction ----------------
+fig, ax = plt.subplots(figsize=(3.5, 2.5))
+for a, lab, c in [("x2_policy", "x2 policy data", ORANGE), ("translate_goal", "x2 via TranslateGoal", BLUE), ("no_da", "x1 policy data", GREY)]:
+    g, m, lo, hi, n = curve(RUNS[a], xmax=1.85e5)
+    ax.fill_between(g / 1e5, lo, hi, color=c, alpha=0.18, lw=0)
+    ax.plot(g / 1e5, m, color=c, lw=1.6, label=f"{lab} (n={n})")
+ax.axvline(AT / 1e5, color="#444444", lw=0.7, ls=":")
+ax.text(AT / 1e5 - 0.03, 0.03, "measured\nhere", fontsize=7, ha="right", va="bottom", color="#444444")
+ax.set_xlim(0, 1.9); ax.set_ylim(0, 1.0)
+ax.set_xlabel("gradient updates (\u00d710\u2075)"); ax.set_ylabel("test success rate (IQM)")
+ax.legend(loc="upper left")
+fig.savefig(f"{OUT}/fig1_reproduction.svg"); fig.savefig(f"{OUT}/fig1_reproduction.png"); plt.close(fig)
+
+# ---------------- Fig. 2: dose-response ----------------
+SIG = [0, .2, .3, .5, 1, 2.5]
+EV = ["translate_goal", "n02_a1", "n03_a1", "n05_a1", "n10_a1", "n25_a1"]
+pos = np.arange(len(SIG)).astype(float)                     # categorical x: error sizes are not evenly spaced
+fig, ax = plt.subplots(figsize=(3.5, 2.7))
+b_lo, b_hi = boot(S["no_da"])
+ax.axhspan(b_lo, b_hi, color=GREY, alpha=0.18, lw=0, label="no augmentation (IQM, 95% CI)"); ax.axhline(iqm(S["no_da"]), color=GREY, lw=0.9)
+def series(arms, x, color, marker, label, dx):
+    for a, xi in zip(arms, x):
+        v = S[a]; jit = RNG.uniform(-0.07, 0.07, len(v))
+        ax.scatter(xi + dx + jit, v, s=9, color=color, alpha=0.45, lw=0, zorder=3)
+    m = [iqm(S[a]) for a in arms]; ci = np.array([boot(S[a]) for a in arms])
+    ax.errorbar(np.asarray(x) + dx, m, yerr=[np.array(m) - ci[:, 0], ci[:, 1] - np.array(m)], color=color, marker=marker, ms=4.5,
+                lw=1.3, capsize=2, zorder=4, label=label)
+series(EV, pos, BLUE, "o", "error on every copy", 0.0)
+series(["m10_a1", "m25_a1"], pos[[4, 5]], ORANGE, "s", "error on pushes only", -0.22)
+series(["l10_a1", "l25_a1"], pos[[4, 5]], GREEN, "D", "every copy + correction", 0.22)
+ax.set_xticks(pos)
+ax.set_xticklabels([f"{t}\n{int((S[a] >= .5).sum())}/{len(S[a])}" for t, a in zip(["0", "0.2", "0.3", "0.5", "1", "2.5"], EV)])
+ax.set_xlim(-0.5, len(SIG) - 0.5); ax.set_ylim(-0.02, 1.0); ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
+ax.set_xlabel("error \u03c3 in the augmented block position (cm)\n(second row: runs that learned, every copy)")
+ax.set_ylabel("success at 1.8\u00d710\u2075 updates")
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, columnspacing=1.0, handlelength=1.6)
+fig.savefig(f"{OUT}/fig2_dose_response.svg"); fig.savefig(f"{OUT}/fig2_dose_response.png"); plt.close(fig)
+
+# ---------------- Fig. 3: mechanism and correction at 1 cm ----------------
+M = [("translate_goal", "exact\n(\u03c3 = 0)", BLUE), ("n10_a1", "every\ncopy", RED), ("s10_a1", "state\nonly", RED),
+     ("r10_a1", "reward\nonly", PURPLE), ("m10_a1", "pushes\nonly", ORANGE), ("l10_a1", "every copy\n+ correction", GREEN)]
+fig, ax = plt.subplots(figsize=(3.5, 2.5))
+ax.axhspan(b_lo, b_hi, color=GREY, alpha=0.18, lw=0); ax.axhline(iqm(S["no_da"]), color=GREY, lw=0.9)
+ax.text(5.45, iqm(S["no_da"]) - 0.03, "no augmentation", color="#666666", fontsize=7, ha="right", va="top")
+for i, (a, lab, c) in enumerate(M):
+    v = S[a]
+    ax.scatter(i + RNG.uniform(-0.13, 0.13, len(v)), v, s=11, color=c, alpha=0.6, lw=0, zorder=3)
+    ax.plot([i - 0.26, i + 0.26], [iqm(v)] * 2, color="black", lw=1.6, zorder=4)
+    ax.text(i, 1.03, f"{int((v >= .5).sum())}/{len(v)}", ha="center", va="bottom", fontsize=7)
+ax.set_xticks(range(len(M))); ax.set_xticklabels([m[1] for m in M], fontsize=6.5)
+ax.set_ylim(-0.02, 1.12); ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0]); ax.set_xlim(-0.5, len(M) - 0.5)
+ax.set_ylabel("success at 1.8\u00d710\u2075 updates")
+fig.savefig(f"{OUT}/fig3_mechanism.svg"); fig.savefig(f"{OUT}/fig3_mechanism.png"); plt.close(fig)
+
+# ---------------- Fig. 4: every seed's learning curve ----------------
+P4 = [("translate_goal", "exact (\u03c3 = 0)", BLUE), ("n10_a1", "1 cm, every copy", RED),
+      ("l10_a1", "1 cm + correction", GREEN), ("l25_a1", "2.5 cm + correction", GREEN)]
+fig, axs = plt.subplots(2, 2, figsize=(3.5, 3.0), sharex=True, sharey=True)
+for ax, (a, lab, c) in zip(axs.flat, P4):
+    for _, u, s in RUNS["no_da"]:
+        k = u <= 2.0e5; ax.plot(u[k] / 1e5, np.convolve(np.pad(s[k], 1, mode="edge"), np.ones(3) / 3, mode="valid"), color="#c8c8c8", lw=0.6)
+    for _, u, s in RUNS[a]:
+        k = u <= 2.0e5; ax.plot(u[k] / 1e5, np.convolve(np.pad(s[k], 1, mode="edge"), np.ones(3) / 3, mode="valid"), color=c, lw=0.9, alpha=0.85)
+    ax.set_title(f"{lab} (n={len(RUNS[a])})", fontsize=7)
+    ax.set_ylim(-0.02, 1.02); ax.set_xlim(0, 2.0); ax.set_xticks([0, 1, 2])
+for ax in axs[1]: ax.set_xlabel("updates (\u00d710\u2075)")
+for ax in axs[:, 0]: ax.set_ylabel("success")
+fig.tight_layout(h_pad=0.8, w_pad=0.6)
+fig.savefig(f"{OUT}/fig4_seeds.svg"); fig.savefig(f"{OUT}/fig4_seeds.png"); plt.close(fig)
+
+# ---------------- Table V: pilots ----------------
+from scipy.stats import fisher_exact, mannwhitneyu
+PILOTS = [("PandaPush-v3", "d100_x1", "Push, delta 10 cm", "no augmentation"), ("PandaPush-v3", "d100_tg", "Push, delta 10 cm", "exact TranslateGoal"),
+          ("PandaPush-v3", "d100_n03", "Push, delta 10 cm", "sigma 0.3 cm"), ("PandaPush-v3", "d100_n06", "Push, delta 10 cm", "sigma 0.6 cm"),
+          ("PandaPush-v3", "d25_x1", "Push, delta 2.5 cm", "no augmentation"), ("PandaPush-v3", "d25_tg", "Push, delta 2.5 cm", "exact TranslateGoal"),
+          ("PandaPush-v3", "d25_n015", "Push, delta 2.5 cm", "sigma 0.15 cm"), ("PandaPush-v3", "d25_n03", "Push, delta 2.5 cm", "sigma 0.3 cm"),
+          ("PandaSlide-v3", "s_x1", "Slide, delta 5 cm", "no augmentation"), ("PandaSlide-v3", "s_tg", "Slide, delta 5 cm", "exact TranslateGoal"),
+          ("PandaSlide-v3", "s_n10", "Slide, delta 5 cm", "sigma 1 cm"), ("PandaSlide-v3", "s_l10", "Slide, delta 5 cm", "sigma 1 cm, corrected")]
+PR = {a: load(a, env) for env, a, _, _ in PILOTS}
+slide_end = min(u.max() for a in ("s_x1", "s_tg", "s_n10", "s_l10") for _, u, _ in PR[a])
+with open(f"{OUT}/table5_pilots.csv", "w") as fh:
+    fh.write("condition,setting,label,n,iqm_at_1.8e5,learned_at_1.8e5,iqm_at_common_end,common_end_updates\n")
+    for env, a, setting, lab in PILOTS:
+        v = score(PR[a]); end = slide_end if env == "PandaSlide-v3" else 2.0e5
+        fh.write(f"{a},{setting},{lab},{len(v)},{iqm(v):.3f},{int((v >= .5).sum())},{iqm(score(PR[a], end)):.3f},{end:.0f}\n")
+
+# ---------------- every other number quoted in the text ----------------
+L = lambda v: int((np.asarray(v) >= .5).sum())
+def fisher(a, b):
+    a, b = np.concatenate([S[x] for x in a]), np.concatenate([S[x] for x in b])
+    return L(a), len(a), L(b), len(b), fisher_exact([[L(a), len(a) - L(a)], [L(b), len(b) - L(b)]])[1]
+out = []
+prim = [("H1 reward-only vs state-only, 1 cm", ["r10_a1"], ["s10_a1"]),
+        ("H2 pushes-only vs every copy, 1+2.5 cm", ["m10_a1", "m25_a1"], ["n10_a1", "n25_a1"]),
+        ("H3 corrected vs every copy, 1+2.5 cm", ["l10_a1", "l25_a1"], ["n10_a1", "n25_a1"])]
+res = [(name, *fisher(a, b)) for name, a, b in prim]
+order = np.argsort([r[-1] for r in res]); adj = {}; running = 0.0
+for k, i in enumerate(order):                                      # Holm step-down
+    running = max(running, min(1.0, (len(res) - k) * res[i][-1])); adj[i] = running
+out.append("PRIMARY TESTS (Fisher exact, two-sided; Holm over the three)")
+for i, (name, la, na, lb, nb, p) in enumerate(res):
+    out.append(f"  {name}: {la}/{na} vs {lb}/{nb}, p = {p:.2g}, Holm-adjusted {adj[i]:.2g}")
+late = np.r_[S["m10_a1"][[s for s, _, _ in RUNS["m10_a1"]].index(4):], S["m25_a1"][[s for s, _, _ in RUNS["m25_a1"]].index(3):]]
+out.append(f"  H2 on push-only runs made after the hypothesis (m10 seeds 4-9, m25 seeds 3-9): {L(late)}/{len(late)} vs 0/20, "
+           f"p = {fisher_exact([[L(late), len(late) - L(late)], [0, 20]])[1]:.2g}")
+out.append("EXPLORATORY (uncorrected)")
+for name, a, b in [("exact vs none", "translate_goal", "no_da"), ("x2 policy vs exact", "x2_policy", "translate_goal"),
+                   ("0.5 cm vs exact", "n05_a1", "translate_goal"), ("reward-only vs exact", "r10_a1", "translate_goal"),
+                   ("pushes-only 1 cm vs exact", "m10_a1", "translate_goal"), ("corrected 1 cm vs exact", "l10_a1", "translate_goal"),
+                   ("corrected 1 cm vs pushes-only 1 cm", "l10_a1", "m10_a1"), ("1 cm every copy vs none", "n10_a1", "no_da"),
+                   ("2.5 cm every copy vs none", "n25_a1", "no_da")]:
+    la, na, lb, nb, p = fisher([a], [b])
+    out.append(f"  {name}: {la}/{na} vs {lb}/{nb}, Fisher p = {p:.2g}; MWU p = {mannwhitneyu(S[a], S[b]).pvalue:.2g}")
+tg_seeds = [s for s, _, _ in RUNS["translate_goal"]]
+early, later = S["translate_goal"][:3], S["translate_goal"][3:]
+out.append(f"  exact TranslateGoal, seeds 0-2 vs 3-9: {L(early)}/3 vs {L(later)}/7, Fisher p = {fisher_exact([[L(early), 3 - L(early)], [L(later), 7 - L(later)]])[1]:.2g}")
+for s_, u, s in RUNS["translate_goal"]:
+    if score([(s_, u, s)])[0] < .5:
+        k = u <= AT + 1; out.append(f"  failed exact seed {s_}: success over its last 10 evaluations to 1.8e5 in [{s[k][-10:].min():.2f}, {s[k][-10:].max():.2f}]")
+for d1, d2 in [("d100_n03", "d100_tg"), ("d100_n06", "d100_tg")]:
+    out.append(f"  pilot {d1} vs {d2}: MWU p = {mannwhitneyu(score(PR[d1]), score(PR[d2])).pvalue:.2g}")
+out.append("THRESHOLD CHECK (runs learned at 1.8e5 with threshold 0.3 / 0.5 / 0.7)")
+for a in ("translate_goal", "l10_a1"):
+    out.append(f"  {a}: " + " / ".join(str(int((S[a] >= th).sum())) for th in (0.3, 0.5, 0.7)))
+out.append("BREAK-EVEN ERROR sigma* (first crossing of the no-augmentation level, linear interpolation; 5,000 seed bootstraps)")
+def crossing(vals, base):
+    for i in range(1, len(SIG)):
+        if vals[i] <= base:
+            return SIG[i - 1] + (vals[i - 1] - base) / (vals[i - 1] - vals[i]) * (SIG[i] - SIG[i - 1]) if vals[i - 1] > base else np.nan
+    return np.nan
+for nm, f in [("mean", np.mean), ("IQM", iqm)]:
+    point = crossing([f(S[a]) for a in EV], f(S["no_da"]))
+    bs = []
+    for _ in range(5000):
+        r = lambda v: v[RNG.integers(0, len(v), len(v))]
+        bs.append(crossing([f(r(S[a])) for a in EV], f(r(S["no_da"]))))
+    bs = np.array(bs); ok = ~np.isnan(bs); lo, hi = np.percentile(bs[ok], [2.5, 97.5])
+    out.append(f"  {nm}: {point:.2f} cm [{lo:.2f}, {hi:.2f}] = {100 * point / 5:.0f}% [{100 * lo / 5:.0f}, {100 * hi / 5:.0f}] of delta; "
+               f"{(~ok).sum()} of 5000 resamples had no crossing")
+out.append("COMPUTE (from monitor.csv: elapsed seconds of the last finished episode)")
+hours = []
+for f in glob.glob(f"{RES}/*/*/ddpg/run_*/monitor.csv"):
+    try:
+        last = open(f).read().strip().splitlines()[-1].split(",")
+        hours.append(float(last[2]) / 3600)
+    except (IndexError, ValueError):
+        pass
+n_all = len(glob.glob(f"{RES}/*/*/ddpg/run_*/evaluations.npz"))
+out.append(f"  runs with evaluations: {n_all}; with timing logs: {len(hours)}; run-hours {sum(hours):.0f}; mean {np.mean(hours):.1f} h")
+open(f"{OUT}/paper_numbers.txt", "w").write("\n".join(out) + "\n")
+print("\n".join(out))
+print("wrote figures and tables to", OUT)

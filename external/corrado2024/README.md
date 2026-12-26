@@ -33,11 +33,14 @@ about 85 env steps/s per run on one core.
 - `runs.txt` - the experiments (their arguments)
 - `launch.py` - runs experiments x seeds in parallel, with a time limit
 - `plot.py` - IQM + bootstrap figure, like the paper
+- `make_paper_figures.py` - regenerates every figure and table of the paper, and `paper_numbers.txt` with every test,
+  interval and count quoted in it, from `results/corrado2024/`:
+  `python external/corrado2024/make_paper_figures.py results/corrado2024 figures/paper` (about 15 s on a laptop CPU)
 - `../../kaggle_corrado2024.ipynb` - the Kaggle notebook
 
 ## Known differences from the paper
 
-- 3 seeds instead of 10.
+- 10 seeds (0-9) per condition, as in the paper, except x2 policy data (seeds 0-6).
 - `commands.txt` in their repo has no line for Figure 3; our arguments follow the paper's text (α = 1, m = 1).
 - Their replay-ratio commands do not set random action probability 0, which the paper's Table 2 note says the
   β experiments use: check before reproducing Figure 6.
