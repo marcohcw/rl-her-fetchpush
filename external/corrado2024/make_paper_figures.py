@@ -5,8 +5,8 @@ Usage (from the repository root):
 
 Reads   <results>/PandaPush-v3/<condition>/ddpg/run_<seed>/evaluations.npz
 Writes  <out>/fig1_reproduction.{svg,png}, fig2_dose_response.{svg,png}, fig3_mechanism.{svg,png},
-        fig4_seeds.{svg,png}, table1_results.csv (paper Table III), table3_budget.csv (paper Table V),
-        table6_tests.csv (paper Table VI), table5_pilots.csv (pilots, Section V-F) and paper_numbers.txt
+        fig4_seeds.{svg,png}, table1_results.csv (paper Table V), table3_budget.csv (paper Table VII),
+        table6_tests.csv (paper Table VIII), table5_pilots.csv (pilots, Section V-F) and paper_numbers.txt
         (every test, interval and count quoted in the text)
 
 Conventions (stated in the paper):
@@ -89,14 +89,14 @@ CONDS = [("no_da", "No augmentation (x1)"), ("x2_policy", "x2 policy data"), ("t
 RUNS = {a: load(a) for a, _ in CONDS}
 S = {a: score(RUNS[a]) for a, _ in CONDS}
 
-# ---------------- Table I: score at 1.8e5 updates ----------------
+# ---------------- paper Table V: score at 1.8e5 updates ----------------
 with open(f"{OUT}/table1_results.csv", "w") as fh:
     fh.write("condition,label,n,seeds,iqm,ci_lo,ci_hi,mean,sd,learned\n")
     for a, lab in CONDS:
         v = S[a]; lo, hi = boot(v)
         fh.write(f"{a},{lab},{len(v)},{' '.join(str(s) for s, _, _ in RUNS[a])},{iqm(v):.3f},{lo:.3f},{hi:.3f},"
                  f"{v.mean():.3f},{v.std(ddof=1):.3f},{int((v >= .5).sum())}\n")
-# ---------------- Table III: robustness to the measurement point ----------------
+# ---------------- paper Table VII: robustness to the measurement point ----------------
 with open(f"{OUT}/table3_budget.csv", "w") as fh:
     pts = [1.2e5, 1.5e5, 1.8e5, 2.0e5]
     fh.write("condition," + ",".join(f"learned_at_{int(p)}" for p in pts) + "\n")
@@ -173,7 +173,7 @@ for ax in axs[:, 0]: ax.set_ylabel("success")
 fig.tight_layout(h_pad=0.8, w_pad=0.6)
 fig.savefig(f"{OUT}/fig4_seeds.svg"); fig.savefig(f"{OUT}/fig4_seeds.png"); plt.close(fig)
 
-# ---------------- Table V: pilots ----------------
+# ---------------- pilots (paper Section V-F) ----------------
 from scipy.stats import fisher_exact, mannwhitneyu
 PILOTS = [("PandaPush-v3", "d100_x1", "Push, delta 10 cm", "no augmentation"), ("PandaPush-v3", "d100_tg", "Push, delta 10 cm", "exact TranslateGoal"),
           ("PandaPush-v3", "d100_n03", "Push, delta 10 cm", "sigma 0.3 cm"), ("PandaPush-v3", "d100_n06", "Push, delta 10 cm", "sigma 0.6 cm"),
@@ -209,7 +209,7 @@ for k, i in enumerate(order):                                      # Holm step-d
 out.append("PRIMARY TESTS (Fisher exact, two-sided; Holm over the three)")
 for i, (name, la, na, lb, nb, p) in enumerate(res):
     out.append(f"  {name}: {la}/{na} vs {lb}/{nb}, p = {p:.2g}, Holm-adjusted {adj[i]:.2g}")
-# ---------------- Table VI: both tests for every comparison quoted ----------------
+# ---------------- paper Table VIII: both tests for every comparison quoted ----------------
 BOTH = [("TranslateGoal vs x1", "translate_goal", "no_da"), ("x2 policy data vs TranslateGoal", "x2_policy", "translate_goal"),
         ("0.5 cm every copy vs TranslateGoal", "n05_a1", "translate_goal"), ("1 cm every copy vs x1", "n10_a1", "no_da"),
         ("2.5 cm every copy vs x1", "n25_a1", "no_da"), ("H1 reward only vs state only", "r10_a1", "s10_a1"),
