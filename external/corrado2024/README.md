@@ -41,7 +41,8 @@ about 85 env steps/s per run on one core.
 - `models/` - the learned dynamics models used by `model_translate_goal` (round 9); `setup.sh` copies them into their code
 - `offline/train_dynamics_models.py` - collects transitions in the panda-gym fork, trains those models, writes
   `offline/model_error_fork.csv` (where each model's errors fall); `offline/test_augmentations.py` - unit test of every
-  augmentation class on real transitions (no torch needed)
+  augmentation class on real transitions (no torch needed); `offline/physics_checks.py` - recomputes the simulator-check,
+  label-flip and chance numbers quoted in the paper (`offline/physics_checks_result.txt`)
 
 ## Known differences from the paper
 
