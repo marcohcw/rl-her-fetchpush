@@ -66,3 +66,6 @@ f25_a1        | --aug-function region_noisy_translate_goal --aug-function-kwargs
 nr10_a1       | --aug-function region_noisy_translate_goal --aug-function-kwargs sigma:0.01 region:1 --aug-ratio 1 --aug-n 1
 tg_n4         | --aug-function translate_goal --aug-ratio 1 --aug-n 4
 n10_n4        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 4
+# round 12 (PREREGISTRATION_round12.md)
+d10_a1        | --aug-function discard_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
+d25_a1        | --aug-function discard_noisy_translate_goal --aug-function-kwargs sigma:0.025 --aug-ratio 1 --aug-n 1

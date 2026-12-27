@@ -144,6 +144,21 @@ for _ in range(1 if "region_noisy_translate_goal" in F else 0):
       diffs.append(np.linalg.norm(e[0] - e[1:], axis=-1).min()); goals.append(len({tuple(np.round(g, 6)) for g in ao[:, 0, G]}))
   check(min(diffs) > 0 and np.mean(goals) > 3.9, f"aug-n 4: copies get independent noise (min pairwise gap {100 * min(diffs):.3f} cm) and goals (mean {np.mean(goals):.2f} distinct of 4)")
 
+# ---- round 12 ----
+for _ in range(1 if "discard_noisy_translate_goal" in F else 0):
+  aug = F["discard_noisy_translate_goal"](env=env, rbf_n=None, sigma=0.01)
+  kept, dropped_ok, n_cov = [], True, 0
+  for o, o2, a, r, d in T:
+      res = aug.augment(1, o[None].copy(), o2[None].copy(), a[None].copy(), np.array([r]), np.array([d]), [{}])
+      if cov(o):
+          n_cov += 1; dropped_ok &= res[0] is None
+      else:
+          kept.append((o, o2, res[0][0, 0], res[1][0, 0], res[3][0, 0], res[4][0, 0]))
+  check(dropped_ok, f"discard: all {n_cov} covered transitions get no copy")
+  check(len(kept) == len(T) - n_cov, "discard: every other transition gets one copy")
+  common("discard (kept copies)", kept)
+  check(np.mean([not np.allclose(an[XY], o2[XY]) for o, o2, ao, an, ar, ad in kept]) > 0.99, "discard: kept copies carry the error")
+
 if len(sys.argv) > 3:
     dump = {}
     for name, kw in (("noisy_translate_goal", {}), ("moving_noisy_translate_goal", {}), ("lcc_noisy_translate_goal", {}),

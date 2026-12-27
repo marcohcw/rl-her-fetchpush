@@ -78,6 +78,12 @@ R115
 R116
 R117
 R118
+# round 12 (pre-registered): discard instead of correct
+R119
+R120
+R121
+R122
+R123
 R61
 R62
 R63
