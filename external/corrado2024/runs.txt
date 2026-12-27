@@ -69,3 +69,7 @@ n10_n4        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:
 # round 12 (PREREGISTRATION_round12.md)
 d10_a1        | --aug-function discard_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
 d25_a1        | --aug-function discard_noisy_translate_goal --aug-function-kwargs sigma:0.025 --aug-ratio 1 --aug-n 1
+# round 13 (PREREGISTRATION_round13.md): probabilistic (Gaussian, sampled) ensembles
+mpw_a1        | --aug-function model_translate_goal --aug-function-kwargs model_n:2000 prob:1 --aug-ratio 1 --aug-n 1
+mps_a1        | --aug-function model_translate_goal --aug-function-kwargs model_n:40000 prob:1 --aug-ratio 1 --aug-n 1
+mpwl_a1       | --aug-function model_translate_goal --aug-function-kwargs model_n:2000 prob:1 correct:1 --aug-ratio 1 --aug-n 1

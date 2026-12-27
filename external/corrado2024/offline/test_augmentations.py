@@ -159,6 +159,26 @@ for _ in range(1 if "discard_noisy_translate_goal" in F else 0):
   common("discard (kept copies)", kept)
   check(np.mean([not np.allclose(an[XY], o2[XY]) for o, o2, ao, an, ar, ad in kept]) > 0.99, "discard: kept copies carry the error")
 
+# ---- round 13 ----
+import os as _os
+for _ in range(1 if _os.path.exists(_os.path.join(uda, "augment/rl/augmentation_functions/panda/models/push_prob_n2000.npz")) else 0):
+  for n, corr in ((2000, 0), (40000, 0), (2000, 1)):
+      name = f"prob model(n={n}{', corrected' if corr else ''})"
+      np.random.seed(0)
+      out = run("model_translate_goal", model_n=n, correct=corr, prob=1); common(name, out)
+      out2 = run("model_translate_goal", model_n=n, correct=corr, prob=1)
+      err = {c: [] for c in ("rest far", "rest near", "push")}
+      for o, o2, ao, an, ar, ad in out:
+          c = "push" if mv(o, o2) else ("rest far" if cov(o) else "rest near")
+          err[c].append(np.sum((an[XY] - o2[XY]) ** 2))
+      sig = {c: 100 * np.sqrt(np.mean(v) / 2) for c, v in err.items() if v}
+      print("    equivalent sigma with sampling (cm): " + ", ".join(f"{c} {s_:.3f}" for c, s_ in sig.items()))
+      check(all(np.isfinite(an).all() for o, o2, ao, an, ar, ad in out), f"{name}: finite predictions")
+      differ = np.mean([not np.allclose(a[3][XY], b[3][XY]) for a, b in zip(out, out2) if not (corr and cov(a[0]))])
+      check(differ > 0.99, f"{name}: two passes give different samples ({differ:.0%} of uncorrected copies)")
+      if corr:
+          check(all(np.allclose(an[XY], o[XY]) for o, o2, ao, an, ar, ad in out if cov(o)), f"{name}: covered copies set to current x,y")
+
 if len(sys.argv) > 3:
     dump = {}
     for name, kw in (("noisy_translate_goal", {}), ("moving_noisy_translate_goal", {}), ("lcc_noisy_translate_goal", {}),

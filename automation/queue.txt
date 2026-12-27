@@ -84,6 +84,15 @@ R120
 R121
 R122
 R123
+# round 13 (pre-registered): probabilistic, sampled learned models
+R124
+R125
+R126
+R127
+R128
+R129
+R130
+R131
 R61
 R62
 R63

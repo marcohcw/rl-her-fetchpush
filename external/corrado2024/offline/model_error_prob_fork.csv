@@ -1,0 +1,19 @@
+train_n,prediction,category,count,mean_abs_error_cm,equivalent_sigma_cm,mean_predicted_std_cm
+2000,random member mean,resting out of reach,5433,0.086,0.101,0.168
+2000,random member mean,resting near gripper,1780,0.097,0.120,0.181
+2000,random member mean,pushed,2734,0.568,0.616,0.363
+2000,random member sampled,resting out of reach,5433,0.200,0.195,0.168
+2000,random member sampled,resting near gripper,1780,0.225,0.222,0.181
+2000,random member sampled,pushed,2734,0.713,0.711,0.363
+10000,random member mean,resting out of reach,5433,0.059,0.067,0.201
+10000,random member mean,resting near gripper,1780,0.075,0.083,0.240
+10000,random member mean,pushed,2734,0.485,0.578,0.536
+10000,random member sampled,resting out of reach,5433,0.182,0.217,0.201
+10000,random member sampled,resting near gripper,1780,0.236,0.256,0.240
+10000,random member sampled,pushed,2734,0.795,0.772,0.536
+40000,random member mean,resting out of reach,5433,0.014,0.044,0.099
+40000,random member mean,resting near gripper,1780,0.074,0.131,0.294
+40000,random member mean,pushed,2734,0.419,0.551,0.465
+40000,random member sampled,resting out of reach,5433,0.041,0.107,0.099
+40000,random member sampled,resting near gripper,1780,0.238,0.315,0.294
+40000,random member sampled,pushed,2734,0.684,0.712,0.465

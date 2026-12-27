@@ -56,3 +56,10 @@ correction should then help (M4).
 - M1/M2 confirmed: Gaussian error on every copy is a worst case; a learned model's error pattern keeps the benefit.
 - M1/M2 not confirmed: learned-model data harms this method too, and the logged error profile says where.
 - Every round-9 run is reported, whatever it shows.
+
+## Amendment (2026-12-27, after session R83 started and before any round-9 result was collected)
+
+`ModelTranslateGoal` gained a `prob` option (default 0) for round 13's probabilistic ensembles. With `prob=0`, which all
+round-9 arms use, it gives identical next states with the same seed before and after the change (dump comparison in
+`offline/test_augmentations.py`). Round 9's models are deterministic regressors; each copy uses one member's mean
+prediction, which follows MBPO's ensemble structure but not its Gaussian sampling. Round 13 adds sampled models.
