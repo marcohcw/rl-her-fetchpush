@@ -201,6 +201,12 @@ for _ in range(1 if "drift_translate_goal" in F else 0):
   print(f"    share of copies disturbed: flip-matched state {sel.mean():.2%}, reward only {fl:.2%}")
   check(abs(sel.mean() - fl) < 0.004, "flip-matched: same share of copies disturbed as reward-only")
 
+# ---- round 15 ----
+if "duplicate_transition" in F:
+  out = run("duplicate_transition", seed=8)
+  check(all(np.array_equal(ao, o) and np.array_equal(an, o2) for o, o2, ao, an, ar, ad in out), "duplicate: state, next state and goal identical to the real transition")
+  check(all(ar == r and ad == d for (o, o2, a, r, d), (_, _, ao, an, ar, ad) in zip(T, out)), "duplicate: reward and terminal flag identical")
+
 if len(sys.argv) > 3:
     dump = {}
     for name, kw in (("noisy_translate_goal", {}), ("moving_noisy_translate_goal", {}), ("lcc_noisy_translate_goal", {}),

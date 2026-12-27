@@ -41,9 +41,9 @@ GREY, BLUE, ORANGE, GREEN, RED, PURPLE = "#8c8c8c", "#2b6cb0", "#d97706", "#2f85
 # kept out of the paper's tables and figures: Push seeds 10-19 of four arms (also of the two H1 arms, round 14, and of the 2.5 cm push-only and corrected arms, round 10 amendment), and the Slide seeds that extend the pilot.
 ROUND8 = {**{a: set(range(10, 20)) for a in ("no_da", "translate_goal", "m10_a1", "l10_a1", "m25_a1", "l25_a1", "r10_a1", "s10_a1")},
           **{a: set(range(3, 10)) for a in ("s_x1", "s_tg")}, **{a: set(range(2, 10)) for a in ("s_n10", "s_l10")}}
-# arms of rounds 9-14, analysed separately
+# arms of rounds 9-15, analysed separately
 LATER_ARMS = {"mw_a1", "ms_a1", "mwl_a1", "rs10_a1", "rs25_a1", "qp10_a1", "qp25_a1", "ql10_a1", "ql25_a1", "f10_a1", "f25_a1", "nr10_a1",
-              "tg_n4", "n10_n4", "d10_a1", "d25_a1", "mpw_a1", "mps_a1", "mpwl_a1", "v10_a1", "b02_a1", "b03_a1", "fs10_a1"}
+              "tg_n4", "n10_n4", "d10_a1", "d25_a1", "mpw_a1", "mps_a1", "mpwl_a1", "v10_a1", "b02_a1", "b03_a1", "fs10_a1", "cp_a1"}
 def load(arm, env=ENV):
     runs = []
     for f in glob.glob(f"{RES}/{env}/{arm}/ddpg/run_*/evaluations.npz"):

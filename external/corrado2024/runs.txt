@@ -78,3 +78,5 @@ v10_a1        | --aug-function velocity_noisy_translate_goal --aug-function-kwar
 b02_a1        | --aug-function drift_translate_goal --aug-function-kwargs sigma:0.002 --aug-ratio 1 --aug-n 1
 b03_a1        | --aug-function drift_translate_goal --aug-function-kwargs sigma:0.003 --aug-ratio 1 --aug-n 1
 fs10_a1       | --aug-function flip_matched_state_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
+# round 15 (PREREGISTRATION_round15.md): cost of the extra batch alone (copies are exact duplicates, no new goal, no error)
+cp_a1         | --aug-function duplicate_transition --aug-ratio 1 --aug-n 1

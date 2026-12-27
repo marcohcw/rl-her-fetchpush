@@ -1,8 +1,8 @@
 diff --git a/augment/rl/augmentation_functions/panda/common.py b/augment/rl/augmentation_functions/panda/common.py
-index 118b382..a52721b 100644
+index 118b382..febb472 100644
 --- a/augment/rl/augmentation_functions/panda/common.py
 +++ b/augment/rl/augmentation_functions/panda/common.py
-@@ -52,6 +52,381 @@ class TranslateGoal(GoalAugmentationFunction):
+@@ -52,6 +52,389 @@ class TranslateGoal(GoalAugmentationFunction):
          ep_length = next_obs.shape[0]
          return self.env.task._sample_n_goals(ep_length)
  
@@ -302,6 +302,14 @@ index 118b382..a52721b 100644
 +            self._next_report += 100_000
 +
 +
++class DuplicateTransition(TranslateGoal):
++    """Round 15 control: the copy is an exact duplicate of the real transition, with its own goal, reward and terminal
++    flag. It adds no information and no error, so it measures what the extra 256 samples per update cost by themselves."""
++
++    def _augment(self, obs, next_obs, action, reward, done, infos, p=None, **kwargs):
++        return
++
++
 +class ModelTranslateGoal(NoisyTranslateGoal):
 +    """Round 9: TranslateGoal whose copies take the block's next x, y from a LEARNED dynamics model (a real generator).
 +
@@ -384,7 +392,7 @@ index 118b382..a52721b 100644
  class TranslateGoalProximal(GoalAugmentationFunction):
  
      def __init__(self, env, p=0.5,  **kwargs):
-@@ -1075,6 +1450,19 @@ PANDA_AUG_FUNCTIONS = {
+@@ -1075,6 +1458,20 @@ PANDA_AUG_FUNCTIONS = {
      'her_translate_goal_proximal': HERTranslateGoalProximal,
      'her_translate_goal_proximal_0': HERTranslateGoalProximal0,
      'translate_goal': TranslateGoal,
@@ -400,6 +408,7 @@ index 118b382..a52721b 100644
 +    'velocity_noisy_translate_goal': VelocityConsistentNoisyTranslateGoal,
 +    'drift_translate_goal': DriftTranslateGoal,
 +    'flip_matched_state_noisy_translate_goal': FlipMatchedStateNoisyTranslateGoal,
++    'duplicate_transition': DuplicateTransition,
 +    'model_translate_goal': ModelTranslateGoal,
      'translate_goal_proximal': TranslateGoalProximal,
      'translate_goal_proximal_0': TranslateGoalProximal0,

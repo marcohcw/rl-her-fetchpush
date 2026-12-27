@@ -70,6 +70,10 @@ R148
 R149
 R150
 R151
+# round 15: duplicate-copy control for the doubled batch
+R152
+R153
+R154
 R61
 R63
 R65
