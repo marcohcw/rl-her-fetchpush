@@ -37,7 +37,7 @@ about 85 env steps/s per run on one core.
   interval and count quoted in it, from `results/corrado2024/`:
   `python external/corrado2024/make_paper_figures.py results/corrado2024 figures/paper` (about 15 s on a laptop CPU)
 - `../../kaggle_corrado2024.ipynb` - the Kaggle notebook (sessions R1-R154; `../../automation/` launches them)
-- `PREREGISTRATION_round8.md` ... `PREREGISTRATION_round14.md` - scoring, tests and predictions fixed before rounds 8-14 ran
+- `PREREGISTRATION_round8.md` ... `PREREGISTRATION_round15.md` - scoring, tests and predictions fixed before rounds 8-15 ran
 - `HYPOTHESES.md` - when each hypothesis, criterion and test of the paper was fixed, with commits and run times
 - `actor_stats.patch` - read-only diagnostics printed every 20,000 steps (actor saturation, dependence of Q on the action)
 - `offline/` - simulator checks (`physics_checks.py`), learned dynamics ensembles (`train_dynamics_models.py`, deterministic;

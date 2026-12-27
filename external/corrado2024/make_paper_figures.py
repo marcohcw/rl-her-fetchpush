@@ -223,7 +223,7 @@ BOTH = [("TranslateGoal vs x1", "translate_goal", "no_da"), ("x2 policy data vs 
         ("corrected 2.5 cm vs every copy 2.5 cm", "l25_a1", "n25_a1"), ("corrected vs x1", "l_pool", "no_da"),
         ("corrected vs TranslateGoal", "l_pool", "translate_goal"), ("corrected 1 cm vs TranslateGoal", "l10_a1", "translate_goal"),
         ("corrected 1 cm vs pushes only 1 cm", "l10_a1", "m10_a1"), ("corrected 2.5 cm vs pushes only 2.5 cm", "l25_a1", "m25_a1"),
-        ("corrected 1 cm vs 0.3 cm every copy", "l10_a1", "n03_a1")]
+        ("corrected 1 cm vs 0.3 cm every copy", "l10_a1", "n03_a1"), ("state only vs exact", "s10_a1", "translate_goal")]
 with open(f"{OUT}/table6_tests.csv", "w") as fh:
     fh.write("comparison,learned_a,n_a,learned_b,n_b,fisher_p,mwu_p\n")
     out.append("BOTH TESTS (Fisher on runs learned, MWU on scores; uncorrected)")
@@ -315,6 +315,10 @@ for _ in range(5000):
     m = [rb.choice(S[a], len(S[a])).mean() for a in EV]; b0 = rb.choice(S["no_da"], len(S["no_da"])).mean()
     hb.append(crossing(m, (m[0] + b0) / 2) if m[0] > b0 else np.nan)
 out.append(f"HALF-BENEFIT ERROR, 95% seed bootstrap: [{np.nanpercentile(hb, 2.5):.2f}, {np.nanpercentile(hb, 97.5):.2f}] cm")
+m0 = [S[a].mean() for a in EV]; b0 = S["no_da"].mean(); i5 = EV.index("n05_a1"); w = np.sort(S["n05_a1"])
+m1 = list(m0); m1[i5] = w[:-1].mean(); m2 = list(m0); m2[0] = 0.82
+out.append(f"SENSITIVITY: sigma* without the one 0.5 cm run that learned ({w[-1]:.2f}): {crossing(m1, b0):.2f} cm; half-benefit error with an exact mean of 0.82 "
+           f"(read from Corrado & Hanna): {crossing(m2, (0.82 + b0) / 2):.2f} cm, sigma* then {crossing(m2, b0):.2f} cm")
 t_, x_ = S["translate_goal"], S["no_da"]; z_ = np.r_[t_, x_]; d_ = abs(t_.mean() - x_.mean())
 pm_ = np.mean([abs((q := rb.permutation(z_))[:len(t_)].mean() - q[len(t_):].mean()) >= d_ - 1e-12 for _ in range(50000)])
 out.append(f"MEAN SCORE exact {t_.mean():.2f} vs x1 {x_.mean():.2f}, permutation test of the means p = {pm_:.2g}")

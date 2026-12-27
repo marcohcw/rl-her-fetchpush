@@ -31,6 +31,7 @@ BOTH TESTS (Fisher on runs learned, MWU on scores; uncorrected)
   corrected 1 cm vs pushes only 1 cm: 10/10 vs 5/10, Fisher p = 0.033; MWU p = 0.0058
   corrected 2.5 cm vs pushes only 2.5 cm: 8/10 vs 7/10, Fisher p = 1; MWU p = 0.34
   corrected 1 cm vs 0.3 cm every copy: 10/10 vs 6/10, Fisher p = 0.087; MWU p = 0.00018
+  state only vs exact: 0/10 vs 7/10, Fisher p = 0.0031; MWU p = 0.089
 EXPLORATORY (uncorrected)
   exact vs none: 7/10 vs 0/10, Fisher p = 0.0031; MWU p = 0.14
   x2 policy vs exact: 6/7 vs 7/10, Fisher p = 0.6; MWU p = 0.19
@@ -79,6 +80,7 @@ SPEED OF THE CORRECTED RUNS (learned; Fisher p / MWU p)
   150000: corrected 1 cm vs exact 10/10 vs 6/10, 0.087 / 0.0091; corrected 1 cm vs 0.3 cm every copy 10/10 vs 3/10, 0.0031 / 0.00025; corrected 2.5 cm vs pushes only 2.5 cm 6/10 vs 6/10, 1 / 0.43
   180000: corrected 1 cm vs exact 10/10 vs 7/10, 0.21 / 0.023; corrected 1 cm vs 0.3 cm every copy 10/10 vs 6/10, 0.087 / 0.00018; corrected 2.5 cm vs pushes only 2.5 cm 8/10 vs 7/10, 1 / 0.34
 HALF-BENEFIT ERROR, 95% seed bootstrap: [0.16, 0.56] cm
+SENSITIVITY: sigma* without the one 0.5 cm run that learned (0.81): 0.48 cm; half-benefit error with an exact mean of 0.82 (read from Corrado & Hanna): 0.24 cm, sigma* then 0.58 cm
 MEAN SCORE exact 0.58 vs x1 0.28, permutation test of the means p = 0.024
 2.5 cm, RUNS THAT LEARNED: corrected median 0.66 vs pushes only 0.79, MWU p = 0.029 (post hoc)
 NO-AUGMENTATION MEAN SCORE at 1.2 / 1.5 / 1.8 / 2.0e5: 0.17 / 0.23 / 0.28 / 0.31
