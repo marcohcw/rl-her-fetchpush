@@ -317,7 +317,8 @@
    "last_status": "running"
   },
   "R99": {
-   "launched": "2026-12-27T17:21+00:00"
+   "launched": "2026-12-27T17:21+00:00",
+   "last_status": "running"
   }
  }
 }
