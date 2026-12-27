@@ -60,3 +60,9 @@ qp10_a1       | --aug-function matched_random_noisy_translate_goal --aug-functio
 qp25_a1       | --aug-function matched_random_noisy_translate_goal --aug-function-kwargs sigma:0.025 match:0 --aug-ratio 1 --aug-n 1
 ql10_a1       | --aug-function matched_random_noisy_translate_goal --aug-function-kwargs sigma:0.01 match:1 --aug-ratio 1 --aug-n 1
 ql25_a1       | --aug-function matched_random_noisy_translate_goal --aug-function-kwargs sigma:0.025 match:1 --aug-ratio 1 --aug-n 1
+# round 11 (PREREGISTRATION_round11.md)
+f10_a1        | --aug-function region_noisy_translate_goal --aug-function-kwargs sigma:0.01 region:0 --aug-ratio 1 --aug-n 1
+f25_a1        | --aug-function region_noisy_translate_goal --aug-function-kwargs sigma:0.025 region:0 --aug-ratio 1 --aug-n 1
+nr10_a1       | --aug-function region_noisy_translate_goal --aug-function-kwargs sigma:0.01 region:1 --aug-ratio 1 --aug-n 1
+tg_n4         | --aug-function translate_goal --aug-ratio 1 --aug-n 4
+n10_n4        | --aug-function noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 4

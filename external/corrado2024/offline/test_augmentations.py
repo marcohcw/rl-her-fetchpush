@@ -126,6 +126,24 @@ for _ in range(1 if "resting_noisy_translate_goal" in F else 0):
       check(abs(z.mean() - m.mean()) < 0.02, f"{name}: noised share matches the rule's share within 2 points")
       check(abs(z[m].mean() - z[~m].mean()) < 0.03, f"{name}: noise does not target the matching copies")
 
+# ---- round 11 ----
+for _ in range(1 if "region_noisy_translate_goal" in F else 0):
+  for region, rule in ((0, lambda o, o2: cov(o)), (1, lambda o, o2: (not cov(o)) and np.linalg.norm(o[VEL]) < 0.01 and not mv(o, o2))):
+      name = f"region {region}"
+      out = run("region_noisy_translate_goal", sigma=0.01, region=region); common(name, out)
+      sel = np.array([rule(o, o2) for o, o2, ao, an, ar, ad in out])
+      z = np.array([not np.allclose(an[XY], o2[XY]) for o, o2, ao, an, ar, ad in out])
+      print(f"    selected share {sel.mean():.1%}; noisy among selected {z[sel].mean():.1%}, among others {z[~sel].mean():.1%}")
+      check(z[sel].mean() > 0.99 and z[~sel].mean() == 0, f"{name}: error exactly on the selected copies")
+  # four copies per real transition (--aug-n 4): each copy must get its own goal and its own noise
+  aug = F["noisy_translate_goal"](env=env, rbf_n=None, sigma=0.01)
+  diffs, goals = [], []
+  for o, o2, a, r, d in T[:300]:
+      ao, an, aa, ar, ad, ai = aug.augment(4, o[None].copy(), o2[None].copy(), a[None].copy(), np.array([r]), np.array([d]), [{}])
+      e = an[:, 0, XY] - o2[XY]
+      diffs.append(np.linalg.norm(e[0] - e[1:], axis=-1).min()); goals.append(len({tuple(np.round(g, 6)) for g in ao[:, 0, G]}))
+  check(min(diffs) > 0 and np.mean(goals) > 3.9, f"aug-n 4: copies get independent noise (min pairwise gap {100 * min(diffs):.3f} cm) and goals (mean {np.mean(goals):.2f} distinct of 4)")
+
 if len(sys.argv) > 3:
     dump = {}
     for name, kw in (("noisy_translate_goal", {}), ("moving_noisy_translate_goal", {}), ("lcc_noisy_translate_goal", {}),
