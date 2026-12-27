@@ -10,6 +10,11 @@ BOTH TESTS (Fisher on runs learned, MWU on scores; uncorrected)
   2.5 cm every copy vs x1: 0/10 vs 0/10, Fisher p = 1; MWU p = 0.00018
   H1 reward only vs state only: 5/10 vs 0/10, Fisher p = 0.033; MWU p = 0.021
   reward only vs TranslateGoal: 5/10 vs 7/10, Fisher p = 0.65; MWU p = 0.29
+  reward only vs x1: 5/10 vs 0/10, Fisher p = 0.033; MWU p = 0.1
+  0.2 cm every copy vs x1: 6/10 vs 0/10, Fisher p = 0.011; MWU p = 0.026
+  0.3 cm every copy vs x1: 6/10 vs 0/10, Fisher p = 0.011; MWU p = 0.24
+  state only vs x1: 0/10 vs 0/10, Fisher p = 1; MWU p = 0.021
+  corrected 1 cm vs corrected 2.5 cm: 10/10 vs 8/10, Fisher p = 0.47; MWU p = 0.00018
   state only vs every copy 1 cm: 0/10 vs 0/10, Fisher p = 1; MWU p = 0.16
   H2 later pushes-only runs vs every copy: 9/13 vs 0/20, Fisher p = 1.9e-05; MWU p = 5.5e-05
   all pushes-only runs vs every copy: 12/20 vs 0/20, Fisher p = 4.5e-05; MWU p = 1.6e-05
@@ -46,5 +51,25 @@ THRESHOLD CHECK (runs learned at 1.8e5 with threshold 0.3 / 0.5 / 0.7)
 BREAK-EVEN ERROR sigma* (first crossing of the no-augmentation level, linear interpolation; 5,000 seed bootstraps)
   mean: 0.58 cm [0.30, 0.79] = 12% [6, 16] of delta; 0 of 5000 resamples had no crossing
   IQM: 0.49 cm [0.28, 0.77] = 10% [6, 15] of delta; 2 of 5000 resamples had no crossing
+PRIMARY TESTS AT OTHER MEASUREMENT POINTS (Fisher p / MWU p, uncorrected)
+  120000: H1 1 / 0.019; H2 0.0054 / 0.0003; H3 4.5e-05 / 2.6e-07; exact vs x1 MWU 0.14
+  150000: H1 0.47 / 0.054; H2 0.0004 / 5.8e-05; H3 1.5e-07 / 7.9e-07; exact vs x1 MWU 0.14
+  180000: H1 0.033 / 0.021; H2 1.9e-05 / 5.5e-05; H3 3.4e-09 / 7.4e-07; exact vs x1 MWU 0.14
+  200000: H1 0.057 / 0.021; H2 1.9e-05 / 5e-05; H3 3.4e-09 / 9.1e-07; exact vs x1 MWU 0.14
+H1 AT OTHER THRESHOLDS: 0.3: 0.02, 0.45: 0.011, 0.5: 0.033, 0.53: 0.087, 0.7: 0.47
+H2 WITH BOTH ARMS RESTRICTED TO RUNS LAUNCHED AFTER 19 DEC: 9/13 vs 0/14, p = 0.00015
+SAME SESSIONS (R16-R20): corrected 8/10 vs every copy 0/10, p = 0.00071
+IQM DIFFERENCES [95% bootstrap]: exact - x1 0.38 [-0.00, 0.62]; corrected 2.5 cm - exact -0.00 [-0.27, 0.35]; pushes only 2.5 cm - exact -0.00 [-0.41, 0.40]; corrected 2.5 cm - corrected 1 cm -0.25 [-0.40, -0.21]
+MEDIAN SCORE OF RUNS THAT LEARNED: translate_goal 0.84, m25_a1 0.79, l10_a1 0.89, l25_a1 0.66
+HALF-BENEFIT ERROR (mean score halfway between exact and x1): 0.35 cm
+RUNS LONGER THAN 2e5 UPDATES (first update at which the 5-evaluation mean reaches 0.5; mean of the last 5 evaluations)
+  no_da seed 0: to 300000, reaches 0.5 at 235000, last 5: 0.62
+  no_da seed 1: to 300000, reaches 0.5 at never, last 5: 0.50
+  no_da seed 2: to 300000, reaches 0.5 at 275000, last 5: 0.53
+  n10_a1 seed 0: to 270000, reaches 0.5 at never, last 5: 0.07
+  n10_a1 seed 1: to 280000, reaches 0.5 at never, last 5: 0.42
+  n10_a1 seed 2: to 280000, reaches 0.5 at never, last 5: 0.18
+  n25_a1 seed 0: to 280000, reaches 0.5 at never, last 5: 0.08
+RUNS WHOSE 5-EVALUATION MEAN NEVER EXCEEDED 0.2 BY 1.8e5: no_da 3/10, translate_goal 3/10, n02_a1 1/10, n03_a1 3/10, n05_a1 2/10, n10_a1 9/10, n25_a1 10/10, r10_a1 2/10, s10_a1 7/10, m10_a1 2/10, m25_a1 2/10, l10_a1 0/10, l25_a1 1/10
 COMPUTE (from monitor.csv: elapsed seconds of the last finished episode)
-  runs with evaluations: 197; with timing logs: 180; run-hours 776; mean 4.3 h
+  runs with evaluations: 193; with timing logs: 176; run-hours 761; mean 4.3 h

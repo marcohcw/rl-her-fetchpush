@@ -88,7 +88,8 @@ say(f"Push object range x,y {lo[:2]}..{hi[:2]} m, goal range {task.goal_range_lo
 say(f"label flips over {n} copies: success in {succ.mean():.2%} of copies")
 for sig in (0.2, 0.3, 0.5, 0.58, 1.0, 2.5):
     noisy = np.linalg.norm(blk + rng.normal(0, sig / 100, size=(n, 2)) - goal, axis=1) < task.distance_threshold
-    say(f"  sigma {sig} cm: label flipped in {np.mean(noisy != succ):.2%} of copies")
+    say(f"  sigma {sig} cm: label flipped in {np.mean(noisy != succ):.2%} of copies (false successes {np.mean(noisy & ~succ):.2%}, "
+        f"missed successes {np.mean(succ & ~noisy):.2%}); {np.mean(~succ[noisy]):.1%} of copies labelled success are false")
 
 # 3. chance level at reset
 starts = []

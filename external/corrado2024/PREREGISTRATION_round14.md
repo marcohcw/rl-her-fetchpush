@@ -48,3 +48,26 @@ Exploratory: `v10_a1` vs `n10_a1`; E1 at 1.2, 1.5 and 2.0e5 updates and pooled o
 - `fs10_a1` close to exact and reward-only lower: per disturbed copy the reward channel is the more harmful one, and H1 is
   stated as a consequence of how many copies each channel reaches.
 - Every round-14 run is reported, whatever it shows.
+
+## Amendment (2026-12-27, before any round-14 session was launched and before any round 9-13 result was analysed)
+
+**A read-only diagnostic for every later session.** A reviewer pointed out that DDPG has a known failure in deterministic,
+sparse-reward tasks (Matheron et al., arXiv:1911.11679): if reward is not found early enough, the actor drifts to the edge
+of the action range, the critic stops depending on the action, and neither moves again. Our bimodal outcomes could be that
+deadlock, and phantom motion could act by making it more likely rather than by blurring the action-effect signal
+throughout training. Sessions launched after this commit therefore print, every 20,000 environment steps, on 512 real
+replay states: the share of action components with |a| > 0.99, the share of actions saturated in all three, the spread of
+actions over states, and the mean absolute difference between Q(s, pi(s)) and Q(s, random action)
+(`actor_stats.patch`). The callback uses its own random generator and no gradients. With every source of entropy fixed, a
+7,000-step run gives identical evaluations with and without it.
+
+**Planned use (descriptive, no test).** For runs with a score below 0.2 and runs with a score of at least 0.5 at 1.8e5 updates, we
+report the median share of saturated components and the median |Q(pi) - Q(random)| at the last print before 1.8e5 updates.
+Runs that never take off with nearly all components saturated and almost no dependence on the action support the deadlock
+reading. If stuck runs are not saturated, the paper says that the deadlock does not explain them.
+
+**What a seed fixes.** While checking the diagnostic we found that a seed fixes the network initialisation, the exploration
+noise and the replay sampling, but not the environment: the panda-gym fork draws a new entropy seed at every reset without
+a seed, and random exploration actions come from an unseeded action space. Two runs with the same seed therefore differ.
+Runs with the same number in different arms share only their initialisation. This holds for every run in this study and
+does not change any test, all of which treat runs as independent.

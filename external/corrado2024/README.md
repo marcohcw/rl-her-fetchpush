@@ -38,6 +38,7 @@ about 85 env steps/s per run on one core.
   `python external/corrado2024/make_paper_figures.py results/corrado2024 figures/paper` (about 15 s on a laptop CPU)
 - `../../kaggle_corrado2024.ipynb` - the Kaggle notebook (sessions R1-R146; `../../automation/` launches them)
 - `PREREGISTRATION_round8.md` ... `PREREGISTRATION_round14.md` - scoring, tests and predictions fixed before rounds 8-14 ran
+- `actor_stats.patch` - read-only diagnostics printed every 20,000 steps (actor saturation, dependence of Q on the action)
 - `offline/` - simulator checks (`physics_checks.py`), learned dynamics ensembles (`train_dynamics_models.py`, deterministic;
   `train_prob_dynamics_models.py`, Gaussian and sampled) and tests of every augmentation class (`test_augmentations.py`)
 - `models/` - the learned dynamics models used by `model_translate_goal` (round 9); `setup.sh` copies them into their code
@@ -61,3 +62,10 @@ wrong position. `sigma = 0` is exactly TranslateGoal. Arms in `runs.txt`: `n10/n
 `_a1` / `_a05` = update ratio alpha 1 / 0.5 (`tg_a05` = sigma 0 at alpha 0.5). Kaggle sessions C and D run them.
 Tested here: with sigma 2.5 cm the block's next x/y moves by 1.8 cm on average per axis, z is untouched, and the
 recomputed reward matches the shifted position.
+
+## What a seed fixes
+
+`--seed` fixes the network initialisation, the exploration noise and the replay sampling. It does not fix the environment:
+the panda-gym fork draws a new entropy seed at every unseeded reset (`envs/core.py`, `reset`), and random exploration
+actions come from an unseeded action space. Re-running a seed therefore gives a different run from the same distribution,
+not the same curve. The raw logs of every run are in `results/corrado2024/`, and the figures are regenerated from them.

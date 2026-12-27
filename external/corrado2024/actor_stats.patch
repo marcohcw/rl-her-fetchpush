@@ -1,0 +1,59 @@
+diff --git a/augment/rl/actor_stats.py b/augment/rl/actor_stats.py
+new file mode 100644
+index 0000000..c7474c9
+--- /dev/null
++++ b/augment/rl/actor_stats.py
+@@ -0,0 +1,39 @@
++"""Diagnostics added for the approximately-valid-augmentation study (not part of the authors' code).
++
++Every `freq` environment steps, prints how saturated the actor is and how much the critic depends on the action, on a
++sample of real replay observations. Matheron et al. (arXiv:1911.11679) show that DDPG can lock into a state with a
++saturated actor and a critic that no longer reacts in deterministic, sparse-reward tasks; these lines let us check
++whether runs that never take off are in that state. The callback only reads: it uses its own random generator, no
++gradients, and never stops a run (any error is printed once and the callback switches itself off).
++"""
++import numpy as np
++import torch
++from stable_baselines3.common.callbacks import BaseCallback
++
++
++class ActorStatsCallback(BaseCallback):
++    def __init__(self, freq=20_000, n=512):
++        super().__init__()
++        self.freq, self.n, self.rng, self.off = int(freq), int(n), np.random.RandomState(12345), False
++
++    def _on_step(self):
++        if self.off or self.num_timesteps % self.freq:
++            return True
++        try:
++            buf = self.model.replay_buffer
++            size = buf.buffer_size if buf.full else buf.pos
++            obs = buf.observations[self.rng.randint(0, size, self.n), 0]
++            with torch.no_grad():
++                o = torch.as_tensor(np.asarray(obs), dtype=torch.float32, device=self.model.device)
++                pi = self.model.actor(o)
++                rand = torch.as_tensor(self.rng.uniform(-1, 1, tuple(pi.shape)), dtype=torch.float32, device=self.model.device)
++                q_pi, q_rand = self.model.critic(o, pi)[0], self.model.critic(o, rand)[0]
++            a = pi.cpu().numpy(); sat = np.abs(a) > 0.99
++            print(f"[actor-stats] step {self.num_timesteps}: components saturated {sat.mean():.3f}, "
++                  f"actions fully saturated {sat.all(axis=1).mean():.3f}, action s.d. over states {a.std(axis=0).mean():.3f}, "
++                  f"Q(pi) mean {q_pi.mean().item():.3f} s.d. {q_pi.std().item():.3f}, "
++                  f"mean |Q(pi) - Q(random)| {(q_pi - q_rand).abs().mean().item():.4f}", flush=True)
++        except Exception as e:
++            print(f"[actor-stats] switched off: {type(e).__name__}: {e}", flush=True)
++            self.off = True
++        return True
+diff --git a/augment/rl/train.py b/augment/rl/train.py
+index 9337f35..ef8e449 100644
+--- a/augment/rl/train.py
++++ b/augment/rl/train.py
+@@ -296,6 +296,9 @@ if __name__ == '__main__':
+                                  log_path=save_dir, best_model_save_path=best_model_save_dir)
+     opmse_callback = SaveOPMSECallback(log_path=save_dir, save_freq=args.eval_freq)
+     callbacks = [eval_callback, opmse_callback]
++    if os.environ.get('ACTOR_STATS', '1') == '1':  # read-only diagnostics, see actor_stats.py
++        from actor_stats import ActorStatsCallback
++        callbacks.append(ActorStatsCallback())
+     # if args.save_replay_buffer:
+     #     hist_callback = SaveReplayDistribution(log_path=save_dir, save_freq=args.eval_freq)
+     #     callbacks.append(hist_callback)

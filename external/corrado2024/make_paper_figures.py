@@ -6,7 +6,7 @@ Usage (from the repository root):
 Reads   <results>/PandaPush-v3/<condition>/ddpg/run_<seed>/evaluations.npz
 Writes  <out>/fig1_reproduction.{svg,png}, fig2_dose_response.{svg,png}, fig3_mechanism.{svg,png},
         fig4_seeds.{svg,png}, table1_results.csv (paper Table III), table3_budget.csv (paper Table V),
-        table6_tests.csv (paper Table VI), table5_pilots.csv (paper Table VII) and paper_numbers.txt
+        table6_tests.csv (paper Table VI), table5_pilots.csv (pilots, Section V-F) and paper_numbers.txt
         (every test, interval and count quoted in the text)
 
 Conventions (stated in the paper):
@@ -41,6 +41,9 @@ GREY, BLUE, ORANGE, GREEN, RED, PURPLE = "#8c8c8c", "#2b6cb0", "#d97706", "#2f85
 # kept out of the paper's tables and figures: Push seeds 10-19 of four arms (and of the two H1 arms, round 14), and the Slide seeds that extend the pilot.
 ROUND8 = {**{a: set(range(10, 20)) for a in ("no_da", "translate_goal", "m10_a1", "l10_a1", "r10_a1", "s10_a1")},
           **{a: set(range(3, 10)) for a in ("s_x1", "s_tg")}, **{a: set(range(2, 10)) for a in ("s_n10", "s_l10")}}
+# arms of rounds 9-14, analysed separately
+LATER_ARMS = {"mw_a1", "ms_a1", "mwl_a1", "rs10_a1", "rs25_a1", "qp10_a1", "qp25_a1", "ql10_a1", "ql25_a1", "f10_a1", "f25_a1", "nr10_a1",
+              "tg_n4", "n10_n4", "d10_a1", "d25_a1", "mpw_a1", "mps_a1", "mpwl_a1", "v10_a1", "b02_a1", "b03_a1", "fs10_a1"}
 def load(arm, env=ENV):
     runs = []
     for f in glob.glob(f"{RES}/{env}/{arm}/ddpg/run_*/evaluations.npz"):
@@ -210,7 +213,9 @@ for i, (name, la, na, lb, nb, p) in enumerate(res):
 BOTH = [("TranslateGoal vs x1", "translate_goal", "no_da"), ("x2 policy data vs TranslateGoal", "x2_policy", "translate_goal"),
         ("0.5 cm every copy vs TranslateGoal", "n05_a1", "translate_goal"), ("1 cm every copy vs x1", "n10_a1", "no_da"),
         ("2.5 cm every copy vs x1", "n25_a1", "no_da"), ("H1 reward only vs state only", "r10_a1", "s10_a1"),
-        ("reward only vs TranslateGoal", "r10_a1", "translate_goal"), ("state only vs every copy 1 cm", "s10_a1", "n10_a1"),
+        ("reward only vs TranslateGoal", "r10_a1", "translate_goal"), ("reward only vs x1", "r10_a1", "no_da"),
+        ("0.2 cm every copy vs x1", "n02_a1", "no_da"), ("0.3 cm every copy vs x1", "n03_a1", "no_da"), ("state only vs x1", "s10_a1", "no_da"),
+        ("corrected 1 cm vs corrected 2.5 cm", "l10_a1", "l25_a1"), ("state only vs every copy 1 cm", "s10_a1", "n10_a1"),
         ("H2 later pushes-only runs vs every copy", "m_late", "n_pool"), ("all pushes-only runs vs every copy", "m_all", "n_pool"),
         ("pushes only 1 cm vs every copy 1 cm", "m10_a1", "n10_a1"), ("pushes only 2.5 cm vs every copy 2.5 cm", "m25_a1", "n25_a1"),
         ("pushes only vs x1", "m_all", "no_da"), ("pushes only vs TranslateGoal", "m_all", "translate_goal"),
@@ -259,15 +264,55 @@ for nm, f in [("mean", np.mean), ("IQM", iqm)]:
     bs = np.array(bs); ok = ~np.isnan(bs); lo, hi = np.percentile(bs[ok], [2.5, 97.5])
     out.append(f"  {nm}: {point:.2f} cm [{lo:.2f}, {hi:.2f}] = {100 * point / 5:.0f}% [{100 * lo / 5:.0f}, {100 * hi / 5:.0f}] of delta; "
                f"{(~ok).sum()} of 5000 resamples had no crossing")
+# ---------------- further checks quoted in the text (asked for by reviewers) ----------------
+def fp(a, b, th=.5):
+    a, b = np.asarray(a), np.asarray(b)
+    return fisher_exact([[int((a >= th).sum()), int((a < th).sum())], [int((b >= th).sum()), int((b < th).sum())]])[1]
+sub = lambda arm, lo, at=AT: np.array([v for (s_, _, _), v in zip(RUNS[arm], score(RUNS[arm], at)) if s_ >= lo])
+out.append("PRIMARY TESTS AT OTHER MEASUREMENT POINTS (Fisher p / MWU p, uncorrected)")
+for at in (1.2e5, 1.5e5, 1.8e5, 2.0e5):
+    T = {a: score(RUNS[a], at) for a in S if a in RUNS}
+    nn, ll, mm = np.r_[T["n10_a1"], T["n25_a1"]], np.r_[T["l10_a1"], T["l25_a1"]], np.r_[sub("m10_a1", 4, at), sub("m25_a1", 3, at)]
+    out.append(f"  {int(at)}: H1 {fp(T['r10_a1'], T['s10_a1']):.2g} / {mannwhitneyu(T['r10_a1'], T['s10_a1']).pvalue:.2g}; "
+               f"H2 {fp(mm, nn):.2g} / {mannwhitneyu(mm, nn).pvalue:.2g}; H3 {fp(ll, nn):.2g} / {mannwhitneyu(ll, nn).pvalue:.2g}; "
+               f"exact vs x1 MWU {mannwhitneyu(T['translate_goal'], T['no_da']).pvalue:.2g}")
+out.append("H1 AT OTHER THRESHOLDS: " + ", ".join(f"{th}: {fp(S['r10_a1'], S['s10_a1'], th):.2g}" for th in (.3, .45, .5, .53, .7)))
+ml, nl = np.r_[sub("m10_a1", 4), sub("m25_a1", 3)], np.r_[sub("n10_a1", 3), sub("n25_a1", 3)]
+out.append(f"H2 WITH BOTH ARMS RESTRICTED TO RUNS LAUNCHED AFTER 19 DEC: {int((ml >= .5).sum())}/{len(ml)} vs {int((nl >= .5).sum())}/{len(nl)}, p = {fp(ml, nl):.2g}")
+c_, e_ = [np.r_[[v for (s_, _, _), v in zip(RUNS[a], S[a]) if s_ in r]] for a, r in (("l10_a1", range(5, 10)), ("n10_a1", range(3, 8)))], None
+cc = np.r_[c_[0], [v for (s_, _, _), v in zip(RUNS["l25_a1"], S["l25_a1"]) if s_ in range(5, 10)]]
+ee = np.r_[c_[1], [v for (s_, _, _), v in zip(RUNS["n25_a1"], S["n25_a1"]) if s_ in range(3, 8)]]
+out.append(f"SAME SESSIONS (R16-R20): corrected {int((cc >= .5).sum())}/{len(cc)} vs every copy {int((ee >= .5).sum())}/{len(ee)}, p = {fp(cc, ee):.2g}")
+rb = np.random.default_rng(1)
+def iqm_diff(a, b, B=10000):
+    d = [iqm(rb.choice(a, len(a))) - iqm(rb.choice(b, len(b))) for _ in range(B)]
+    return f"{iqm(a) - iqm(b):.2f} [{np.percentile(d, 2.5):.2f}, {np.percentile(d, 97.5):.2f}]"
+out.append("IQM DIFFERENCES [95% bootstrap]: " + "; ".join(f"{n} {iqm_diff(S[a], S[b])}" for n, a, b in (
+    ("exact - x1", "translate_goal", "no_da"), ("corrected 2.5 cm - exact", "l25_a1", "translate_goal"),
+    ("pushes only 2.5 cm - exact", "m25_a1", "translate_goal"), ("corrected 2.5 cm - corrected 1 cm", "l25_a1", "l10_a1"))))
+out.append("MEDIAN SCORE OF RUNS THAT LEARNED: " + ", ".join(f"{a} {np.median(S[a][S[a] >= .5]):.2f}" for a in ("translate_goal", "m25_a1", "l10_a1", "l25_a1")))
+mean_ = [S[a].mean() for a in EV]; half = (mean_[0] + S["no_da"].mean()) / 2
+out.append(f"HALF-BENEFIT ERROR (mean score halfway between exact and x1): {crossing(mean_, half):.2f} cm")
+out.append("RUNS LONGER THAN 2e5 UPDATES (first update at which the 5-evaluation mean reaches 0.5; mean of the last 5 evaluations)")
+for a in ("no_da", "n10_a1", "n25_a1"):
+    for s_, u, v in RUNS[a]:
+        if u.max() > 2.05e5:
+            m5 = np.convolve(v, np.ones(5) / 5, "valid"); hit = u[2:-2][m5 >= .5]
+            out.append(f"  {a} seed {s_}: to {int(u.max())}, reaches 0.5 at {int(hit[0]) if len(hit) else 'never'}, last 5: {v[-5:].mean():.2f}")
+STUCK = lambda a: sum(np.convolve(v, np.ones(5) / 5, "valid")[u[2:-2] <= AT].max() <= .2 for _, u, v in RUNS[a])
+out.append("RUNS WHOSE 5-EVALUATION MEAN NEVER EXCEEDED 0.2 BY 1.8e5: " + ", ".join(f"{a} {STUCK(a)}/{len(RUNS[a])}" for a, _ in CONDS if a != "x2_policy"))
 out.append("COMPUTE (from monitor.csv: elapsed seconds of the last finished episode)")
 hours = []
+later = lambda f: int(f.split("run_")[-1].split(os.sep)[0]) in ROUND8.get(f.split(os.sep)[-4], ()) or f.split(os.sep)[-4] in LATER_ARMS
 for f in glob.glob(f"{RES}/*/*/ddpg/run_*/monitor.csv"):
+    if later(f) and not os.environ.get("INCLUDE_ROUND8"):
+        continue
     try:
         last = open(f).read().strip().splitlines()[-1].split(",")
         hours.append(float(last[2]) / 3600)
     except (IndexError, ValueError):
         pass
-n_all = len(glob.glob(f"{RES}/*/*/ddpg/run_*/evaluations.npz"))
+n_all = sum(not later(f) or bool(os.environ.get("INCLUDE_ROUND8")) for f in glob.glob(f"{RES}/*/*/ddpg/run_*/evaluations.npz"))
 out.append(f"  runs with evaluations: {n_all}; with timing logs: {len(hours)}; run-hours {sum(hours):.0f}; mean {np.mean(hours):.1f} h")
 open(f"{OUT}/paper_numbers.txt", "w").write("\n".join(out) + "\n")
 print("\n".join(out))
