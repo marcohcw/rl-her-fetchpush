@@ -254,11 +254,16 @@
   },
   "R59": {
    "launched": "2026-12-26T20:57+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2026-12-27T05:22+00:00",
+   "runs_with_results": 4
   },
   "R60": {
    "launched": "2026-12-26T20:57+00:00",
    "last_status": "running"
+  },
+  "R83": {
+   "launched": "2026-12-27T05:22+00:00"
   }
  }
 }
