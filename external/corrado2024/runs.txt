@@ -53,3 +53,10 @@ s_l10         | --env PandaSlide-v3 --aug-function lcc_noisy_translate_goal --au
 mw_a1         | --aug-function model_translate_goal --aug-function-kwargs model_n:2000 --aug-ratio 1 --aug-n 1
 ms_a1         | --aug-function model_translate_goal --aug-function-kwargs model_n:40000 --aug-ratio 1 --aug-n 1
 mwl_a1        | --aug-function model_translate_goal --aug-function-kwargs model_n:2000 correct:1 --aug-ratio 1 --aug-n 1
+# round 10: controls for the share of noisy copies (PREREGISTRATION_round10.md)
+rs10_a1       | --aug-function resting_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
+rs25_a1       | --aug-function resting_noisy_translate_goal --aug-function-kwargs sigma:0.025 --aug-ratio 1 --aug-n 1
+qp10_a1       | --aug-function matched_random_noisy_translate_goal --aug-function-kwargs sigma:0.01 match:0 --aug-ratio 1 --aug-n 1
+qp25_a1       | --aug-function matched_random_noisy_translate_goal --aug-function-kwargs sigma:0.025 match:0 --aug-ratio 1 --aug-n 1
+ql10_a1       | --aug-function matched_random_noisy_translate_goal --aug-function-kwargs sigma:0.01 match:1 --aug-ratio 1 --aug-n 1
+ql25_a1       | --aug-function matched_random_noisy_translate_goal --aug-function-kwargs sigma:0.025 match:1 --aug-ratio 1 --aug-n 1

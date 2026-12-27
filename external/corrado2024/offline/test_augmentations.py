@@ -1,9 +1,11 @@
 """Unit test of our augmentation classes on real transitions from the authors' panda-gym fork, without torch or SB3.
 
-Usage: python test_augmentations.py PATCHED_UDA_DIR PANDA_GYM_FORK_DIR
+Usage: python test_augmentations.py PATCHED_UDA_DIR PANDA_GYM_FORK_DIR [DUMP.npz]
 PATCHED_UDA_DIR is their repository with repro.patch and noisy_aug.patch applied and the model files copied into
 augment/rl/augmentation_functions/panda/models/ (as setup.sh does). Feeds each class one real transition at a time,
 as the training loop does, and checks what each class must do to the copy. Exits non-zero on any failure.
+With DUMP.npz, also saves the seeded outputs of the classes that existed before round 10, so that two versions of
+the patch can be compared (round 10 added only logging to them; their outputs must be identical).
 """
 import sys, types
 import numpy as np
@@ -44,10 +46,12 @@ for ep in range(40):
 print(f"{len(T)} real transitions; block moved > 1 mm in {np.mean([np.linalg.norm(b[XY] - a[XY]) > 1e-3 for a, b, *_ in T]):.0%}")
 
 
-def run(name, **kw):
+def run(name, reps=1, seed=None, **kw):
+    if seed is not None:
+        np.random.seed(seed)
     aug = F[name](env=env, rbf_n=None, **kw)
     out = []
-    for o, o2, a, r, d in T:
+    for o, o2, a, r, d in T * reps:
         res = aug.augment(1, o[None].copy(), o2[None].copy(), a[None].copy(), np.array([r]), np.array([d]), [{}])
         ao, an, aa, ar, ad, ai = res
         out.append((o, o2, ao[0, 0], an[0, 0], ar[0, 0], ad[0, 0]))
@@ -104,6 +108,36 @@ for n, corr in ((2000, 0), (40000, 0), (2000, 1)):
     check(sig["push"] < 2.0, f"{name}: push error below 2 cm")
     if corr:
         check(all(np.allclose(an[XY], o[XY]) for o, o2, ao, an, ar, ad in out if cov(o)), f"{name}: covered copies set to current x,y")
+
+# ---- round 10 (skipped when testing an older patch that lacks these classes) ----
+for _ in range(1 if "resting_noisy_translate_goal" in F else 0):
+  out = run("resting_noisy_translate_goal", sigma=0.01); common("rest only", out)
+  check(all(np.allclose(an[XY], o2[XY]) for o, o2, ao, an, ar, ad in out if mv(o, o2)), "rest only: push copies exact")
+  check(np.mean([not np.allclose(an[XY], o2[XY]) for o, o2, ao, an, ar, ad in out if not mv(o, o2)]) > 0.99,
+        "rest only: resting copies noisy")
+
+  for match, rule in ((0, lambda o, o2: mv(o, o2)), (1, lambda o, o2: not cov(o))):   # 0 = push, 1 = lcc, as in runs.txt
+      name = f"matched random ({match})"
+      out = run("matched_random_noisy_translate_goal", reps=20, sigma=0.01, match=match); common(name, out)
+      m = np.array([rule(o, o2) for o, o2, ao, an, ar, ad in out])
+      z = np.array([not np.allclose(an[XY], o2[XY]) for o, o2, ao, an, ar, ad in out])
+      print(f"    matching share {m.mean():.1%}, noised share {z.mean():.1%}, "
+            f"P(noised | match) {z[m].mean():.1%}, P(noised | no match) {z[~m].mean():.1%}")
+      check(abs(z.mean() - m.mean()) < 0.02, f"{name}: noised share matches the rule's share within 2 points")
+      check(abs(z[m].mean() - z[~m].mean()) < 0.03, f"{name}: noise does not target the matching copies")
+
+if len(sys.argv) > 3:
+    dump = {}
+    for name, kw in (("noisy_translate_goal", {}), ("moving_noisy_translate_goal", {}), ("lcc_noisy_translate_goal", {}),
+                     ("reward_noisy_translate_goal", {}), ("state_noisy_translate_goal", {})):
+        out = run(name, seed=123, sigma=0.01, **kw)
+        dump[name] = np.array([np.concatenate([an, [ar, ad]]) for o, o2, ao, an, ar, ad in out])
+        dump[name + "_goal"] = np.array([ao[G] for o, o2, ao, an, ar, ad in out])
+    for n, corr in ((2000, 0), (2000, 1)):
+        out = run("model_translate_goal", seed=123, model_n=n, correct=corr)
+        dump[f"model{n}_{corr}"] = np.array([np.concatenate([an, [ar, ad]]) for o, o2, ao, an, ar, ad in out])
+    np.savez(sys.argv[3], **dump)
+    print(f"saved seeded outputs to {sys.argv[3]}")
 
 print("ALL PASSED" if not fails else f"{len(fails)} FAILED")
 sys.exit(1 if fails else 0)

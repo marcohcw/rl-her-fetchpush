@@ -1,8 +1,8 @@
 diff --git a/augment/rl/augmentation_functions/panda/common.py b/augment/rl/augmentation_functions/panda/common.py
-index 118b382..384db9e 100644
+index 118b382..f840bc9 100644
 --- a/augment/rl/augmentation_functions/panda/common.py
 +++ b/augment/rl/augmentation_functions/panda/common.py
-@@ -52,6 +52,166 @@ class TranslateGoal(GoalAugmentationFunction):
+@@ -52,6 +52,245 @@ class TranslateGoal(GoalAugmentationFunction):
          ep_length = next_obs.shape[0]
          return self.env.task._sample_n_goals(ep_length)
  
@@ -33,6 +33,7 @@ index 118b382..384db9e 100644
 +    def __init__(self, env, sigma=0.0, min_move=0.001, **kwargs):
 +        super().__init__(env=env, sigma=sigma, **kwargs)
 +        self.min_move = float(min_move)
++        self.n_seen, self.n_moved, self._next_report = 0, 0, 100_000
 +
 +    def _augment(self, obs, next_obs, action, reward, done, infos, p=None, **kwargs):
 +        if self.sigma > 0:
@@ -40,6 +41,81 @@ index 118b382..384db9e 100644
 +            n = int(moved.sum())
 +            if n:
 +                next_obs[np.ix_(moved, self.xy_idx)] += np.random.normal(0.0, self.sigma, size=(n, 2))
++            self.n_seen += len(moved); self.n_moved += n
++            if self.n_seen >= self._next_report:
++                print(f"[push-share] {self.n_moved}/{self.n_seen} augmented copies are pushes and got error "
++                      f"({self.n_moved / self.n_seen:.1%})", flush=True)
++                self._next_report += 100_000
++        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
++
++
++class RestingNoisyTranslateGoal(NoisyTranslateGoal):
++    """Round 10, complement of MovingNoisyTranslateGoal: the error is added only where the block did NOT move in the
++    real transition (<= `min_move` metres in x/y). Push outcomes stay exact. Like push-only error it uses the true
++    outcome, so it is an oracle; it tests directly whether error on resting blocks alone removes the benefit."""
++
++    def __init__(self, env, sigma=0.0, min_move=0.001, **kwargs):
++        super().__init__(env=env, sigma=sigma, **kwargs)
++        self.min_move = float(min_move)
++        self.n_seen, self.n_noisy, self._next_report = 0, 0, 100_000
++
++    def _augment(self, obs, next_obs, action, reward, done, infos, p=None, **kwargs):
++        if self.sigma > 0:
++            still = np.linalg.norm(next_obs[:, self.xy_idx] - obs[:, self.xy_idx], axis=-1) <= self.min_move
++            n = int(still.sum())
++            if n:
++                next_obs[np.ix_(still, self.xy_idx)] += np.random.normal(0.0, self.sigma, size=(n, 2))
++            self.n_seen += len(still); self.n_noisy += n
++            if self.n_seen >= self._next_report:
++                print(f"[rest-share] {self.n_noisy}/{self.n_seen} augmented copies are resting blocks and got error "
++                      f"({self.n_noisy / self.n_seen:.1%})", flush=True)
++                self._next_report += 100_000
++        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
++
++
++class MatchedRandomNoisyTranslateGoal(NoisyTranslateGoal):
++    """Round 10 control for the share of copies that carry error. Push-only error and the locality-consistency
++    correction both leave fewer copies noisy than error on every copy. This class adds the same error to a RANDOM
++    subset of copies whose share tracks, over the run, the share another rule would have noised on the same data:
++    `match=0` (or 'push') tracks push-only error (copies where the block moved > `min_move`), `match=1` (or 'lcc')
++    tracks the copies the correction leaves noisy (not resting-and-out-of-reach). Numbers are accepted because the
++    command-line kwargs are passed through eval(). Each copy is noised with probability equal to a running
++    share of matching copies (cumulative mean for the first 1/alpha copies, then an exponential average with alpha =
++    1e-4, about the last 10k copies), drawn independently of whether that copy itself matches. Augmentation is called
++    once per environment step with one copy, so the matching has to be over time, not within a call."""
++
++    def __init__(self, env, sigma=0.0, match="push", min_move=0.001, d_min=0.10, v_max=0.01, alpha=1e-4, **kwargs):
++        super().__init__(env=env, sigma=sigma, **kwargs)
++        match = {0: "push", 1: "lcc"}.get(match, match)
++        assert match in ("push", "lcc"), match
++        self.match, self.min_move, self.d_min, self.v_max, self.alpha = match, float(min_move), float(d_min), float(v_max), float(alpha)
++        pos = np.where(self.env.achieved_idx)[0][:3]
++        self.blk_idx, self.vel_idx, self.ee_idx = pos, pos[:2] + 6, np.arange(3)
++        self.share, self.n_seen, self.n_match, self.n_noisy, self._next_report = 0.0, 0, 0, 0, 100_000
++
++    def _matches(self, obs, next_obs):
++        if self.match == "push":
++            return np.linalg.norm(next_obs[:, self.xy_idx] - obs[:, self.xy_idx], axis=-1) > self.min_move
++        far = np.linalg.norm(obs[:, self.ee_idx] - obs[:, self.blk_idx], axis=-1) > self.d_min
++        rest = np.linalg.norm(obs[:, self.vel_idx], axis=-1) < self.v_max
++        return ~(far & rest)
++
++    def _augment(self, obs, next_obs, action, reward, done, infos, p=None, **kwargs):
++        if self.sigma > 0:
++            m = self._matches(obs, next_obs)
++            noisy = np.random.random(len(m)) < self.share          # decided before this copy's own match is counted
++            n = int(noisy.sum())
++            if n:
++                next_obs[np.ix_(noisy, self.xy_idx)] += np.random.normal(0.0, self.sigma, size=(n, 2))
++            for mi in m:
++                self.n_seen += 1
++                a = max(1.0 / self.n_seen, self.alpha)
++                self.share += a * (float(mi) - self.share)
++            self.n_match += int(m.sum()); self.n_noisy += n
++            if self.n_seen >= self._next_report:
++                print(f"[matched-random:{self.match}] after {self.n_seen} copies: matching share {self.n_match / self.n_seen:.1%}, "
++                      f"noised share {self.n_noisy / self.n_seen:.1%}, running share {self.share:.1%}", flush=True)
++                self._next_report += 100_000
 +        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
 +
 +
@@ -64,15 +140,17 @@ index 118b382..384db9e 100644
 +
 +    def _augment(self, obs, next_obs, action, reward, done, infos, p=None, **kwargs):
 +        if self.sigma > 0:
++            moved = np.linalg.norm(next_obs[:, self.xy_idx] - obs[:, self.xy_idx], axis=-1) > 0.001   # logging only
 +            next_obs[:, self.xy_idx] += np.random.normal(0.0, self.sigma, size=(next_obs.shape[0], 2))
 +            far = np.linalg.norm(obs[:, self.ee_idx] - obs[:, self.blk_idx], axis=-1) > self.d_min
 +            rest = np.linalg.norm(obs[:, self.vel_idx], axis=-1) < self.v_max
 +            fix = far & rest
 +            next_obs[np.ix_(fix, self.xy_idx)] = obs[np.ix_(fix, self.xy_idx)]
 +            self.n_seen += len(fix); self.n_fixed += int(fix.sum())
++            self.n_wrong = getattr(self, "n_wrong", 0) + int((fix & moved).sum())
 +            if self.n_seen >= self._next_report:
 +                print(f"[locality-correction] {self.n_fixed}/{self.n_seen} augmented copies corrected "
-+                      f"({self.n_fixed / self.n_seen:.1%})", flush=True)
++                      f"({self.n_fixed / self.n_seen:.1%}); block had moved in {self.n_wrong} of them", flush=True)
 +                self._next_report += 100_000
 +        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
 +
@@ -146,12 +224,13 @@ index 118b382..384db9e 100644
 +        pred_xy = cur_xy + self._predict(obs, action)
 +        far = np.linalg.norm(obs[:, self.ee_idx] - obs[:, self.blk_idx], axis=-1) > self.d_min
 +        rest = np.linalg.norm(obs[:, self.vel_idx], axis=-1) < self.v_max
++        moved = np.linalg.norm(true_xy - cur_xy, axis=-1) > 0.001
 +        if self.correct:
 +            fix = far & rest
 +            pred_xy[fix] = cur_xy[fix]
 +            self.n_fixed += int(fix.sum())
++            self.n_wrong = getattr(self, "n_wrong", 0) + int((fix & moved).sum())
 +        next_obs[:, self.xy_idx] = pred_xy
-+        moved = np.linalg.norm(true_xy - cur_xy, axis=-1) > 0.001
 +        case = np.where(moved, 2, np.where(far & rest, 0, 1))
 +        sq = np.sum((pred_xy - true_xy) ** 2, axis=-1)
 +        for c in range(3):
@@ -161,7 +240,7 @@ index 118b382..384db9e 100644
 +            sig = [100 * np.sqrt(self.err_sq[c] / (2 * max(self.err_n[c], 1))) for c in range(3)]
 +            print(f"[model-error] after {self.n_seen} copies, equivalent sigma (cm): "
 +                  + ", ".join(f"{self.CASES[c]} {sig[c]:.3f} ({self.err_n[c] / self.n_seen:.0%})" for c in range(3))
-+                  + (f"; corrected {self.n_fixed / self.n_seen:.1%}" if self.correct else ""), flush=True)
++                  + (f"; corrected {self.n_fixed / self.n_seen:.1%} (block had moved in {self.n_wrong})" if self.correct else ""), flush=True)
 +            self._next_report += 100_000
 +        TranslateGoal._augment(self, obs, next_obs, action, reward, done, infos, p=p, **kwargs)
 +
@@ -169,12 +248,14 @@ index 118b382..384db9e 100644
  class TranslateGoalProximal(GoalAugmentationFunction):
  
      def __init__(self, env, p=0.5,  **kwargs):
-@@ -1075,6 +1235,12 @@ PANDA_AUG_FUNCTIONS = {
+@@ -1075,6 +1314,14 @@ PANDA_AUG_FUNCTIONS = {
      'her_translate_goal_proximal': HERTranslateGoalProximal,
      'her_translate_goal_proximal_0': HERTranslateGoalProximal0,
      'translate_goal': TranslateGoal,
 +    'noisy_translate_goal': NoisyTranslateGoal,
 +    'moving_noisy_translate_goal': MovingNoisyTranslateGoal,
++    'resting_noisy_translate_goal': RestingNoisyTranslateGoal,
++    'matched_random_noisy_translate_goal': MatchedRandomNoisyTranslateGoal,
 +    'lcc_noisy_translate_goal': LocalityCorrectedNoisyTranslateGoal,
 +    'reward_noisy_translate_goal': RewardOnlyNoisyTranslateGoal,
 +    'state_noisy_translate_goal': StateOnlyNoisyTranslateGoal,

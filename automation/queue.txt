@@ -48,6 +48,22 @@ R59
 R60
 # round 9 integration check, launched early so a code problem shows up within a day
 R83
+# round 10 (pre-registered): controls for the share of noisy copies, run before the rest of round 8
+R91
+R92
+R93
+R94
+R95
+R96
+R97
+R98
+R99
+R100
+R101
+R102
+R103
+R104
+R105
 R61
 R62
 R63

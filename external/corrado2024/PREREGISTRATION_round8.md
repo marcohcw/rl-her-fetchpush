@@ -70,3 +70,12 @@ Round-8 sessions launched after commit b0d856b use a `noisy_aug.patch` that also
 `ModelTranslateGoal`. The classes used in round 8 are unchanged (`offline/test_augmentations.py` checks each of them on
 real transitions), so the change does not affect any round-8 run. Session R83 (round 9) was queued among the round-8
 sessions as an early check of the new code; it is not part of round 8.
+
+## Amendment 2 (2026-12-27, before any round-8 result had been collected)
+
+Round-8 sessions launched after the round-10 commit use a `noisy_aug.patch` that adds two round-10 classes and logging
+lines to `MovingNoisyTranslateGoal` and `LocalityCorrectedNoisyTranslateGoal`. With the same random seed these classes
+produce identical next states before and after the change (`offline/test_augmentations.py`, dump comparison), so no
+round-8 run is affected; the later Push sessions (R61+) will log the push share and how often the correction rule is
+wrong on the agent's own data. Round-10 sessions R91-R105 are queued before R61 because they test the main design
+objection to the round-1-7 claims.
