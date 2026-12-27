@@ -293,7 +293,8 @@
    "last_status": "running"
   },
   "R95": {
-   "launched": "2026-12-27T14:28+00:00"
+   "launched": "2026-12-27T14:28+00:00",
+   "last_status": "running"
   }
  }
 }
