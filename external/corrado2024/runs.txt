@@ -73,3 +73,8 @@ d25_a1        | --aug-function discard_noisy_translate_goal --aug-function-kwarg
 mpw_a1        | --aug-function model_translate_goal --aug-function-kwargs model_n:2000 prob:1 --aug-ratio 1 --aug-n 1
 mps_a1        | --aug-function model_translate_goal --aug-function-kwargs model_n:40000 prob:1 --aug-ratio 1 --aug-n 1
 mpwl_a1       | --aug-function model_translate_goal --aug-function-kwargs model_n:2000 prob:1 correct:1 --aug-ratio 1 --aug-n 1
+# round 14 (PREREGISTRATION_round14.md): velocity-consistent error, systematic drift, dose-matched state error
+v10_a1        | --aug-function velocity_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1
+b02_a1        | --aug-function drift_translate_goal --aug-function-kwargs sigma:0.002 --aug-ratio 1 --aug-n 1
+b03_a1        | --aug-function drift_translate_goal --aug-function-kwargs sigma:0.003 --aug-ratio 1 --aug-n 1
+fs10_a1       | --aug-function flip_matched_state_noisy_translate_goal --aug-function-kwargs sigma:0.01 --aug-ratio 1 --aug-n 1

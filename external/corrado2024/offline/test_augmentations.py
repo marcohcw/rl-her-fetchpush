@@ -179,6 +179,28 @@ for _ in range(1 if _os.path.exists(_os.path.join(uda, "augment/rl/augmentation_
       if corr:
           check(all(np.allclose(an[XY], o[XY]) for o, o2, ao, an, ar, ad in out if cov(o)), f"{name}: covered copies set to current x,y")
 
+# ---- round 14 ----
+for _ in range(1 if "drift_translate_goal" in F else 0):
+  out = run("velocity_noisy_translate_goal", sigma=0.01, seed=5); common("velocity-consistent", out)
+  e = np.array([an[XY] - o2[XY] for o, o2, ao, an, ar, ad in out]); dv = np.array([an[VEL] - o2[VEL] for o, o2, ao, an, ar, ad in out])
+  check(np.allclose(dv, e / 0.04, atol=1e-4), "velocity-consistent: velocity changes by shift / 0.04 s")
+  check(abs(e.std() - 0.01) < 5e-4, f"velocity-consistent: shift s.d. {100 * e.std():.3f} cm")
+  rest_ = [i for i in range(18) if i not in XY + VEL]
+  check(all(np.allclose(an[rest_], o2[rest_]) for o, o2, ao, an, ar, ad in out), "velocity-consistent: every other entry exact")
+  out = run("drift_translate_goal", sigma=0.003, seed=6); common("drift", out)
+  e = np.array([an[XY] - o2[XY] for o, o2, ao, an, ar, ad in out])
+  check(np.ptp(e, axis=0).max() < 1e-6 and abs(np.linalg.norm(e[0]) - 0.003 * np.sqrt(np.pi / 2)) < 1e-6,
+        f"drift: one constant shift of {100 * np.linalg.norm(e[0]):.3f} cm on every copy")
+  out = run("flip_matched_state_noisy_translate_goal", sigma=0.01, seed=7, reps=20)
+  sel = np.array([not np.allclose(an[XY], o2[XY]) for o, o2, ao, an, ar, ad in out])
+  succ = lambda q, g: np.linalg.norm(q - g) < 0.05
+  check(all(ar == (0.0 if succ(o2[BLK], an[G]) else -1.0) for o, o2, ao, an, ar, ad in out), "flip-matched: reward from the true position")
+  check(all(succ(o2[BLK], an[G]) != succ(an[BLK], an[G]) for (o, o2, ao, an, ar, ad), z in zip(out, sel) if z), "flip-matched: shifted copies are exactly label flips")
+  rw = run("reward_noisy_translate_goal", sigma=0.01, seed=7, reps=20)
+  fl = np.mean([ar != (0.0 if succ(o2[BLK], an[G]) else -1.0) for o, o2, ao, an, ar, ad in rw])
+  print(f"    share of copies disturbed: flip-matched state {sel.mean():.2%}, reward only {fl:.2%}")
+  check(abs(sel.mean() - fl) < 0.004, "flip-matched: same share of copies disturbed as reward-only")
+
 if len(sys.argv) > 3:
     dump = {}
     for name, kw in (("noisy_translate_goal", {}), ("moving_noisy_translate_goal", {}), ("lcc_noisy_translate_goal", {}),

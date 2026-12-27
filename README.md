@@ -10,7 +10,7 @@ locality-consistency correction.
 
 | Path | What it holds |
 |---|---|
-| `external/corrado2024/` | The reproduction kit and everything the paper reports: patches to the authors' code, the new augmentations (`noisy_aug.patch`), every condition (`runs.txt`), the launcher, the figure and table script, offline checks and the pre-registrations of rounds 8-13. Start with `external/corrado2024/README.md`. |
+| `external/corrado2024/` | The reproduction kit and everything the paper reports: patches to the authors' code, the new augmentations (`noisy_aug.patch`), every condition (`runs.txt`), the launcher, the figure and table script, offline checks and the pre-registrations of rounds 8-14. Start with `external/corrado2024/README.md`. |
 | `results/corrado2024/` | Raw evaluation logs (`evaluations.npz`, `monitor.csv`) of every run, by task, condition and seed. |
 | `figures/paper/` | Figures and tables regenerated from those logs, and `paper_numbers.txt` with every test, interval and count quoted in the paper. |
 | `kaggle_corrado2024.ipynb` | The Kaggle notebook that ran the sessions (R1 onwards). |

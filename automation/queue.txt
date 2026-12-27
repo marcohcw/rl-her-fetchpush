@@ -64,6 +64,22 @@ R102
 R103
 R104
 R105
+# round 14 (pre-registered): H1 on new seeds, velocity-consistent error, dose-matched state error, systematic drift
+R132
+R133
+R134
+R135
+R136
+R137
+R138
+R139
+R140
+R141
+R142
+R143
+R144
+R145
+R146
 # round 11 (pre-registered): where exactly the harm sits, and four independent copies per transition
 R106
 R107

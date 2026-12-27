@@ -38,8 +38,8 @@ GREY, BLUE, ORANGE, GREEN, RED, PURPLE = "#8c8c8c", "#2b6cb0", "#d97706", "#2f85
 
 
 # Round-8 runs (pre-registered replication, PREREGISTRATION_round8.md) are analysed on their own once complete and are
-# kept out of the paper's tables and figures: Push seeds 10-19 of four arms, and the Slide seeds that extend the pilot.
-ROUND8 = {**{a: set(range(10, 20)) for a in ("no_da", "translate_goal", "m10_a1", "l10_a1")},
+# kept out of the paper's tables and figures: Push seeds 10-19 of four arms (and of the two H1 arms, round 14), and the Slide seeds that extend the pilot.
+ROUND8 = {**{a: set(range(10, 20)) for a in ("no_da", "translate_goal", "m10_a1", "l10_a1", "r10_a1", "s10_a1")},
           **{a: set(range(3, 10)) for a in ("s_x1", "s_tg")}, **{a: set(range(2, 10)) for a in ("s_n10", "s_l10")}}
 def load(arm, env=ENV):
     runs = []

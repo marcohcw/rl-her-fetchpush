@@ -36,8 +36,8 @@ about 85 env steps/s per run on one core.
 - `make_paper_figures.py` - regenerates every figure and table of the paper, and `paper_numbers.txt` with every test,
   interval and count quoted in it, from `results/corrado2024/`:
   `python external/corrado2024/make_paper_figures.py results/corrado2024 figures/paper` (about 15 s on a laptop CPU)
-- `../../kaggle_corrado2024.ipynb` - the Kaggle notebook (sessions R1-R131; `../../automation/` launches them)
-- `PREREGISTRATION_round8.md` ... `PREREGISTRATION_round13.md` - scoring, tests and predictions fixed before rounds 8-13 ran
+- `../../kaggle_corrado2024.ipynb` - the Kaggle notebook (sessions R1-R146; `../../automation/` launches them)
+- `PREREGISTRATION_round8.md` ... `PREREGISTRATION_round14.md` - scoring, tests and predictions fixed before rounds 8-14 ran
 - `offline/` - simulator checks (`physics_checks.py`), learned dynamics ensembles (`train_dynamics_models.py`, deterministic;
   `train_prob_dynamics_models.py`, Gaussian and sampled) and tests of every augmentation class (`test_augmentations.py`)
 - `models/` - the learned dynamics models used by `model_translate_goal` (round 9); `setup.sh` copies them into their code
