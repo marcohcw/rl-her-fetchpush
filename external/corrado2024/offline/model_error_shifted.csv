@@ -1,0 +1,13 @@
+train_n,members,category,count,equivalent_sigma_cm
+2000,deterministic,resting out of reach,10419,0.129
+2000,deterministic,resting near gripper,1325,0.174
+2000,deterministic,pushed,5987,0.752
+40000,deterministic,resting out of reach,10419,0.023
+40000,deterministic,resting near gripper,1325,0.136
+40000,deterministic,pushed,5987,0.615
+2000,gaussian sampled,resting out of reach,10419,0.186
+2000,gaussian sampled,resting near gripper,1325,0.219
+2000,gaussian sampled,pushed,5987,0.794
+40000,gaussian sampled,resting out of reach,10419,0.138
+40000,gaussian sampled,resting near gripper,1325,0.332
+40000,gaussian sampled,pushed,5987,0.870

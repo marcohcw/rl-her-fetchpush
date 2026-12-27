@@ -29,6 +29,8 @@ BOTH TESTS (Fisher on runs learned, MWU on scores; uncorrected)
   corrected vs TranslateGoal: 18/20 vs 7/10, Fisher p = 0.3; MWU p = 0.4
   corrected 1 cm vs TranslateGoal: 10/10 vs 7/10, Fisher p = 0.21; MWU p = 0.023
   corrected 1 cm vs pushes only 1 cm: 10/10 vs 5/10, Fisher p = 0.033; MWU p = 0.0058
+  corrected 2.5 cm vs pushes only 2.5 cm: 8/10 vs 7/10, Fisher p = 1; MWU p = 0.34
+  corrected 1 cm vs 0.3 cm every copy: 10/10 vs 6/10, Fisher p = 0.087; MWU p = 0.00018
 EXPLORATORY (uncorrected)
   exact vs none: 7/10 vs 0/10, Fisher p = 0.0031; MWU p = 0.14
   x2 policy vs exact: 6/7 vs 7/10, Fisher p = 0.6; MWU p = 0.19
@@ -71,5 +73,10 @@ RUNS LONGER THAN 2e5 UPDATES (first update at which the 5-evaluation mean reache
   n10_a1 seed 2: to 280000, reaches 0.5 at never, last 5: 0.18
   n25_a1 seed 0: to 280000, reaches 0.5 at never, last 5: 0.08
 RUNS WHOSE 5-EVALUATION MEAN NEVER EXCEEDED 0.2 BY 1.8e5: no_da 3/10, translate_goal 3/10, n02_a1 1/10, n03_a1 3/10, n05_a1 2/10, n10_a1 9/10, n25_a1 10/10, r10_a1 2/10, s10_a1 7/10, m10_a1 2/10, m25_a1 2/10, l10_a1 0/10, l25_a1 1/10
+H2 (later runs) AND H3 AT OTHER THRESHOLDS (Fisher p): 0.3: 3.1e-06 / 3e-10, 0.5: 1.9e-05 / 3.4e-09, 0.7: 0.0015 / 4.5e-05
+SPEED OF THE CORRECTED RUNS (learned; Fisher p / MWU p)
+  120000: corrected 1 cm vs exact 10/10 vs 2/10, 0.00071 / 0.0036; corrected 1 cm vs 0.3 cm every copy 10/10 vs 0/10, 1.1e-05 / 0.00018; corrected 2.5 cm vs pushes only 2.5 cm 2/10 vs 5/10, 0.35 / 0.62
+  150000: corrected 1 cm vs exact 10/10 vs 6/10, 0.087 / 0.0091; corrected 1 cm vs 0.3 cm every copy 10/10 vs 3/10, 0.0031 / 0.00025; corrected 2.5 cm vs pushes only 2.5 cm 6/10 vs 6/10, 1 / 0.43
+  180000: corrected 1 cm vs exact 10/10 vs 7/10, 0.21 / 0.023; corrected 1 cm vs 0.3 cm every copy 10/10 vs 6/10, 0.087 / 0.00018; corrected 2.5 cm vs pushes only 2.5 cm 8/10 vs 7/10, 1 / 0.34
 COMPUTE (from monitor.csv: elapsed seconds of the last finished episode)
   runs with evaluations: 193; with timing logs: 176; run-hours 761; mean 4.3 h

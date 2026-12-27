@@ -38,8 +38,8 @@ GREY, BLUE, ORANGE, GREEN, RED, PURPLE = "#8c8c8c", "#2b6cb0", "#d97706", "#2f85
 
 
 # Round-8 runs (pre-registered replication, PREREGISTRATION_round8.md) are analysed on their own once complete and are
-# kept out of the paper's tables and figures: Push seeds 10-19 of four arms (and of the two H1 arms, round 14), and the Slide seeds that extend the pilot.
-ROUND8 = {**{a: set(range(10, 20)) for a in ("no_da", "translate_goal", "m10_a1", "l10_a1", "r10_a1", "s10_a1")},
+# kept out of the paper's tables and figures: Push seeds 10-19 of four arms (also of the two H1 arms, round 14, and of the 2.5 cm push-only and corrected arms, round 10 amendment), and the Slide seeds that extend the pilot.
+ROUND8 = {**{a: set(range(10, 20)) for a in ("no_da", "translate_goal", "m10_a1", "l10_a1", "m25_a1", "l25_a1", "r10_a1", "s10_a1")},
           **{a: set(range(3, 10)) for a in ("s_x1", "s_tg")}, **{a: set(range(2, 10)) for a in ("s_n10", "s_l10")}}
 # arms of rounds 9-14, analysed separately
 LATER_ARMS = {"mw_a1", "ms_a1", "mwl_a1", "rs10_a1", "rs25_a1", "qp10_a1", "qp25_a1", "ql10_a1", "ql25_a1", "f10_a1", "f25_a1", "nr10_a1",
@@ -222,7 +222,8 @@ BOTH = [("TranslateGoal vs x1", "translate_goal", "no_da"), ("x2 policy data vs 
         ("H3 corrected vs every copy", "l_pool", "n_pool"), ("corrected 1 cm vs every copy 1 cm", "l10_a1", "n10_a1"),
         ("corrected 2.5 cm vs every copy 2.5 cm", "l25_a1", "n25_a1"), ("corrected vs x1", "l_pool", "no_da"),
         ("corrected vs TranslateGoal", "l_pool", "translate_goal"), ("corrected 1 cm vs TranslateGoal", "l10_a1", "translate_goal"),
-        ("corrected 1 cm vs pushes only 1 cm", "l10_a1", "m10_a1")]
+        ("corrected 1 cm vs pushes only 1 cm", "l10_a1", "m10_a1"), ("corrected 2.5 cm vs pushes only 2.5 cm", "l25_a1", "m25_a1"),
+        ("corrected 1 cm vs 0.3 cm every copy", "l10_a1", "n03_a1")]
 with open(f"{OUT}/table6_tests.csv", "w") as fh:
     fh.write("comparison,learned_a,n_a,learned_b,n_b,fisher_p,mwu_p\n")
     out.append("BOTH TESTS (Fisher on runs learned, MWU on scores; uncorrected)")
@@ -301,6 +302,14 @@ for a in ("no_da", "n10_a1", "n25_a1"):
             out.append(f"  {a} seed {s_}: to {int(u.max())}, reaches 0.5 at {int(hit[0]) if len(hit) else 'never'}, last 5: {v[-5:].mean():.2f}")
 STUCK = lambda a: sum(np.convolve(v, np.ones(5) / 5, "valid")[u[2:-2] <= AT].max() <= .2 for _, u, v in RUNS[a])
 out.append("RUNS WHOSE 5-EVALUATION MEAN NEVER EXCEEDED 0.2 BY 1.8e5: " + ", ".join(f"{a} {STUCK(a)}/{len(RUNS[a])}" for a, _ in CONDS if a != "x2_policy"))
+out.append("H2 (later runs) AND H3 AT OTHER THRESHOLDS (Fisher p): " + ", ".join(
+    f"{th}: {fp(S['m_late'], S['n_pool'], th):.2g} / {fp(S['l_pool'], S['n_pool'], th):.2g}" for th in (.3, .5, .7)))
+out.append("SPEED OF THE CORRECTED RUNS (learned; Fisher p / MWU p)")
+for at in (1.2e5, 1.5e5, 1.8e5):
+    T = {a: score(RUNS[a], at) for a in ("l10_a1", "n03_a1", "translate_goal", "l25_a1", "m25_a1")}
+    out.append(f"  {int(at)}: " + "; ".join(f"{n} {L(T[a])}/{len(T[a])} vs {L(T[b])}/{len(T[b])}, {fp(T[a], T[b]):.2g} / {mannwhitneyu(T[a], T[b]).pvalue:.2g}" for n, a, b in (
+        ("corrected 1 cm vs exact", "l10_a1", "translate_goal"), ("corrected 1 cm vs 0.3 cm every copy", "l10_a1", "n03_a1"),
+        ("corrected 2.5 cm vs pushes only 2.5 cm", "l25_a1", "m25_a1"))))
 out.append("COMPUTE (from monitor.csv: elapsed seconds of the last finished episode)")
 hours = []
 later = lambda f: int(f.split("run_")[-1].split(os.sep)[0]) in ROUND8.get(f.split(os.sep)[-4], ()) or f.split(os.sep)[-4] in LATER_ARMS

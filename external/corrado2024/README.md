@@ -36,11 +36,13 @@ about 85 env steps/s per run on one core.
 - `make_paper_figures.py` - regenerates every figure and table of the paper, and `paper_numbers.txt` with every test,
   interval and count quoted in it, from `results/corrado2024/`:
   `python external/corrado2024/make_paper_figures.py results/corrado2024 figures/paper` (about 15 s on a laptop CPU)
-- `../../kaggle_corrado2024.ipynb` - the Kaggle notebook (sessions R1-R146; `../../automation/` launches them)
+- `../../kaggle_corrado2024.ipynb` - the Kaggle notebook (sessions R1-R151; `../../automation/` launches them)
 - `PREREGISTRATION_round8.md` ... `PREREGISTRATION_round14.md` - scoring, tests and predictions fixed before rounds 8-14 ran
+- `HYPOTHESES.md` - when each hypothesis, criterion and test of the paper was fixed, with commits and run times
 - `actor_stats.patch` - read-only diagnostics printed every 20,000 steps (actor saturation, dependence of Q on the action)
 - `offline/` - simulator checks (`physics_checks.py`), learned dynamics ensembles (`train_dynamics_models.py`, deterministic;
-  `train_prob_dynamics_models.py`, Gaussian and sampled) and tests of every augmentation class (`test_augmentations.py`)
+  `train_prob_dynamics_models.py`, Gaussian and sampled), tests of every augmentation class (`test_augmentations.py`),
+  and the models' error on transitions unlike their training data (`shifted_error.py`, `model_error_shifted.csv`)
 - `models/` - the learned dynamics models used by `model_translate_goal` (round 9); `setup.sh` copies them into their code
 - `offline/train_dynamics_models.py` - collects transitions in the panda-gym fork, trains those models, writes
   `offline/model_error_fork.csv` (where each model's errors fall); `offline/test_augmentations.py` - unit test of every

@@ -54,3 +54,21 @@ in `LocalityCorrectedNoisyTranslateGoal` and `ModelTranslateGoal` (how often the
 fact move in the real transition, i.e. how often the rule is wrong on the trained agent's own data). With the same
 random seed, all pre-round-10 classes give identical next states before and after this change on 1,835 real
 transitions (`offline/test_augmentations.py` with a dump file, run on both patch versions).
+
+## Amendment, 27 December 2026 (before any round-10 result was collected; sessions R91-R95 were running)
+
+Independent AI reviews of the paper draft pointed out two weaknesses of the plan above.
+
+1. **The comparison arms are older runs.** Seeds 0-9 of `m10_a1`, `m25_a1`, `l10_a1`, `l25_a1` ran on 10-23 December and were
+   already known to do well, so a difference from the new control arms could reflect the session or a lucky draw. We therefore
+   add the same four arms on new seeds 10-19, run in the days around the controls: `m25_a1` and `l25_a1` in the new sessions
+   R147-R151 (20 runs), `m10_a1` and `l10_a1` in the round-8 sessions already pre-registered (moved forward in the queue).
+2. **Power.** Against 12 of 20 push-only runs, the random subset must learn in at most 4 of 20 runs for p < 0.05 (3 of 20 at
+   the strictest Holm step). If its true rate were 10%, 20% or 30%, the chance of that is 96%, 63% and 24% (87%, 41% and 11%).
+   Against 18 of 20 corrected runs the limits are 11 of 20 and 10 of 20, with a chance of at least 98% up to a true rate of 30%.
+   So C3 can settle the question for the correction, while a non-significant C2 would not show that amount explains H2.
+
+The primary tests C1-C3 stay as written (comparators: seeds 0-9). In addition we report C1n-C3n: the same tests against
+seeds 10-19 of the comparison arms (20 runs per arm type), and the pooled comparison (40 comparison runs). If C1-C3 and
+C1n-C3n disagree in direction or only one of them is significant, the paper calls that point unresolved. For C2, the paper
+also reports the 95% interval of the difference in learned proportion and does not read a non-significant result as equality.
