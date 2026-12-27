@@ -5,8 +5,8 @@ Usage (from the repository root):
 
 Reads   <results>/PandaPush-v3/<condition>/ddpg/run_<seed>/evaluations.npz
 Writes  <out>/fig1_reproduction.{svg,png}, fig2_dose_response.{svg,png}, fig3_mechanism.{svg,png},
-        fig4_seeds.{svg,png}, table1_results.csv (paper Table V), table3_budget.csv (paper Table VII),
-        table6_tests.csv (paper Table VIII), table5_pilots.csv (pilots, Section V-F) and paper_numbers.txt
+        fig4_seeds.{svg,png}, table1_results.csv (success at 1.8e5 updates), table3_budget.csv (four measurement
+        points), table6_tests.csv (both tests), table5_pilots.csv (pilots) and paper_numbers.txt
         (every test, interval and count quoted in the text)
 
 Conventions (stated in the paper):
@@ -89,14 +89,14 @@ CONDS = [("no_da", "No augmentation (x1)"), ("x2_policy", "x2 policy data"), ("t
 RUNS = {a: load(a) for a, _ in CONDS}
 S = {a: score(RUNS[a]) for a, _ in CONDS}
 
-# ---------------- paper Table V: score at 1.8e5 updates ----------------
+# ---------------- score at 1.8e5 updates (table1_results.csv) ----------------
 with open(f"{OUT}/table1_results.csv", "w") as fh:
     fh.write("condition,label,n,seeds,iqm,ci_lo,ci_hi,mean,sd,learned\n")
     for a, lab in CONDS:
         v = S[a]; lo, hi = boot(v)
         fh.write(f"{a},{lab},{len(v)},{' '.join(str(s) for s, _, _ in RUNS[a])},{iqm(v):.3f},{lo:.3f},{hi:.3f},"
                  f"{v.mean():.3f},{v.std(ddof=1):.3f},{int((v >= .5).sum())}\n")
-# ---------------- paper Table VII: robustness to the measurement point ----------------
+# ---------------- robustness to the measurement point (table3_budget.csv) ----------------
 with open(f"{OUT}/table3_budget.csv", "w") as fh:
     pts = [1.2e5, 1.5e5, 1.8e5, 2.0e5]
     fh.write("condition," + ",".join(f"learned_at_{int(p)}" for p in pts) + "\n")
@@ -173,7 +173,7 @@ for ax in axs[:, 0]: ax.set_ylabel("success")
 fig.tight_layout(h_pad=0.8, w_pad=0.6)
 fig.savefig(f"{OUT}/fig4_seeds.svg"); fig.savefig(f"{OUT}/fig4_seeds.png"); plt.close(fig)
 
-# ---------------- pilots (paper Section V-F) ----------------
+# ---------------- pilots (table5_pilots.csv) ----------------
 from scipy.stats import fisher_exact, mannwhitneyu
 PILOTS = [("PandaPush-v3", "d100_x1", "Push, delta 10 cm", "no augmentation"), ("PandaPush-v3", "d100_tg", "Push, delta 10 cm", "exact TranslateGoal"),
           ("PandaPush-v3", "d100_n03", "Push, delta 10 cm", "sigma 0.3 cm"), ("PandaPush-v3", "d100_n06", "Push, delta 10 cm", "sigma 0.6 cm"),
@@ -209,7 +209,7 @@ for k, i in enumerate(order):                                      # Holm step-d
 out.append("PRIMARY TESTS (Fisher exact, two-sided; Holm over the three)")
 for i, (name, la, na, lb, nb, p) in enumerate(res):
     out.append(f"  {name}: {la}/{na} vs {lb}/{nb}, p = {p:.2g}, Holm-adjusted {adj[i]:.2g}")
-# ---------------- paper Table VIII: both tests for every comparison quoted ----------------
+# ---------------- both tests for the comparisons quoted (table6_tests.csv) ----------------
 BOTH = [("TranslateGoal vs x1", "translate_goal", "no_da"), ("x2 policy data vs TranslateGoal", "x2_policy", "translate_goal"),
         ("0.5 cm every copy vs TranslateGoal", "n05_a1", "translate_goal"), ("1 cm every copy vs x1", "n10_a1", "no_da"),
         ("2.5 cm every copy vs x1", "n25_a1", "no_da"), ("H1 reward only vs state only", "r10_a1", "s10_a1"),
@@ -310,6 +310,21 @@ for at in (1.2e5, 1.5e5, 1.8e5):
     out.append(f"  {int(at)}: " + "; ".join(f"{n} {L(T[a])}/{len(T[a])} vs {L(T[b])}/{len(T[b])}, {fp(T[a], T[b]):.2g} / {mannwhitneyu(T[a], T[b]).pvalue:.2g}" for n, a, b in (
         ("corrected 1 cm vs exact", "l10_a1", "translate_goal"), ("corrected 1 cm vs 0.3 cm every copy", "l10_a1", "n03_a1"),
         ("corrected 2.5 cm vs pushes only 2.5 cm", "l25_a1", "m25_a1"))))
+hb = []
+for _ in range(5000):
+    m = [rb.choice(S[a], len(S[a])).mean() for a in EV]; b0 = rb.choice(S["no_da"], len(S["no_da"])).mean()
+    hb.append(crossing(m, (m[0] + b0) / 2) if m[0] > b0 else np.nan)
+out.append(f"HALF-BENEFIT ERROR, 95% seed bootstrap: [{np.nanpercentile(hb, 2.5):.2f}, {np.nanpercentile(hb, 97.5):.2f}] cm")
+t_, x_ = S["translate_goal"], S["no_da"]; z_ = np.r_[t_, x_]; d_ = abs(t_.mean() - x_.mean())
+pm_ = np.mean([abs((q := rb.permutation(z_))[:len(t_)].mean() - q[len(t_):].mean()) >= d_ - 1e-12 for _ in range(50000)])
+out.append(f"MEAN SCORE exact {t_.mean():.2f} vs x1 {x_.mean():.2f}, permutation test of the means p = {pm_:.2g}")
+c25, m25 = S["l25_a1"][S["l25_a1"] >= .5], S["m25_a1"][S["m25_a1"] >= .5]
+out.append(f"2.5 cm, RUNS THAT LEARNED: corrected median {np.median(c25):.2f} vs pushes only {np.median(m25):.2f}, MWU p = {mannwhitneyu(c25, m25).pvalue:.2g} (post hoc)")
+out.append("NO-AUGMENTATION MEAN SCORE at 1.2 / 1.5 / 1.8 / 2.0e5: " + " / ".join(f"{score(RUNS['no_da'], at).mean():.2f}" for at in (1.2e5, 1.5e5, 1.8e5, 2.0e5)))
+D = {k: score(PR[k]) for k in ("d100_x1", "d100_tg", "d100_n03", "d100_n06")}; dn = np.r_[D["d100_n03"], D["d100_n06"]]
+out.append(f"PILOT delta = 10 cm: IQM x1 {iqm(D['d100_x1']):.2f}, exact {iqm(D['d100_tg']):.2f}, 0.3 cm {iqm(D['d100_n03']):.2f}, 0.6 cm {iqm(D['d100_n06']):.2f}; "
+           f"both errors pooled vs x1 MWU p = {mannwhitneyu(dn, D['d100_x1']).pvalue:.2g}, vs exact p = {mannwhitneyu(dn, D['d100_tg']).pvalue:.2g}")
+out.append("EARLY EXACT RUNS WITH alpha = 0.5 (seeds 0-2): " + ", ".join(f"{v:.2f}" for v in score(load("tg_a05"))))
 out.append("COMPUTE (from monitor.csv: elapsed seconds of the last finished episode)")
 hours = []
 later = lambda f: int(f.split("run_")[-1].split(os.sep)[0]) in ROUND8.get(f.split(os.sep)[-4], ()) or f.split(os.sep)[-4] in LATER_ARMS

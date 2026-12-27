@@ -78,5 +78,11 @@ SPEED OF THE CORRECTED RUNS (learned; Fisher p / MWU p)
   120000: corrected 1 cm vs exact 10/10 vs 2/10, 0.00071 / 0.0036; corrected 1 cm vs 0.3 cm every copy 10/10 vs 0/10, 1.1e-05 / 0.00018; corrected 2.5 cm vs pushes only 2.5 cm 2/10 vs 5/10, 0.35 / 0.62
   150000: corrected 1 cm vs exact 10/10 vs 6/10, 0.087 / 0.0091; corrected 1 cm vs 0.3 cm every copy 10/10 vs 3/10, 0.0031 / 0.00025; corrected 2.5 cm vs pushes only 2.5 cm 6/10 vs 6/10, 1 / 0.43
   180000: corrected 1 cm vs exact 10/10 vs 7/10, 0.21 / 0.023; corrected 1 cm vs 0.3 cm every copy 10/10 vs 6/10, 0.087 / 0.00018; corrected 2.5 cm vs pushes only 2.5 cm 8/10 vs 7/10, 1 / 0.34
+HALF-BENEFIT ERROR, 95% seed bootstrap: [0.16, 0.56] cm
+MEAN SCORE exact 0.58 vs x1 0.28, permutation test of the means p = 0.024
+2.5 cm, RUNS THAT LEARNED: corrected median 0.66 vs pushes only 0.79, MWU p = 0.029 (post hoc)
+NO-AUGMENTATION MEAN SCORE at 1.2 / 1.5 / 1.8 / 2.0e5: 0.17 / 0.23 / 0.28 / 0.31
+PILOT delta = 10 cm: IQM x1 0.90, exact 0.90, 0.3 cm 0.70, 0.6 cm 0.64; both errors pooled vs x1 MWU p = 0.15, vs exact p = 0.038
+EARLY EXACT RUNS WITH alpha = 0.5 (seeds 0-2): 0.72, 0.14, 0.06
 COMPUTE (from monitor.csv: elapsed seconds of the last finished episode)
   runs with evaluations: 193; with timing logs: 176; run-hours 761; mean 4.3 h

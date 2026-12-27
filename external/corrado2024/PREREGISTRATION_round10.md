@@ -72,3 +72,8 @@ The primary tests C1-C3 stay as written (comparators: seeds 0-9). In addition we
 seeds 10-19 of the comparison arms (20 runs per arm type), and the pooled comparison (40 comparison runs). If C1-C3 and
 C1n-C3n disagree in direction or only one of them is significant, the paper calls that point unresolved. For C2, the paper
 also reports the 95% interval of the difference in learned proportion and does not read a non-significant result as equality.
+
+**Correction to this amendment (27 December, later the same day).** Four of the 40 new comparison runs had already finished
+before the amendment, as part of round 8: seeds 10 and 11 of `m10_a1` and `l10_a1` (sessions R57 and R59, collected on 27
+December at 05:52 and 05:22 UTC); all four had learned. They were chosen in round 8, not for this comparison, but they were
+known. C1n-C3n are therefore also reported without them (1 cm seeds 12-19 only).
