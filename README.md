@@ -1,48 +1,38 @@
-# SAC + HER on FetchPush: robustness study (BIOE70077 coursework)
+# Approximately valid goal-relabelling augmentation on PandaPush (BIOE70077 coursework)
 
-Work in progress. Full README (task, contribution, results, how to reproduce every figure) to follow.
+This repository holds the code, runs and analysis for a study of what happens to dynamics-invariant data
+augmentation when its synthetic transitions are only approximately valid. It reproduces the PandaPush-v3 result of
+Corrado & Hanna (ICLR 2024, arXiv:2310.17786) and then adds controlled physical error to the augmented copies
+(NoisyTranslateGoal), channel ablations (reward only, next state only, push outcomes only) and a
+locality-consistency correction.
 
-## Setup
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `external/corrado2024/` | The reproduction kit and everything the paper reports: patches to the authors' code, the new augmentations (`noisy_aug.patch`), every condition (`runs.txt`), the launcher, the figure and table script, offline checks and the pre-registrations of rounds 8-13. Start with `external/corrado2024/README.md`. |
+| `results/corrado2024/` | Raw evaluation logs (`evaluations.npz`, `monitor.csv`) of every run, by task, condition and seed. |
+| `figures/paper/` | Figures and tables regenerated from those logs, and `paper_numbers.txt` with every test, interval and count quoted in the paper. |
+| `kaggle_corrado2024.ipynb` | The Kaggle notebook that ran the sessions (R1 onwards). |
+| `automation/` | The GitHub Actions scheduler that launches Kaggle sessions from `queue.txt` and records them in `state.json`. |
+
+## Reproduce the figures and tables
+
 ```bash
-conda create -n her python=3.11 -y
-conda activate her
-pip install -r requirements.txt
+pip install numpy scipy matplotlib
+python external/corrado2024/make_paper_figures.py results/corrado2024 figures/paper
 ```
 
-## Run the baseline (3 seeds with HER, 1 without)
-```bash
-python scripts/launch.py configs/baseline_her.yaml:0,1,2 configs/baseline_noher.yaml:0
-```
+The main analysis uses seeds 0-9 (0-6 for twice the real data). Runs of the pre-registered round-8 replication are
+kept out of the paper's tables until that round is complete; set `INCLUDE_ROUND8=1` to include them.
 
-## Plot learning curves
-```bash
-python scripts/plot_curves.py baseline_her baseline_noher
-```
+## Re-run the experiments
 
-## Source
-- Andrychowicz et al., "Hindsight Experience Replay", NeurIPS 2017.
-- Stable-Baselines3 (MIT) and Gymnasium-Robotics (MIT). Hyperparameters adapted from rl-baselines3-zoo.
+`external/corrado2024/setup.sh` installs the pinned environment, clones the authors' code and panda-gym fork at fixed
+commits and applies the patches; `external/corrado2024/launch.py` runs conditions from `runs.txt` (see the kit's README).
 
-## Contribution runs (domain randomisation, then + observation history)
-```bash
-python scripts/launch.py configs/dr_her.yaml:0,1,2 configs/dr_hist_her.yaml:0,1,2
-```
+## Earlier exploratory work
 
-## Robustness test on unseen block mass and friction (same checkpoint step for every run)
-```bash
-python scripts/eval_grid.py --runs baseline_her dr_her dr_hist_her --step 1000000 --episodes 30
-python scripts/plot_grid.py --runs baseline_her dr_her dr_hist_her --step 1000000
-```
-
-## GPU runs (TQC, exact rl-baselines3-zoo FetchPush settings)
-The SAC configs above use a scaled-down network for CPU. The `configs/tqc_*` files use the zoo's tuned
-FetchPush settings (TQC, [512,512,512], batch 2048) and are meant for a GPU, e.g. Kaggle:
-open `kaggle_tqc_baseline.ipynb` on Kaggle with a GPU accelerator and run the cells in order.
-
-## Reproduction with the original paper's algorithm (DDPG, CPU)
-`configs/ddpg_her.yaml` and `configs/ddpg_noher.yaml` follow the HER paper's DDPG hyperparameters
-(single worker instead of 19; random-action epsilon and action L2 penalty are not available in SB3).
-```bash
-python scripts/launch.py configs/ddpg_her.yaml:0,1,2 configs/ddpg_noher.yaml:0,1,2
-python scripts/plot_curves.py ddpg_her ddpg_noher
-```
+`configs/`, `scripts/`, `src/`, `kaggle_contribution.ipynb` and `kaggle_tqc_baseline.ipynb` are from an earlier,
+abandoned SAC/TQC + HER robustness study on FetchPush (domain randomisation of block mass and friction). They are not
+used by the paper.

@@ -1,8 +1,29 @@
 PRIMARY TESTS (Fisher exact, two-sided; Holm over the three)
   H1 reward-only vs state-only, 1 cm: 5/10 vs 0/10, p = 0.033, Holm-adjusted 0.033
-  H2 pushes-only vs every copy, 1+2.5 cm: 12/20 vs 0/20, p = 4.5e-05, Holm-adjusted 9e-05
+  H2 later pushes-only runs vs every copy, 1+2.5 cm: 9/13 vs 0/20, p = 1.9e-05, Holm-adjusted 3.7e-05
   H3 corrected vs every copy, 1+2.5 cm: 18/20 vs 0/20, p = 3.4e-09, Holm-adjusted 1e-08
-  H2 on push-only runs made after the hypothesis (m10 seeds 4-9, m25 seeds 3-9): 9/13 vs 0/20, p = 1.9e-05
+BOTH TESTS (Fisher on runs learned, MWU on scores; uncorrected)
+  TranslateGoal vs x1: 7/10 vs 0/10, Fisher p = 0.0031; MWU p = 0.14
+  x2 policy data vs TranslateGoal: 6/7 vs 7/10, Fisher p = 0.6; MWU p = 0.19
+  0.5 cm every copy vs TranslateGoal: 1/10 vs 7/10, Fisher p = 0.02; MWU p = 0.19
+  1 cm every copy vs x1: 0/10 vs 0/10, Fisher p = 1; MWU p = 0.00067
+  2.5 cm every copy vs x1: 0/10 vs 0/10, Fisher p = 1; MWU p = 0.00018
+  H1 reward only vs state only: 5/10 vs 0/10, Fisher p = 0.033; MWU p = 0.021
+  reward only vs TranslateGoal: 5/10 vs 7/10, Fisher p = 0.65; MWU p = 0.29
+  state only vs every copy 1 cm: 0/10 vs 0/10, Fisher p = 1; MWU p = 0.16
+  H2 later pushes-only runs vs every copy: 9/13 vs 0/20, Fisher p = 1.9e-05; MWU p = 5.5e-05
+  all pushes-only runs vs every copy: 12/20 vs 0/20, Fisher p = 4.5e-05; MWU p = 1.6e-05
+  pushes only 1 cm vs every copy 1 cm: 5/10 vs 0/10, Fisher p = 0.033; MWU p = 0.0013
+  pushes only 2.5 cm vs every copy 2.5 cm: 7/10 vs 0/10, Fisher p = 0.0031; MWU p = 0.014
+  pushes only vs x1: 12/20 vs 0/10, Fisher p = 0.0016; MWU p = 0.026
+  pushes only vs TranslateGoal: 12/20 vs 7/10, Fisher p = 0.7; MWU p = 0.61
+  H3 corrected vs every copy: 18/20 vs 0/20, Fisher p = 3.4e-09; MWU p = 7.4e-07
+  corrected 1 cm vs every copy 1 cm: 10/10 vs 0/10, Fisher p = 1.1e-05; MWU p = 0.00018
+  corrected 2.5 cm vs every copy 2.5 cm: 8/10 vs 0/10, Fisher p = 0.00071; MWU p = 0.0019
+  corrected vs x1: 18/20 vs 0/10, Fisher p = 2.2e-06; MWU p = 9.9e-05
+  corrected vs TranslateGoal: 18/20 vs 7/10, Fisher p = 0.3; MWU p = 0.4
+  corrected 1 cm vs TranslateGoal: 10/10 vs 7/10, Fisher p = 0.21; MWU p = 0.023
+  corrected 1 cm vs pushes only 1 cm: 10/10 vs 5/10, Fisher p = 0.033; MWU p = 0.0058
 EXPLORATORY (uncorrected)
   exact vs none: 7/10 vs 0/10, Fisher p = 0.0031; MWU p = 0.14
   x2 policy vs exact: 6/7 vs 7/10, Fisher p = 0.6; MWU p = 0.19
@@ -26,4 +47,4 @@ BREAK-EVEN ERROR sigma* (first crossing of the no-augmentation level, linear int
   mean: 0.58 cm [0.30, 0.79] = 12% [6, 16] of delta; 0 of 5000 resamples had no crossing
   IQM: 0.49 cm [0.28, 0.77] = 10% [6, 15] of delta; 2 of 5000 resamples had no crossing
 COMPUTE (from monitor.csv: elapsed seconds of the last finished episode)
-  runs with evaluations: 193; with timing logs: 176; run-hours 761; mean 4.3 h
+  runs with evaluations: 197; with timing logs: 180; run-hours 776; mean 4.3 h

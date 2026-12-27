@@ -5,8 +5,9 @@ Usage (from the repository root):
 
 Reads   <results>/PandaPush-v3/<condition>/ddpg/run_<seed>/evaluations.npz
 Writes  <out>/fig1_reproduction.{svg,png}, fig2_dose_response.{svg,png}, fig3_mechanism.{svg,png},
-        fig4_seeds.{svg,png}, table1_results.csv (paper Table III), table3_budget.csv (paper Table IV),
-        table5_pilots.csv (paper Table V) and paper_numbers.txt (every test, interval and count quoted in the text)
+        fig4_seeds.{svg,png}, table1_results.csv (paper Table III), table3_budget.csv (paper Table V),
+        table6_tests.csv (paper Table VI), table5_pilots.csv (paper Table VII) and paper_numbers.txt
+        (every test, interval and count quoted in the text)
 
 Conventions (stated in the paper):
 - gradient updates = environment steps / 2 (train_freq 2), and / 4 for "x2 policy data" (twice the steps per update);
@@ -36,10 +37,16 @@ plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8, "
 GREY, BLUE, ORANGE, GREEN, RED, PURPLE = "#8c8c8c", "#2b6cb0", "#d97706", "#2f855a", "#c0392b", "#6b46c1"
 
 
+# Round-8 runs (pre-registered replication, PREREGISTRATION_round8.md) are analysed on their own once complete and are
+# kept out of the paper's tables and figures: Push seeds 10-19 of four arms, and the Slide seeds that extend the pilot.
+ROUND8 = {**{a: set(range(10, 20)) for a in ("no_da", "translate_goal", "m10_a1", "l10_a1")},
+          **{a: set(range(3, 10)) for a in ("s_x1", "s_tg")}, **{a: set(range(2, 10)) for a in ("s_n10", "s_l10")}}
 def load(arm, env=ENV):
     runs = []
     for f in glob.glob(f"{RES}/{env}/{arm}/ddpg/run_*/evaluations.npz"):
         seed = int(f.split("run_")[-1].split(os.sep)[0])
+        if seed in ROUND8.get(arm, ()) and not os.environ.get("INCLUDE_ROUND8"):
+            continue
         d = np.load(f)
         per = 4 if arm == "x2_policy" else 2
         runs.append((seed, d["timesteps"] / per, d["successes"].mean(axis=1)))
@@ -185,9 +192,13 @@ def fisher(a, b):
     a, b = np.concatenate([S[x] for x in a]), np.concatenate([S[x] for x in b])
     return L(a), len(a), L(b), len(b), fisher_exact([[L(a), len(a) - L(a)], [L(b), len(b) - L(b)]])[1]
 out = []
+# Push-only runs launched after H2 was written down (19 Dec): m10 seeds 4-9, m25 seeds 3-9. Since the v9 draft these
+# 13 runs, not all 20, form the primary H2 test, because the first seven runs suggested H2.
+S["m_late"] = np.r_[S["m10_a1"][[s for s, _, _ in RUNS["m10_a1"]].index(4):], S["m25_a1"][[s for s, _, _ in RUNS["m25_a1"]].index(3):]]
+S["m_all"] = np.r_[S["m10_a1"], S["m25_a1"]]; S["n_pool"] = np.r_[S["n10_a1"], S["n25_a1"]]; S["l_pool"] = np.r_[S["l10_a1"], S["l25_a1"]]
 prim = [("H1 reward-only vs state-only, 1 cm", ["r10_a1"], ["s10_a1"]),
-        ("H2 pushes-only vs every copy, 1+2.5 cm", ["m10_a1", "m25_a1"], ["n10_a1", "n25_a1"]),
-        ("H3 corrected vs every copy, 1+2.5 cm", ["l10_a1", "l25_a1"], ["n10_a1", "n25_a1"])]
+        ("H2 later pushes-only runs vs every copy, 1+2.5 cm", ["m_late"], ["n_pool"]),
+        ("H3 corrected vs every copy, 1+2.5 cm", ["l_pool"], ["n_pool"])]
 res = [(name, *fisher(a, b)) for name, a, b in prim]
 order = np.argsort([r[-1] for r in res]); adj = {}; running = 0.0
 for k, i in enumerate(order):                                      # Holm step-down
@@ -195,9 +206,25 @@ for k, i in enumerate(order):                                      # Holm step-d
 out.append("PRIMARY TESTS (Fisher exact, two-sided; Holm over the three)")
 for i, (name, la, na, lb, nb, p) in enumerate(res):
     out.append(f"  {name}: {la}/{na} vs {lb}/{nb}, p = {p:.2g}, Holm-adjusted {adj[i]:.2g}")
-late = np.r_[S["m10_a1"][[s for s, _, _ in RUNS["m10_a1"]].index(4):], S["m25_a1"][[s for s, _, _ in RUNS["m25_a1"]].index(3):]]
-out.append(f"  H2 on push-only runs made after the hypothesis (m10 seeds 4-9, m25 seeds 3-9): {L(late)}/{len(late)} vs 0/20, "
-           f"p = {fisher_exact([[L(late), len(late) - L(late)], [0, 20]])[1]:.2g}")
+# ---------------- Table VI: both tests for every comparison quoted ----------------
+BOTH = [("TranslateGoal vs x1", "translate_goal", "no_da"), ("x2 policy data vs TranslateGoal", "x2_policy", "translate_goal"),
+        ("0.5 cm every copy vs TranslateGoal", "n05_a1", "translate_goal"), ("1 cm every copy vs x1", "n10_a1", "no_da"),
+        ("2.5 cm every copy vs x1", "n25_a1", "no_da"), ("H1 reward only vs state only", "r10_a1", "s10_a1"),
+        ("reward only vs TranslateGoal", "r10_a1", "translate_goal"), ("state only vs every copy 1 cm", "s10_a1", "n10_a1"),
+        ("H2 later pushes-only runs vs every copy", "m_late", "n_pool"), ("all pushes-only runs vs every copy", "m_all", "n_pool"),
+        ("pushes only 1 cm vs every copy 1 cm", "m10_a1", "n10_a1"), ("pushes only 2.5 cm vs every copy 2.5 cm", "m25_a1", "n25_a1"),
+        ("pushes only vs x1", "m_all", "no_da"), ("pushes only vs TranslateGoal", "m_all", "translate_goal"),
+        ("H3 corrected vs every copy", "l_pool", "n_pool"), ("corrected 1 cm vs every copy 1 cm", "l10_a1", "n10_a1"),
+        ("corrected 2.5 cm vs every copy 2.5 cm", "l25_a1", "n25_a1"), ("corrected vs x1", "l_pool", "no_da"),
+        ("corrected vs TranslateGoal", "l_pool", "translate_goal"), ("corrected 1 cm vs TranslateGoal", "l10_a1", "translate_goal"),
+        ("corrected 1 cm vs pushes only 1 cm", "l10_a1", "m10_a1")]
+with open(f"{OUT}/table6_tests.csv", "w") as fh:
+    fh.write("comparison,learned_a,n_a,learned_b,n_b,fisher_p,mwu_p\n")
+    out.append("BOTH TESTS (Fisher on runs learned, MWU on scores; uncorrected)")
+    for name, a, b in BOTH:
+        la, na, lb, nb, p = fisher([a], [b]); pm = mannwhitneyu(S[a], S[b]).pvalue
+        fh.write(f"{name},{la},{na},{lb},{nb},{p:.3g},{pm:.3g}\n")
+        out.append(f"  {name}: {la}/{na} vs {lb}/{nb}, Fisher p = {p:.2g}; MWU p = {pm:.2g}")
 out.append("EXPLORATORY (uncorrected)")
 for name, a, b in [("exact vs none", "translate_goal", "no_da"), ("x2 policy vs exact", "x2_policy", "translate_goal"),
                    ("0.5 cm vs exact", "n05_a1", "translate_goal"), ("reward-only vs exact", "r10_a1", "translate_goal"),

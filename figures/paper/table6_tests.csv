@@ -1,0 +1,22 @@
+comparison,learned_a,n_a,learned_b,n_b,fisher_p,mwu_p
+TranslateGoal vs x1,7,10,0,10,0.0031,0.14
+x2 policy data vs TranslateGoal,6,7,7,10,0.603,0.193
+0.5 cm every copy vs TranslateGoal,1,10,7,10,0.0198,0.186
+1 cm every copy vs x1,0,10,0,10,1,0.000667
+2.5 cm every copy vs x1,0,10,0,10,1,0.000181
+H1 reward only vs state only,5,10,0,10,0.0325,0.0211
+reward only vs TranslateGoal,5,10,7,10,0.65,0.29
+state only vs every copy 1 cm,0,10,0,10,1,0.162
+H2 later pushes-only runs vs every copy,9,13,0,20,1.85e-05,5.46e-05
+all pushes-only runs vs every copy,12,20,0,20,4.51e-05,1.6e-05
+pushes only 1 cm vs every copy 1 cm,5,10,0,10,0.0325,0.00131
+pushes only 2.5 cm vs every copy 2.5 cm,7,10,0,10,0.0031,0.0139
+pushes only vs x1,12,20,0,10,0.00159,0.0263
+pushes only vs TranslateGoal,12,20,7,10,0.702,0.613
+H3 corrected vs every copy,18,20,0,20,3.35e-09,7.39e-07
+corrected 1 cm vs every copy 1 cm,10,10,0,10,1.08e-05,0.000183
+corrected 2.5 cm vs every copy 2.5 cm,8,10,0,10,0.000714,0.00192
+corrected vs x1,18,20,0,10,2.2e-06,9.88e-05
+corrected vs TranslateGoal,18,20,7,10,0.3,0.403
+corrected 1 cm vs TranslateGoal,10,10,7,10,0.211,0.0233
+corrected 1 cm vs pushes only 1 cm,10,10,5,10,0.0325,0.0058
