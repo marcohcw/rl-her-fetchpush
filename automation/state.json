@@ -371,7 +371,8 @@
    "last_status": "running"
   },
   "R149": {
-   "launched": "2026-12-28T11:23+00:00"
+   "launched": "2026-12-28T11:23+00:00",
+   "last_status": "running"
   }
  }
 }
