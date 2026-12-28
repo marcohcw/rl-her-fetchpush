@@ -12,7 +12,7 @@ paper itself was later moved out of the repository). `git show 40f6388:paper/pap
 | Three primary tests, pooling and Holm correction | `394bb24`, 26 Dec 2026 20:29, after all runs of the paper had finished | see `make_paper_figures.py` at that commit; the H2 test then used all 20 push-only runs (12/20 vs 0/20, p = 4.5e-5) |
 | Primary H2 test restricted to the 13 push-only runs launched after H2 was written | `0fd29d0`, 27 Dec 2026 05:53, with both results known | 9/13 vs 0/20, p = 1.9e-5; changed because the first seven runs had suggested H2; no conclusion changes |
 
-Differences between the committed text and the paper: H1 gained "mainly" and "with this perturbation"; H3 as tested is narrower
+Differences between the committed text and the paper: H1 gained "mainly" and is stated for "this error" only; H3 as tested is narrower
 than the committed sentence, because the correction leaves untouched blocks near the gripper noisy. The thresholds of the
 correction come from CoDA's hand-written rule (10 cm) and its authors' remark about velocity; the simulator check in
 `offline/physics_checks.py` was first committed on 19 December.

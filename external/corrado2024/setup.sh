@@ -1,6 +1,7 @@
 #!/bin/bash
 # Sets up the code of Corrado & Hanna (ICLR 2024) so it runs today (Linux, e.g. a Kaggle notebook).
-# Usage: bash external/corrado2024/setup.sh [WORKDIR]   (default WORKDIR: ./corrado2024_work)
+# Usage: bash external/corrado2024/setup.sh [WORKDIR] [exact]   (default WORKDIR: ./corrado2024_work)
+#   exact: install the package versions of requirements-train.txt instead of the newest ones within the bounds below
 # Creates WORKDIR/venv (Python 3.11) and WORKDIR/uda (their code, pinned + patched).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -34,9 +35,17 @@ git -C panda-gym apply --check "$HERE/panda_gym.patch" 2>/dev/null && git -C pan
 # 4. Dependencies. Their repo pins none; these are the versions we found that run their code:
 #    stable-baselines3 at upstream commit 5ef10c8 (Oct 2022, 1.7.0a0) - the code needs BaseAlgorithmSelf,
 #    which only existed Sep-Nov 2022; gym 0.25.2 + gymnasium 0.26.3 (their panda-gym fork); numpy<1.24 (np.bool).
+if [ "${2:-}" = exact ]; then
+  uv pip install -q -p "$PY" "$(grep '^torch==' "$HERE/requirements-train.txt")" --index-url https://download.pytorch.org/whl/cpu
+  grep -v '^#\|^torch==\|^stable-baselines3' "$HERE/requirements-train.txt" > "$WORK/pinned.txt"
+  uv pip install -q -p "$PY" -r "$WORK/pinned.txt"
+else
 uv pip install -q -p "$PY" torch --index-url https://download.pytorch.org/whl/cpu
 uv pip install -q -p "$PY" "numpy<1.24" "pandas<2.1" "matplotlib<3.9" "scipy<1.12" pyyaml cloudpickle pybullet \
     "gym==0.25.2" "gymnasium==0.26.3" gym-notices
+fi
 uv pip install -q -p "$PY" --no-deps "git+https://github.com/DLR-RM/stable-baselines3.git@5ef10c8" \
     -e panda-gym -e uda/augment/my-gym -e uda
 "$PY" -c "import stable_baselines3, gym, gymnasium, panda_gym, torch; print('setup OK: sb3', stable_baselines3.__version__, '| gym', gym.__version__, '| gymnasium', gymnasium.__version__, '| torch', torch.__version__)"
+# keep the exact versions with the logs of every session
+mkdir -p "$WORK/logs" && (uv pip freeze -p "$PY" > "$WORK/logs/versions.txt" 2>/dev/null || true)

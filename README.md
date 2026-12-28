@@ -43,16 +43,29 @@ pip install -r requirements.txt
 python external/corrado2024/make_paper_figures.py results/corrado2024 figures/paper
 ```
 
-Runs of pre-registered rounds that are not finished yet are left out of these tables automatically.
+| In the paper | File in `figures/paper/` |
+|---|---|
+| Fig. 1, 2, 3 | `fig1_reproduction`, `fig2_dose_response`, `fig3_mechanism` (`.svg`, `.png`) |
+| Table II | `table1_results.csv` |
+| Table III, and every other test | `table6_tests.csv`, `paper_numbers.txt` |
+
+The other files there are supplementary. Runs of pre-registered rounds that are not finished yet are left out automatically.
+The simulator checks quoted in the paper (how often labels flip, how often the correction is wrong, chance level) are in
+`external/corrado2024/offline/physics_checks_result.txt`, and the errors of the learned models in `offline/model_error_fork.csv`
+and `offline/model_error_prob_fork.csv`, each written by the script of the same topic in that folder.
 
 ## Install the training environment
 
 Linux with Python 3.11 (the script installs it with `uv`). It clones the source code at the commits above, applies the
-patches and installs the pinned packages (`external/corrado2024/requirements-train.txt` lists the exact versions):
+patches and installs the packages. `exact` installs the versions listed in `external/corrado2024/requirements-train.txt`:
 
 ```bash
-bash external/corrado2024/setup.sh work
+bash external/corrado2024/setup.sh work exact
 ```
+
+The Kaggle sessions ran the script without `exact`: Stable-Baselines3, gym, gymnasium, panda-gym and the source code were
+fixed as above, numpy, scipy, pandas and matplotlib had upper limits, and torch and pybullet were the newest versions in
+December 2026.
 
 There is no dataset to download: all data come from the PyBullet simulator.
 

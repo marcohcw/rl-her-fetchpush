@@ -1,4 +1,4 @@
-"""Error of the saved dynamics models on transitions unlike their training data (paper, Section V-G).
+"""Error of the saved dynamics models on transitions unlike their training data (supplementary, not quoted in the paper).
 
 Usage: python shifted_error.py PATCHED_UDA_DIR PANDA_GYM_FORK_DIR OUT.csv [EPISODES]
 The models were trained on random and scripted pushing (train_dynamics_models.py, train_prob_dynamics_models.py). Here
