@@ -361,10 +361,12 @@
    "last_status": "running"
   },
   "R147": {
-   "launched": "2026-12-28T09:32+00:00"
+   "launched": "2026-12-28T09:32+00:00",
+   "last_status": "running"
   },
   "R148": {
-   "launched": "2026-12-28T09:32+00:00"
+   "launched": "2026-12-28T09:32+00:00",
+   "last_status": "running"
   }
  }
 }
