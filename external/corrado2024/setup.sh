@@ -48,4 +48,4 @@ uv pip install -q -p "$PY" --no-deps "git+https://github.com/DLR-RM/stable-basel
     -e panda-gym -e uda/augment/my-gym -e uda
 "$PY" -c "import stable_baselines3, gym, gymnasium, panda_gym, torch; print('setup OK: sb3', stable_baselines3.__version__, '| gym', gym.__version__, '| gymnasium', gymnasium.__version__, '| torch', torch.__version__)"
 # keep the exact versions with the logs of every session
-mkdir -p "$WORK/logs" && (uv pip freeze -p "$PY" > "$WORK/logs/versions.txt" 2>/dev/null || true)
+mkdir -p "$WORK/logs" && (uv pip freeze -p "$PY" > "$WORK/logs/versions.log" 2>/dev/null || true)
