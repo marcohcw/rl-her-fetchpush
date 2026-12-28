@@ -11,7 +11,7 @@ Figure 3 (benchmark), Push panel: DDPG with
 - `translate_goal`: one augmented transition per real one (TranslateGoal, update ratio α = 1),
 - `x2_policy`: twice as much real data between updates (`--data-factor 2`),
 
-600k environment steps, evaluation every 10k steps over 80 episodes, IQM over seeds with a 95 % bootstrap band.
+600k environment steps (we stop at 400k to afford 10 seeds per condition: `launch.py --steps 400000`), evaluation every 10k steps over 80 episodes, IQM over seeds with a 95 % bootstrap band.
 Paper's result: TranslateGoal roughly doubles data efficiency over no extra data; extra real data matches or beats it.
 
 ## Their code does not run as published; what we changed

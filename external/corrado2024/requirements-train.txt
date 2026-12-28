@@ -1,0 +1,32 @@
+# Exact versions of the training environment that setup.sh builds (Python 3.11, CPU). For reference: use setup.sh to install.
+cloudpickle==3.1.3
+contourpy==1.3.2
+cycler==0.12.1
+filelock==4.7.0
+fonttools==4.69.1
+fsspec==2026.9.0
+gym==0.25.2
+gym-notices==0.1.0
+gymnasium==0.26.3
+gymnasium-notices==0.0.1
+jinja2==3.1.6
+kiwisolver==1.5.1
+markupsafe==3.0.4
+matplotlib==3.8.4
+mpmath==1.3.0
+networkx==3.6.1
+numpy==1.23.5
+packaging==26.4
+pandas==2.0.3
+pillow==13.0.0
+pybullet==3.2.7
+pyparsing==3.3.4
+python-dateutil==4.0.0
+pytz==2026.6
+pyyaml==6.0.5
+scipy==1.11.4
+stable-baselines3 @ git+https://github.com/DLR-RM/stable-baselines3.git@5ef10c8e69b52e1376e6c2c636737d6dd528dda1
+sympy==1.13.1
+torch==2.5.1
+typing-extensions==4.16.0
+tzdata==2026.6

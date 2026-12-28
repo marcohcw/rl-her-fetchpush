@@ -1,38 +1,114 @@
-# Approximately valid goal-relabelling augmentation on PandaPush (BIOE70077 coursework)
+# How much physical error can goal-relabelling augmentation tolerate? (BIOE70077 coursework)
 
-This repository holds the code, runs and analysis for a study of what happens to dynamics-invariant data
-augmentation when its synthetic transitions are only approximately valid. It reproduces the PandaPush-v3 result of
-Corrado & Hanna (ICLR 2024, arXiv:2310.17786) and then adds controlled physical error to the augmented copies
-(NoisyTranslateGoal), channel ablations (reward only, next state only, push outcomes only) and a
-locality-consistency correction.
+## Coursework task
+
+Copying a real transition and giving it a new goal (TranslateGoal) makes DDPG learn a pushing task faster, as long as
+the copies are physically exact. **How much physical error can this augmentation tolerate before it stops helping,
+through which part of the learning update does the error act, and can a simple contact rule remove the harm?**
+
+## Source paper and code
+
+- Paper: N. E. Corrado and J. P. Hanna, "Understanding when Dynamics-Invariant Data Augmentations Benefit Model-free
+  Reinforcement Learning Updates", ICLR 2024, [arXiv:2310.17786](https://arxiv.org/abs/2310.17786).
+- Code: [Badger-RL/UnderstandingDataAugmentationForRL](https://github.com/Badger-RL/UnderstandingDataAugmentationForRL),
+  commit `7997192`; their [panda-gym fork](https://github.com/NicholasCorrado/panda-gym), branch `sb3`, commit `3fed800`;
+  Stable-Baselines3, commit `5ef10c8`.
+
+## What is inherited and what is new
+
+| Inherited, unchanged apart from compatibility fixes (`repro.patch`) | Added in this project (`noisy_aug.patch`) |
+|---|---|
+| DDPG, replay buffers, training and evaluation loop | `NoisyTranslateGoal`: a known Gaussian error in the block's next position in every copy |
+| `TranslateGoal` augmentation | Ablations: error in the reward only, in the next state only, on push outcomes only |
+| PandaPush-v3 environment | Locality correction: resets resting blocks that the gripper could not have reached |
+| | Experiment design, runs, statistics and figures |
 
 ## Where things are
 
 | Path | What it holds |
 |---|---|
-| `external/corrado2024/` | The reproduction kit and everything the paper reports: patches to the authors' code, the new augmentations (`noisy_aug.patch`), every condition (`runs.txt`), the launcher, the figure and table script, offline checks and the pre-registrations of rounds 8-14. Start with `external/corrado2024/README.md`. |
-| `results/corrado2024/` | Raw evaluation logs (`evaluations.npz`, `monitor.csv`) of every run, by task, condition and seed. |
-| `figures/paper/` | Figures and tables regenerated from those logs, and `paper_numbers.txt` with every test, interval and count quoted in the paper. |
-| `kaggle_corrado2024.ipynb` | The Kaggle notebook that ran the sessions (R1 onwards). |
-| `automation/` | The GitHub Actions scheduler that launches Kaggle sessions from `queue.txt` and records them in `state.json`. |
+| `external/corrado2024/` | Patches, the configuration of every condition (`runs.txt`), `setup.sh`, `launch.py`, the figure and test script, offline checks, `HYPOTHESES.md` (what was fixed when) and the pre-registrations of rounds 8-15. Its own [README](external/corrado2024/README.md) has the details. |
+| `results/corrado2024/` | Raw evaluation logs of every run (`evaluations.npz`, `monitor.csv`), by task, condition and seed, and the training logs of each session. |
+| `figures/paper/` | Figures and tables made from those logs, and `paper_numbers.txt` with the tests and intervals quoted in the paper. |
+| `kaggle_corrado2024.ipynb`, `automation/` | The Kaggle notebook that ran the sessions, and the scheduler that launched them. |
+| `archive/` | An earlier, abandoned study (SAC/TQC with HER on FetchPush). Not used by the paper. |
 
-## Reproduce the figures and tables
+## Regenerate every figure and test from the raw logs
+
+About 15 seconds on a laptop:
 
 ```bash
-pip install numpy scipy matplotlib
+git clone https://github.com/marcohcw/rl-her-fetchpush.git && cd rl-her-fetchpush
+pip install -r requirements.txt
 python external/corrado2024/make_paper_figures.py results/corrado2024 figures/paper
 ```
 
-The main analysis uses seeds 0-9 (0-6 for twice the real data). Runs of the pre-registered round-8 replication are
-kept out of the paper's tables until that round is complete; set `INCLUDE_ROUND8=1` to include them.
+Runs of pre-registered rounds that are not finished yet are left out of these tables automatically.
 
-## Re-run the experiments
+## Install the training environment
 
-`external/corrado2024/setup.sh` installs the pinned environment, clones the authors' code and panda-gym fork at fixed
-commits and applies the patches; `external/corrado2024/launch.py` runs conditions from `runs.txt` (see the kit's README).
+Linux with Python 3.11 (the script installs it with `uv`). It clones the source code at the commits above, applies the
+patches and installs the pinned packages (`external/corrado2024/requirements-train.txt` lists the exact versions):
 
-## Earlier exploratory work
+```bash
+bash external/corrado2024/setup.sh work
+```
 
-`configs/`, `scripts/`, `src/`, `kaggle_contribution.ipynb` and `kaggle_tqc_baseline.ipynb` are from an earlier,
-abandoned SAC/TQC + HER robustness study on FetchPush (domain randomisation of block mass and friction). They are not
-used by the paper.
+There is no dataset to download: all data come from the PyBullet simulator.
+
+## Train
+
+Every condition uses the same settings and differs only in its line in `external/corrado2024/runs.txt`. Seeds 0-9
+(0-6 for twice the real data), 400,000 environment steps, tested every 10,000 steps on 80 episodes. Give
+`--steps 400000`, because the launcher's default is the source paper's 600,000.
+
+```bash
+# the two baselines: no augmentation, and exact TranslateGoal
+python external/corrado2024/launch.py --work work --names no_da translate_goal --seeds 0 1 2 3 4 5 6 7 8 9 --steps 400000 --parallel 4
+
+# a 1 cm error on every copy, and the same error followed by the locality correction
+python external/corrado2024/launch.py --work work --names n10_a1 l10_a1 --seeds 0 1 2 3 4 5 6 7 8 9 --steps 400000 --parallel 4
+
+# a quick check that everything runs (a few minutes)
+python external/corrado2024/launch.py --work work --names l10_a1 --seeds 0 --steps 12000 --parallel 1
+```
+
+| Condition in the paper | Name in `runs.txt` |
+|---|---|
+| no augmentation (x1), x2 policy data, exact TranslateGoal | `no_da`, `x2_policy`, `translate_goal` (`x2_policy` doubles the environment steps by itself; our runs of it used `--steps 600000` and were longer than the comparison point) |
+| error on every copy, σ = 0.2, 0.3, 0.5, 1, 2.5 cm | `n02_a1`, `n03_a1`, `n05_a1`, `n10_a1`, `n25_a1` |
+| 1 cm error in the reward only, next state only | `r10_a1`, `s10_a1` |
+| pushes only, 1 and 2.5 cm | `m10_a1`, `m25_a1` |
+| corrected, 1 and 2.5 cm | `l10_a1`, `l25_a1` |
+
+**Hyperparameters:** 3 layers of 256 units for actor and critic, Adam with learning rate 1e-3, γ = 0.95, target update
+rate 0.05, 256 real and 256 augmented transitions per update, one update per 2 steps after the first 1,000, buffer of 1e6,
+action noise 0.2, random action probability 0.3.
+
+**Runtime:** 4.3 hours per run on average on a Kaggle CPU machine (4 virtual cores, two runs at a time, no GPU); about
+760 run-hours for the 176 runs with timing logs.
+
+## Known limitations
+
+- One task, one algorithm, simulation only. The error is random and ignores the state, unlike that of a real model.
+- Training is a third shorter than in the source paper, so results are about how fast agents learn.
+- A seed fixes the network, the exploration noise and the replay sampling, but not the environment, which the source code
+  reseeds at every reset. Re-running a seed gives a different run from the same distribution, not the same curve.
+- With 10 seeds per condition, intervals are wide. The controls that separate *which* copies are wrong from *how many*
+  are pre-registered in `external/corrado2024/PREREGISTRATION_round10.md`.
+
+## Generative AI and collaboration
+
+Claude (Opus 5.5 and 5.6, Anthropic, https://claude.ai) was used to search the literature, fix and run the code, design the
+experiments, analyse the results, make the figures, and draft and review the text. Through Claude, the Claude Science
+plugin (Anthropic) was used for analysis and figures, and the Lacuna Research connector (Tiptree Systems) for literature
+search. A GitHub Actions workflow, written with Claude, launched the Kaggle runs. Every reported result comes from logged
+runs in this repository.
+
+*To complete before submission: what the author did, and any collaboration with other students.*
+
+## Licences
+
+The code written for this project is under the MIT licence (`LICENSE`). Stable-Baselines3 and panda-gym are also MIT. The
+source paper's repository carries no licence file, so its code is not copied here: `setup.sh` downloads it from the
+authors, and this repository holds only patches to it. If you use this work, please cite Corrado and Hanna (2024).

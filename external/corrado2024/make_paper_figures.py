@@ -105,7 +105,7 @@ with open(f"{OUT}/table3_budget.csv", "w") as fh:
 
 # ---------------- Fig. 1: reproduction ----------------
 fig, ax = plt.subplots(figsize=(3.5, 2.5))
-for a, lab, c in [("x2_policy", "x2 policy data", ORANGE), ("translate_goal", "x2 via TranslateGoal", BLUE), ("no_da", "x1 policy data", GREY)]:
+for a, lab, c in [("x2_policy", "x2 policy data", ORANGE), ("translate_goal", "exact TranslateGoal", BLUE), ("no_da", "no augmentation (x1)", GREY)]:
     g, m, lo, hi, n = curve(RUNS[a], xmax=1.85e5)
     ax.fill_between(g / 1e5, lo, hi, color=c, alpha=0.18, lw=0)
     ax.plot(g / 1e5, m, color=c, lw=1.6, label=f"{lab} (n={n})")
@@ -142,7 +142,7 @@ ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, columnspacing=1
 fig.savefig(f"{OUT}/fig2_dose_response.svg"); fig.savefig(f"{OUT}/fig2_dose_response.png"); plt.close(fig)
 
 # ---------------- Fig. 3: mechanism and correction at 1 cm ----------------
-M = [("translate_goal", "exact\n(\u03c3 = 0)", BLUE), ("n10_a1", "every\ncopy", RED), ("s10_a1", "state\nonly", RED),
+M = [("translate_goal", "exact\n(\u03c3 = 0)", BLUE), ("n10_a1", "every\ncopy", RED), ("s10_a1", "next state\nonly", RED),
      ("r10_a1", "reward\nonly", PURPLE), ("m10_a1", "pushes\nonly", ORANGE), ("l10_a1", "every copy\n+ correction", GREEN)]
 fig, ax = plt.subplots(figsize=(3.5, 2.5))
 ax.axhspan(b_lo, b_hi, color=GREY, alpha=0.18, lw=0); ax.axhline(iqm(S["no_da"]), color=GREY, lw=0.9)
@@ -324,6 +324,37 @@ pm_ = np.mean([abs((q := rb.permutation(z_))[:len(t_)].mean() - q[len(t_):].mean
 out.append(f"MEAN SCORE exact {t_.mean():.2f} vs x1 {x_.mean():.2f}, permutation test of the means p = {pm_:.2g}")
 c25, m25 = S["l25_a1"][S["l25_a1"] >= .5], S["m25_a1"][S["m25_a1"] >= .5]
 out.append(f"2.5 cm, RUNS THAT LEARNED: corrected median {np.median(c25):.2f} vs pushes only {np.median(m25):.2f}, MWU p = {mannwhitneyu(c25, m25).pvalue:.2g} (post hoc)")
+# locality correction: share of copies repaired, and the mean shift left in the augmented buffer (from the counters in the run logs)
+import re as re_
+def corr_counts(arm, seed):
+    best = None
+    for f in glob.glob(os.path.join(RES, "logs_R*", f"{arm}_s{seed}.log")):
+        c = [(int(n), int(k)) for k, n in re_.findall(r"\[locality-correction\] (\d+)/(\d+)", open(f, errors="ignore").read())]
+        if c and (best is None or len(c) > len(best)): best = c
+    return best
+out.append("LOCALITY CORRECTION (share of copies repaired in the first and last 1e5 steps; mean shift of all copies in the buffer when the 3-evaluation mean of success first reaches 0.2 and 0.5)")
+for a, sg in (("l10_a1", 1.0), ("l25_a1", 2.5)):
+    fst, lst, sh = {}, {}, {.2: [], .5: []}
+    for s_, u, v in RUNS[a]:
+        c = corr_counts(a, s_)
+        if not c: continue
+        n, k = np.r_[0, [x[0] for x in c]], np.r_[0, [x[1] for x in c]]
+        fst[s_], lst[s_] = k[1] / n[1], (k[-1] - k[-2]) / (n[-1] - n[-2])
+        m3 = np.convolve(v, np.ones(3) / 3, "same"); m3[0] = v[0]; m3[-1] = v[-1]
+        for th in sh:
+            hit = np.where(m3 >= th)[0]
+            if len(hit):
+                st = 2 * u[hit[0]]; sh[th].append((1 - np.interp(st, n, k) / st) * sg * np.sqrt(np.pi / 2))
+    out.append(f"  {a}: first " + " ".join(f"{s_}:{x:.2f}" for s_, x in fst.items()) + "; last " + " ".join(f"{s_}:{x:.2f}" for s_, x in lst.items()))
+    ok = [s_ for s_ in fst if lst[s_] < .95]
+    out.append(f"    mean without runs that never approached the block: first {np.mean([fst[q] for q in ok]):.2f}, last {np.mean([lst[q] for q in ok]):.2f} (n = {len(ok)}); "
+               + "; ".join(f"mean shift at success {th}: {min(x):.2f}-{max(x):.2f} cm (n = {len(x)})" for th, x in sh.items()) + f"; every copy at this sigma: {sg * np.sqrt(np.pi / 2):.2f} cm")
+rb2 = np.random.default_rng(1)
+dr = [iqm(rb2.choice(S["r10_a1"], 10)) - iqm(rb2.choice(S["translate_goal"], 10)) for _ in range(5000)]
+out.append(f"IQM DIFFERENCE reward only - exact: {iqm(S['r10_a1']) - iqm(S['translate_goal']):.2f} [{np.percentile(dr, 2.5):.2f}, {np.percentile(dr, 97.5):.2f}]")
+out.append("BREAK-EVEN ERROR AT OTHER MEASUREMENT POINTS (mean / IQM, cm): " + ", ".join(
+    f"{at:.0f}: {crossing([score(RUNS[a], at).mean() for a in EV], score(RUNS['no_da'], at).mean()):.2f} / {crossing([iqm(score(RUNS[a], at)) for a in EV], iqm(score(RUNS['no_da'], at))):.2f}"
+    for at in (1.2e5, 1.5e5, 1.8e5, 2.0e5)))
 out.append("NO-AUGMENTATION MEAN SCORE at 1.2 / 1.5 / 1.8 / 2.0e5: " + " / ".join(f"{score(RUNS['no_da'], at).mean():.2f}" for at in (1.2e5, 1.5e5, 1.8e5, 2.0e5)))
 D = {k: score(PR[k]) for k in ("d100_x1", "d100_tg", "d100_n03", "d100_n06")}; dn = np.r_[D["d100_n03"], D["d100_n06"]]
 out.append(f"PILOT delta = 10 cm: IQM x1 {iqm(D['d100_x1']):.2f}, exact {iqm(D['d100_tg']):.2f}, 0.3 cm {iqm(D['d100_n03']):.2f}, 0.6 cm {iqm(D['d100_n06']):.2f}; "
