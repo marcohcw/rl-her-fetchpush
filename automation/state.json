@@ -338,11 +338,15 @@
   },
   "R101": {
    "launched": "2026-12-28T00:06+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2026-12-28T09:32+00:00",
+   "runs_with_results": 4
   },
   "R102": {
    "launched": "2026-12-28T01:27+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2026-12-28T09:32+00:00",
+   "runs_with_results": 4
   },
   "R103": {
    "launched": "2026-12-28T01:57+00:00",
@@ -355,6 +359,12 @@
   "R105": {
    "launched": "2026-12-28T06:31+00:00",
    "last_status": "running"
+  },
+  "R147": {
+   "launched": "2026-12-28T09:32+00:00"
+  },
+  "R148": {
+   "launched": "2026-12-28T09:32+00:00"
   }
  }
 }
