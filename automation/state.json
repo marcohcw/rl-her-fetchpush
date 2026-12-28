@@ -377,7 +377,8 @@
    "last_status": "running"
   },
   "R150": {
-   "launched": "2026-12-28T13:15+00:00"
+   "launched": "2026-12-28T13:15+00:00",
+   "last_status": "running"
   }
  }
 }
