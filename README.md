@@ -22,6 +22,7 @@ through which part of the learning update does the error act, and can a simple c
 | `TranslateGoal` augmentation | Ablations: error in the reward only, in the next state only, on push outcomes only |
 | PandaPush-v3 environment | Locality correction: resets resting blocks that the gripper could not have reached |
 | | Experiment design, runs, statistics and figures |
+| | Two small additions that change no result of the paper: read-only diagnostics (`actor_stats.patch`) and the success tolerance as an option (`panda_gym.patch`) |
 
 ## Where things are
 
@@ -85,6 +86,14 @@ python external/corrado2024/launch.py --work work --names n10_a1 l10_a1 --seeds 
 # a quick check that everything runs (a few minutes)
 python external/corrado2024/launch.py --work work --names l10_a1 --seeds 0 --steps 12000 --parallel 1
 ```
+
+Results go to `work/results/PandaPush-v3/<name>/ddpg/run_<seed>/`. To plot a few conditions of your own:
+
+```bash
+python external/corrado2024/plot.py work/results --out my_plot
+```
+
+`make_paper_figures.py work/results <folder>` makes the full set of figures and tests once every condition below has runs.
 
 | Condition in the paper | Name in `runs.txt` |
 |---|---|

@@ -69,6 +69,7 @@ for name, Env in (("PandaPush-v3", PandaPushEnv), ("PandaSlide-v3", PandaSlideEn
     viol = rule & moved
     say(f"{name}: {len(S)} transitions (1400 episodes: random, scripted, noisy scripted)")
     say(f"  object moved > 1 mm in {moved.mean():.1%}; median one-step displacement when moving {np.median(disp[moved]):.2f} cm")
+    say(f"  mean one-step displacement over all steps {disp.mean():.2f} cm, over steps in which the object moved {disp[moved].mean():.2f} cm")
     say(f"  rule applies to {rule.mean():.1%}; object moved anyway in {viol.sum()} of {rule.sum()} ({viol.sum() / rule.sum():.3%}), "
         f"largest such move {disp[viol].max() if viol.any() else 0:.2f} cm")
     say(f"  without the speed condition: applies to {rule_nospeed.mean():.1%}; object moved in {(rule_nospeed & moved).sum() / rule_nospeed.sum():.1%} of those")

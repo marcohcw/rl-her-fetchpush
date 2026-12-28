@@ -24,7 +24,7 @@ Paper's result: TranslateGoal roughly doubles data efficiency over no extra data
 | panda-gym fork uses the gymnasium API; SB3 1.x + gym 0.25 call `env.seed()` and expect `reset() -> obs` | `gym_compat.py` shim (`OldGymAPI` wrapper) in `train.py` |
 | install script is for their cluster | `setup.sh` |
 
-All fixes are in `repro.patch`; `setup.sh` fixes the versions that matter (with `exact`, all of them). Tested on Linux (Python 3.11.15, torch 2.15 CPU):
+All fixes are in `repro.patch`; `setup.sh` fixes the versions that matter (with `exact`, all of them). Tested on Linux with Python 3.11 and torch 2.15 (CPU, December 2026) and, for the `exact` list, torch 2.5.1:
 about 85 env steps/s per run on one core.
 
 ## Files

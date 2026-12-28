@@ -87,6 +87,10 @@ CONDS = [("no_da", "No augmentation (x1)"), ("x2_policy", "x2 policy data"), ("t
          ("m10_a1", "1 cm, pushes only"), ("m25_a1", "2.5 cm, pushes only"), ("l10_a1", "1 cm + correction"),
          ("l25_a1", "2.5 cm + correction")]
 RUNS = {a: load(a) for a, _ in CONDS}
+missing = [a for a, _ in CONDS if not RUNS[a]]
+if missing:
+    sys.exit(f"No runs found in {RES}/PandaPush-v3 for: {' '.join(missing)}.\nThis script needs every condition of the paper. "
+             "To plot a few conditions of your own, use external/corrado2024/plot.py.")
 S = {a: score(RUNS[a]) for a, _ in CONDS}
 
 # ---------------- score at 1.8e5 updates (table1_results.csv) ----------------
@@ -94,7 +98,7 @@ with open(f"{OUT}/table1_results.csv", "w") as fh:
     fh.write("condition,label,n,seeds,iqm,ci_lo,ci_hi,mean,sd,learned\n")
     for a, lab in CONDS:
         v = S[a]; lo, hi = boot(v)
-        fh.write(f"{a},{lab},{len(v)},{' '.join(str(s) for s, _, _ in RUNS[a])},{iqm(v):.3f},{lo:.3f},{hi:.3f},"
+        fh.write(f'{a},"{lab}",'f"{len(v)},{' '.join(str(s) for s, _, _ in RUNS[a])},{iqm(v):.3f},{lo:.3f},{hi:.3f},"
                  f"{v.mean():.3f},{v.std(ddof=1):.3f},{int((v >= .5).sum())}\n")
 # ---------------- robustness to the measurement point (table3_budget.csv) ----------------
 with open(f"{OUT}/table3_budget.csv", "w") as fh:
@@ -143,7 +147,7 @@ fig.savefig(f"{OUT}/fig2_dose_response.svg"); fig.savefig(f"{OUT}/fig2_dose_resp
 
 # ---------------- Fig. 3: mechanism and correction at 1 cm ----------------
 M = [("translate_goal", "exact\n(\u03c3 = 0)", BLUE), ("n10_a1", "every\ncopy", RED), ("s10_a1", "next state\nonly", RED),
-     ("r10_a1", "reward\nonly", PURPLE), ("m10_a1", "pushes\nonly", ORANGE), ("l10_a1", "every copy\n+ correction", GREEN)]
+     ("r10_a1", "reward\nonly", PURPLE), ("m10_a1", "pushes\nonly", ORANGE), ("l10_a1", "corrected", GREEN)]
 fig, ax = plt.subplots(figsize=(3.5, 2.5))
 ax.axhspan(b_lo, b_hi, color=GREY, alpha=0.18, lw=0); ax.axhline(iqm(S["no_da"]), color=GREY, lw=0.9)
 ax.text(5.45, iqm(S["no_da"]) - 0.03, "no augmentation", color="#666666", fontsize=7, ha="right", va="top")
@@ -301,6 +305,8 @@ for a in ("no_da", "n10_a1", "n25_a1"):
             m5 = np.convolve(v, np.ones(5) / 5, "valid"); hit = u[2:-2][m5 >= .5]
             out.append(f"  {a} seed {s_}: to {int(u.max())}, reaches 0.5 at {int(hit[0]) if len(hit) else 'never'}, last 5: {v[-5:].mean():.2f}")
 STUCK = lambda a: sum(np.convolve(v, np.ones(5) / 5, "valid")[u[2:-2] <= AT].max() <= .2 for _, u, v in RUNS[a])
+LONG = [(a, s_, r) for a in ("no_da", "n10_a1", "n25_a1") for r in RUNS[a] for s_ in [r[0]] if r[1].max() > 2.6e5]
+out.append("LONGER RUNS AT THE SAME POINT, 2.7e5 updates (mean of the 5 nearest evaluations): " + ", ".join(f"{a} seed {s_} {score([r], 2.7e5)[0]:.2f}" for a, s_, r in LONG))
 out.append("RUNS WHOSE 5-EVALUATION MEAN NEVER EXCEEDED 0.2 BY 1.8e5: " + ", ".join(f"{a} {STUCK(a)}/{len(RUNS[a])}" for a, _ in CONDS if a != "x2_policy"))
 out.append("H2 (later runs) AND H3 AT OTHER THRESHOLDS (Fisher p): " + ", ".join(
     f"{th}: {fp(S['m_late'], S['n_pool'], th):.2g} / {fp(S['l_pool'], S['n_pool'], th):.2g}" for th in (.3, .5, .7)))

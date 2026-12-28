@@ -1,10 +1,12 @@
 PandaPush-v3: 49732 transitions (1400 episodes: random, scripted, noisy scripted)
   object moved > 1 mm in 29.5%; median one-step displacement when moving 1.80 cm
+  mean one-step displacement over all steps 0.63 cm, over steps in which the object moved 2.12 cm
   rule applies to 51.4%; object moved anyway in 4 of 25566 (0.016%), largest such move 0.89 cm
   without the speed condition: applies to 60.0%; object moved in 13.5% of those
   end-effector one-step move: median 2.69 cm, 99.9th percentile 8.23 cm, max 10.18 cm
 PandaSlide-v3: 62384 transitions (1400 episodes: random, scripted, noisy scripted)
   object moved > 1 mm in 55.1%; median one-step displacement when moving 2.89 cm
+  mean one-step displacement over all steps 1.55 cm, over steps in which the object moved 2.81 cm
   rule applies to 35.1%; object moved anyway in 4 of 21892 (0.018%), largest such move 0.69 cm
   without the speed condition: applies to 76.1%; object moved in 53.7% of those
   end-effector one-step move: median 2.44 cm, 99.9th percentile 8.21 cm, max 9.59 cm

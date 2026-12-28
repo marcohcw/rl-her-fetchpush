@@ -73,6 +73,7 @@ RUNS LONGER THAN 2e5 UPDATES (first update at which the 5-evaluation mean reache
   n10_a1 seed 1: to 280000, reaches 0.5 at never, last 5: 0.42
   n10_a1 seed 2: to 280000, reaches 0.5 at never, last 5: 0.18
   n25_a1 seed 0: to 280000, reaches 0.5 at never, last 5: 0.08
+LONGER RUNS AT THE SAME POINT, 2.7e5 updates (mean of the 5 nearest evaluations): no_da seed 0 0.55, no_da seed 1 0.46, no_da seed 2 0.48, n10_a1 seed 0 0.07, n10_a1 seed 1 0.42, n10_a1 seed 2 0.18, n25_a1 seed 0 0.08
 RUNS WHOSE 5-EVALUATION MEAN NEVER EXCEEDED 0.2 BY 1.8e5: no_da 3/10, translate_goal 3/10, n02_a1 1/10, n03_a1 3/10, n05_a1 2/10, n10_a1 9/10, n25_a1 10/10, r10_a1 2/10, s10_a1 7/10, m10_a1 2/10, m25_a1 2/10, l10_a1 0/10, l25_a1 1/10
 H2 (later runs) AND H3 AT OTHER THRESHOLDS (Fisher p): 0.3: 3.1e-06 / 3e-10, 0.5: 1.9e-05 / 3.4e-09, 0.7: 0.0015 / 4.5e-05
 SPEED OF THE CORRECTED RUNS (learned; Fisher p / MWU p)
