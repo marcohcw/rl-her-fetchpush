@@ -145,23 +145,23 @@ ax.set_ylabel("success at 1.8\u00d710\u2075 updates")
 ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, columnspacing=1.0, handlelength=1.6)
 fig.savefig(f"{OUT}/fig2_dose_response.svg"); fig.savefig(f"{OUT}/fig2_dose_response.png"); plt.close(fig)
 
-# ---------------- Fig. 3: mechanism and correction at 1 cm ----------------
+# ---------------- Fig. 3: next state or reward, 1 cm (Fig. 4 of the paper is drawn by controls.py) ----------------
 M = [("translate_goal", "exact\n(\u03c3 = 0)", BLUE), ("n10_a1", "every\ncopy", RED), ("s10_a1", "next state\nonly", RED),
-     ("r10_a1", "reward\nonly", PURPLE), ("m10_a1", "pushes\nonly", ORANGE), ("l10_a1", "corrected", GREEN)]
-fig, ax = plt.subplots(figsize=(3.5, 2.5))
+     ("r10_a1", "reward\nonly", PURPLE)]
+fig, ax = plt.subplots(figsize=(3.5, 2.2))
 ax.axhspan(b_lo, b_hi, color=GREY, alpha=0.18, lw=0); ax.axhline(iqm(S["no_da"]), color=GREY, lw=0.9)
-ax.text(5.45, iqm(S["no_da"]) - 0.03, "no augmentation", color="#666666", fontsize=7, ha="right", va="top")
+ax.text(3.45, iqm(S["no_da"]) + 0.09, "no augmentation", color="#666666", fontsize=7, ha="right", va="bottom")
 for i, (a, lab, c) in enumerate(M):
     v = S[a]
     ax.scatter(i + RNG.uniform(-0.13, 0.13, len(v)), v, s=11, color=c, alpha=0.6, lw=0, zorder=3)
     ax.plot([i - 0.26, i + 0.26], [iqm(v)] * 2, color="black", lw=1.6, zorder=4)
     ax.text(i, 1.03, f"{int((v >= .5).sum())}/{len(v)}", ha="center", va="bottom", fontsize=7)
-ax.set_xticks(range(len(M))); ax.set_xticklabels([m[1] for m in M], fontsize=6.5)
+ax.set_xticks(range(len(M))); ax.set_xticklabels([m[1] for m in M])
 ax.set_ylim(-0.02, 1.12); ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0]); ax.set_xlim(-0.5, len(M) - 0.5)
 ax.set_ylabel("success at 1.8\u00d710\u2075 updates")
 fig.savefig(f"{OUT}/fig3_mechanism.svg"); fig.savefig(f"{OUT}/fig3_mechanism.png"); plt.close(fig)
 
-# ---------------- Fig. 4: every seed's learning curve ----------------
+# ---------------- supplementary: every seed's learning curve ----------------
 P4 = [("translate_goal", "exact (\u03c3 = 0)", BLUE), ("n10_a1", "1 cm, every copy", RED),
       ("l10_a1", "1 cm + correction", GREEN), ("l25_a1", "2.5 cm + correction", GREEN)]
 fig, axs = plt.subplots(2, 2, figsize=(3.5, 3.0), sharex=True, sharey=True)

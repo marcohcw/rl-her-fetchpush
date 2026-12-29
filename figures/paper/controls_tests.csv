@@ -1,0 +1,6 @@
+set,comparison,learned_a,n_a,learned_b,n_b,fisher_p,holm_p,mwu_p
+"PRIMARY C1-C3","C1 resting only vs pushes only",0,20,12,20,4.51e-05,0.000135,1.25e-05
+"PRIMARY C1-C3","C2 random copies vs pushes only",8,20,12,20,0.343,0.343,0.0639
+"PRIMARY C1-C3","C3 random copies vs corrected",5,20,18,20,6.86e-05,0.000137,5.25e-05
+"PRIMARY F1-F2","F1 duplicates vs 1 cm on every copy",1,10,0,10,1,0.00117,0.000583
+"PRIMARY F1-F2","F2 duplicates vs no augmentation",1,10,0,10,1,0.85,0.85
