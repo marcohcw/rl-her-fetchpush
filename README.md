@@ -58,11 +58,12 @@ errors of the learned models are in `external/corrado2024/offline/`. To repeat t
 installs what they need except scikit-learn:
 
 ```bash
-source work/venv/bin/activate && pip install scikit-learn        # setup.sh made this environment
+uv pip install -p work/venv/bin/python scikit-learn        # the environment that setup.sh made
+PY=$PWD/work/venv/bin/python
 cd external/corrado2024/offline
-python physics_checks.py ../../../work/panda-gym physics_checks_result.txt          # about 3 minutes
-python train_dynamics_models.py ../../../work/panda-gym out                         # model_error_fork.csv, about 7 minutes
-python train_prob_dynamics_models.py ../../../work/panda-gym out                    # model_error_prob_fork.csv
+$PY physics_checks.py ../../../work/panda-gym physics_checks_result.txt          # about 3 minutes
+$PY train_dynamics_models.py ../../../work/panda-gym out                         # model_error_fork.csv, about 7 minutes
+$PY train_prob_dynamics_models.py ../../../work/panda-gym out                    # model_error_prob_fork.csv
 ```
 
 ## Install the training environment
