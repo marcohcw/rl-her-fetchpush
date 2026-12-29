@@ -443,7 +443,8 @@
    "last_status": "running"
   },
   "R73": {
-   "launched": "2026-12-29T08:09+00:00"
+   "launched": "2026-12-29T08:09+00:00",
+   "last_status": "running"
   }
  }
 }
