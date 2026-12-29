@@ -5,7 +5,7 @@ Usage (from the repository root):
 
 Reads   <results>/PandaPush-v3/<condition>/ddpg/run_<seed>/evaluations.npz
 Writes  <out>/fig1_reproduction.{svg,png}, fig2_dose_response.{svg,png}, fig3_mechanism.{svg,png},
-        fig4_seeds.{svg,png}, table1_results.csv (success at 1.8e5 updates), table3_budget.csv (four measurement
+        supp_seeds.{svg,png}, table1_results.csv (success at 1.8e5 updates), table3_budget.csv (four measurement
         points), table6_tests.csv (both tests), table5_pilots.csv (pilots) and paper_numbers.txt
         (every test, interval and count quoted in the text)
 
@@ -175,7 +175,7 @@ for ax, (a, lab, c) in zip(axs.flat, P4):
 for ax in axs[1]: ax.set_xlabel("updates (\u00d710\u2075)")
 for ax in axs[:, 0]: ax.set_ylabel("success")
 fig.tight_layout(h_pad=0.8, w_pad=0.6)
-fig.savefig(f"{OUT}/fig4_seeds.svg"); fig.savefig(f"{OUT}/fig4_seeds.png"); plt.close(fig)
+fig.savefig(f"{OUT}/supp_seeds.svg"); fig.savefig(f"{OUT}/supp_seeds.png"); plt.close(fig)
 
 # ---------------- pilots (table5_pilots.csv) ----------------
 from scipy.stats import fisher_exact, mannwhitneyu

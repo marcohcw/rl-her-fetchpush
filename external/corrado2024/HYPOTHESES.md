@@ -11,6 +11,9 @@ paper itself was later moved out of the repository). `git show 40f6388:paper/pap
 | Success criterion of the correction | `40f6388`, 19 Dec 2026 17:56 | "at least 6 of 10 runs learning at 1 and 2.5 cm, against 0 of 6 without it" |
 | Three primary tests, pooling and Holm correction | `394bb24`, 26 Dec 2026 20:29, after all runs of the paper had finished | see `make_paper_figures.py` at that commit; the H2 test then used all 20 push-only runs (12/20 vs 0/20, p = 4.5e-5) |
 | Primary H2 test restricted to the 13 push-only runs launched after H2 was written | `0fd29d0`, 27 Dec 2026 05:53, with both results known | 9/13 vs 0/20, p = 1.9e-5; changed because the first seven runs had suggested H2; no conclusion changes |
+| Threshold for "a run learned" (score of at least 0.5) | `c9c3e8c`, 11 Dec 2026 13:13 | before any run for H1 or the correction |
+| Controls: resting only, random copies (tests C1-C3) | `43f7658`, 27 Dec 2026 04:37; first run started 05:55 | `PREREGISTRATION_round10.md`, with amendments of the same day |
+| Control: exact duplicates (tests F1-F2) | `7301920`, 27 Dec 2026 19:07; first run started 28 Dec 17:40 | `PREREGISTRATION_round15.md` |
 
 Differences between the committed text and the paper: H1 gained "mainly" and is stated for "this error" only; H3 as tested is narrower
 than the committed sentence, because the correction leaves untouched blocks near the gripper noisy. The thresholds of the

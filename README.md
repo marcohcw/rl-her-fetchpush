@@ -53,9 +53,17 @@ python external/corrado2024/controls.py results/corrado2024 figures/paper
 | Table III, and every other test | `table6_tests.csv`, `paper_numbers.txt`; the pre-registered controls: `controls_tests.csv`, `controls.txt` |
 
 The other files there are supplementary. Runs of pre-registered rounds that are not finished yet are left out automatically.
-The simulator checks quoted in the paper (how often labels flip, how often the correction is wrong, chance level) are in
-`external/corrado2024/offline/physics_checks_result.txt`, and the errors of the learned models in `offline/model_error_fork.csv`
-and `offline/model_error_prob_fork.csv`, each written by the script of the same topic in that folder.
+The simulator checks quoted in the paper (how often labels flip, how often the correction is wrong, chance level) and the
+errors of the learned models are in `external/corrado2024/offline/`. To repeat them after `setup.sh` (below), which also
+installs what they need except scikit-learn:
+
+```bash
+source work/venv/bin/activate && pip install scikit-learn        # setup.sh made this environment
+cd external/corrado2024/offline
+python physics_checks.py ../../../work/panda-gym physics_checks_result.txt          # about 3 minutes
+python train_dynamics_models.py ../../../work/panda-gym out                         # model_error_fork.csv, about 7 minutes
+python train_prob_dynamics_models.py ../../../work/panda-gym out                    # model_error_prob_fork.csv
+```
 
 ## Install the training environment
 
