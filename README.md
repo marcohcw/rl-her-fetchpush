@@ -21,6 +21,7 @@ through which part of the learning update does the error act, and can a simple c
 | DDPG, replay buffers, training and evaluation loop | `NoisyTranslateGoal`: a known Gaussian error in the block's next position in every copy |
 | `TranslateGoal` augmentation | Ablations: error in the reward only, in the next state only, on push outcomes only |
 | PandaPush-v3 environment | Locality correction: resets resting blocks that the gripper could not have reached |
+| | Controls: error on resting blocks only, on a matched share of random copies, and exact duplicates |
 | | Experiment design, runs, statistics and figures |
 | | Two small additions that change no result of the paper: read-only diagnostics (`actor_stats.patch`) and the success tolerance as an option (`panda_gym.patch`) |
 
@@ -36,19 +37,20 @@ through which part of the learning update does the error act, and can a simple c
 
 ## Regenerate every figure and test from the raw logs
 
-About 15 seconds on a laptop:
+About a minute on a laptop:
 
 ```bash
 git clone https://github.com/marcohcw/rl-her-fetchpush.git && cd rl-her-fetchpush
 pip install -r requirements.txt
 python external/corrado2024/make_paper_figures.py results/corrado2024 figures/paper
+python external/corrado2024/controls.py results/corrado2024 figures/paper
 ```
 
 | In the paper | File in `figures/paper/` |
 |---|---|
-| Fig. 1, 2, 3 | `fig1_reproduction`, `fig2_dose_response`, `fig3_mechanism` (`.svg`, `.png`) |
-| Table II | `table1_results.csv` |
-| Table III, and every other test | `table6_tests.csv`, `paper_numbers.txt` |
+| Fig. 1, 2, 3, 4 | `fig1_reproduction`, `fig2_dose_response`, `fig3_mechanism`, `fig4_controls` (`.svg`, `.png`) |
+| Table II | `table1_results.csv`, `controls.csv` |
+| Table III, and every other test | `table6_tests.csv`, `paper_numbers.txt`; the pre-registered controls: `controls_tests.csv`, `controls.txt` |
 
 The other files there are supplementary. Runs of pre-registered rounds that are not finished yet are left out automatically.
 The simulator checks quoted in the paper (how often labels flip, how often the correction is wrong, chance level) are in
@@ -102,13 +104,16 @@ python external/corrado2024/plot.py work/results --out my_plot
 | 1 cm error in the reward only, next state only | `r10_a1`, `s10_a1` |
 | pushes only, 1 and 2.5 cm | `m10_a1`, `m25_a1` |
 | corrected, 1 and 2.5 cm | `l10_a1`, `l25_a1` |
+| resting only, 1 and 2.5 cm | `rs10_a1`, `rs25_a1` |
+| random copies, share as pushes only / as corrected | `qp10_a1`, `qp25_a1` / `ql10_a1`, `ql25_a1` |
+| exact duplicates | `cp_a1` |
 
 **Hyperparameters:** 3 layers of 256 units for actor and critic, Adam with learning rate 1e-3, γ = 0.95, target update
 rate 0.05, 256 real and 256 augmented transitions per update, one update per 2 steps after the first 1,000, buffer of 1e6,
 action noise 0.2, random action probability 0.3.
 
 **Runtime:** 4.3 hours per run on average on a Kaggle CPU machine (4 virtual cores, two runs at a time, no GPU); about
-760 run-hours for the 176 runs with timing logs.
+1,070 run-hours for the 246 runs of the paper with timing logs.
 
 ## Known limitations
 
@@ -117,7 +122,8 @@ action noise 0.2, random action probability 0.3.
 - A seed fixes the network, the exploration noise and the replay sampling, but not the environment, which the source code
   reseeds at every reset. Re-running a seed gives a different run from the same distribution, not the same curve.
 - With 10 seeds per condition, intervals are wide. The controls that separate *which* copies are wrong from *how many*
-  are pre-registered in `external/corrado2024/PREREGISTRATION_round10.md`.
+  (`external/corrado2024/PREREGISTRATION_round10.md`) settle this for the correction, but not for pushes-only error. A repeat
+  of the comparison conditions on new seeds is not finished.
 
 ## Generative AI and collaboration
 
