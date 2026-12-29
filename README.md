@@ -58,7 +58,7 @@ errors of the learned models are in `external/corrado2024/offline/`. To repeat t
 installs what they need except scikit-learn:
 
 ```bash
-uv pip install -p work/venv/bin/python scikit-learn        # the environment that setup.sh made
+uv pip install -p work/venv/bin/python "scikit-learn<1.6" "numpy<1.24" "scipy<1.12"     # keeps the versions of setup.sh
 PY=$PWD/work/venv/bin/python
 cd external/corrado2024/offline
 $PY physics_checks.py ../../../work/panda-gym physics_checks_result.txt          # about 3 minutes
