@@ -515,7 +515,8 @@
    "last_status": "running"
   },
   "R142": {
-   "launched": "2026-12-30T03:53+00:00"
+   "launched": "2026-12-30T03:53+00:00",
+   "last_status": "running"
   }
  }
 }
