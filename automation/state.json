@@ -539,7 +539,8 @@
    "last_status": "running"
   },
   "R146": {
-   "launched": "2026-12-30T11:39+00:00"
+   "launched": "2026-12-30T11:39+00:00",
+   "last_status": "running"
   }
  }
 }
