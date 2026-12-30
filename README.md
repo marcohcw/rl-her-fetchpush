@@ -52,7 +52,16 @@ python external/corrado2024/controls.py results/corrado2024 figures/paper
 | Table II | `table1_results.csv`, `controls.csv` |
 | Table III, and every other test | `table6_tests.csv`, `paper_numbers.txt`; the pre-registered controls and everything on new seeds: `controls_tests.csv`, `controls.txt` |
 
-The other files there are supplementary. `results/` also holds runs of further registered rounds that the paper does not use; the scripts leave them out.
+The other files there are supplementary. `results/` also holds runs of registered rounds that were not finished when the paper was written. The scripts leave them out:
+
+| Round (`PREREGISTRATION_round<N>.md`) | What it tests |
+|---|---|
+| 8 (rest of it) | PandaSlide with 10 seeds; three more seeds with twice the real data |
+| 9, 13 | copies whose error comes from a learned dynamics model |
+| 11 | error only on resting blocks out of reach; four copies per transition |
+| 12 | dropping the copies that the correction would reset |
+| 14 | H1 on new seeds; position and velocity shifted together; a constant shift; label-flipping copies only |
+
 The simulator checks quoted in the paper (how often labels flip, how often the correction is wrong, chance level) and the
 errors of the learned models are in `external/corrado2024/offline/`. To repeat them after `setup.sh` (below), which also
 installs what they need except scikit-learn:
@@ -85,14 +94,15 @@ There is no dataset to download: all data come from the PyBullet simulator.
 
 Every condition uses the same settings and differs only in its line in `external/corrado2024/runs.txt`. Seeds 0-9
 (0-6 for twice the real data; also 10-19 for `no_da`, `translate_goal`, `m10_a1`, `m25_a1`, `l10_a1`, `l25_a1`), 400,000 environment steps, tested every 10,000 steps on 80 episodes. Give
-`--steps 400000`, because the launcher's default is the source paper's 600,000.
+`--steps 400000`, because the launcher's default is the source paper's 600,000, and `--max-hours`, because it otherwise stops
+all runs after 11 hours (the limit of a Kaggle session). Twenty runs, four at a time, take about 21 hours on 4 cores.
 
 ```bash
 # the two baselines: no augmentation, and exact TranslateGoal
-python external/corrado2024/launch.py --work work --names no_da translate_goal --seeds 0 1 2 3 4 5 6 7 8 9 --steps 400000 --parallel 4
+python external/corrado2024/launch.py --work work --names no_da translate_goal --seeds 0 1 2 3 4 5 6 7 8 9 --steps 400000 --parallel 4 --max-hours 48
 
 # a 1 cm error on every copy, and the same error followed by the locality correction
-python external/corrado2024/launch.py --work work --names n10_a1 l10_a1 --seeds 0 1 2 3 4 5 6 7 8 9 --steps 400000 --parallel 4
+python external/corrado2024/launch.py --work work --names n10_a1 l10_a1 --seeds 0 1 2 3 4 5 6 7 8 9 --steps 400000 --parallel 4 --max-hours 48
 
 # a quick check that everything runs (a few minutes)
 python external/corrado2024/launch.py --work work --names l10_a1 --seeds 0 --steps 12000 --parallel 1
@@ -104,7 +114,8 @@ Results go to `work/results/PandaPush-v3/<name>/ddpg/run_<seed>/`. To plot a few
 python external/corrado2024/plot.py work/results --out my_plot
 ```
 
-`make_paper_figures.py work/results <folder>` makes the full set of figures and tests once every condition below has runs.
+Once every condition below has runs, `make_paper_figures.py work/results <folder>` makes Fig. 1-3 with their tables and tests, and
+`controls.py work/results <folder>` makes Fig. 4 and the control tests.
 
 | Condition in the paper | Name in `runs.txt` |
 |---|---|

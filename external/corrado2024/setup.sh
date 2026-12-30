@@ -6,7 +6,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="${1:-$PWD/corrado2024_work}"
-mkdir -p "$WORK" && cd "$WORK"
+mkdir -p "$WORK" && cd "$WORK" && WORK="$PWD"     # absolute from here on, so that a relative WORKDIR also works
 
 # 1. Python 3.11 in its own venv (their stack needs numpy<1.24, which has no wheels for newer Pythons)
 command -v uv >/dev/null || pip install -q uv

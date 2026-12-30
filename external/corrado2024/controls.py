@@ -133,7 +133,7 @@ say("SHARE OF COPIES WITH ERROR in the whole run (mean over seeds, from the run 
 def last(arm, pat):
     v = []
     for s in range(10):
-        for g in glob.glob(f"{RES}/logs_R*/{arm}_s{s}.log"):
+        for g in glob.glob(f"{RES}/logs_R*/{arm}_s{s}.log") + glob.glob(f"{RES}/../logs/{arm}_s{s}.log"):
             m = re.findall(pat, open(g, errors="ignore").read())
             if m: v.append(m[-1])
     return np.array([[float(x) for x in np.atleast_1d(q)] for q in v])
@@ -150,7 +150,7 @@ def early(arm, pat, share):
     """Mean share of noisy copies among the first 1e5."""
     v = []
     for s in range(10):
-        for g in glob.glob(f"{RES}/logs_R*/{arm}_s{s}.log"):
+        for g in glob.glob(f"{RES}/logs_R*/{arm}_s{s}.log") + glob.glob(f"{RES}/../logs/{arm}_s{s}.log"):
             m = re.findall(pat, open(g, errors="ignore").read())
             if m: v.append(share(min(m, key=lambda q: abs(float(q[-1]) - 1e5))))
     return np.mean(v)
@@ -215,7 +215,7 @@ for (stem, lab, c), x in zip(G, X):
 for x in (1.67, 4.02): ax.axvline(x, color="#dddddd", lw=0.7, zorder=0)
 for a, b in ((2, 3), (4, 5)):                                   # each control has the same share of noisy copies as the arm to its left
     y = -0.235; ax.plot([X[a] - .4, X[b] + .4], [y, y], color="#666666", lw=0.7, clip_on=False)
-    ax.text((X[a] + X[b]) / 2, y - 0.015, "matched share", ha="center", va="top", fontsize=7, color="#444444")
+    ax.text((X[a] + X[b]) / 2, y - 0.015, "same rule", ha="center", va="top", fontsize=7, color="#444444")
 ax.scatter([], [], s=14, marker="o", color="#555555", label="1 cm"); ax.scatter([], [], s=14, marker="^", color="#555555", label="2.5 cm")
 ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.86), handletextpad=0.2, borderpad=0.1)
 ax.set_xticks(X); ax.set_xticklabels([g[1] for g in G]); ax.set_xlim(-0.55, 6.5); ax.set_ylim(-0.02, 1.12); ax.set_yticks([0, .25, .5, .75, 1.0])

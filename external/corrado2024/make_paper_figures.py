@@ -186,8 +186,12 @@ PILOTS = [("PandaPush-v3", "d100_x1", "Push, delta 10 cm", "no augmentation"), (
           ("PandaSlide-v3", "s_x1", "Slide, delta 5 cm", "no augmentation"), ("PandaSlide-v3", "s_tg", "Slide, delta 5 cm", "exact TranslateGoal"),
           ("PandaSlide-v3", "s_n10", "Slide, delta 5 cm", "sigma 1 cm"), ("PandaSlide-v3", "s_l10", "Slide, delta 5 cm", "sigma 1 cm, corrected")]
 PR = {a: load(a, env) for env, a, _, _ in PILOTS}
-slide_end = min(u.max() for a in ("s_x1", "s_tg", "s_n10", "s_l10") for _, u, _ in PR[a])
-with open(f"{OUT}/table5_pilots.csv", "w") as fh:
+HAVE_PILOTS = all(PR.values())     # the pilots are not used in the paper; without them, their table and lines are skipped
+slide_end = min((u.max() for a in ("s_x1", "s_tg", "s_n10", "s_l10") for _, u, _ in PR[a]), default=0)
+if not HAVE_PILOTS:
+    print("pilot runs missing: table5_pilots.csv and the pilot lines are skipped")
+else:
+  with open(f"{OUT}/table5_pilots.csv", "w") as fh:
     fh.write("condition,setting,label,n,iqm_at_1.8e5,learned_at_1.8e5,iqm_at_common_end,common_end_updates\n")
     for env, a, setting, lab in PILOTS:
         v = score(PR[a]); end = slide_end if env == "PandaSlide-v3" else 2.0e5
@@ -249,7 +253,7 @@ out.append(f"  exact TranslateGoal, seeds 0-2 vs 3-9: {L(early)}/3 vs {L(later)}
 for s_, u, s in RUNS["translate_goal"]:
     if score([(s_, u, s)])[0] < .5:
         k = u <= AT + 1; out.append(f"  failed exact seed {s_}: success over its last 10 evaluations to 1.8e5 in [{s[k][-10:].min():.2f}, {s[k][-10:].max():.2f}]")
-for d1, d2 in [("d100_n03", "d100_tg"), ("d100_n06", "d100_tg")]:
+for d1, d2 in [("d100_n03", "d100_tg"), ("d100_n06", "d100_tg")] if HAVE_PILOTS else []:
     out.append(f"  pilot {d1} vs {d2}: MWU p = {mannwhitneyu(score(PR[d1]), score(PR[d2])).pvalue:.2g}")
 out.append("THRESHOLD CHECK (runs learned at 1.8e5 with threshold 0.3 / 0.5 / 0.7)")
 for a in ("translate_goal", "l10_a1"):
@@ -334,7 +338,7 @@ out.append(f"2.5 cm, RUNS THAT LEARNED: corrected median {np.median(c25):.2f} vs
 import re as re_
 def corr_counts(arm, seed):
     best = None
-    for f in glob.glob(os.path.join(RES, "logs_R*", f"{arm}_s{seed}.log")):
+    for f in glob.glob(os.path.join(RES, "logs_R*", f"{arm}_s{seed}.log")) + glob.glob(os.path.join(RES, "..", "logs", f"{arm}_s{seed}.log")):   # Kaggle sessions, or <work>/logs of launch.py
         c = [(int(n), int(k)) for k, n in re_.findall(r"\[locality-correction\] (\d+)/(\d+)", open(f, errors="ignore").read())]
         if c and (best is None or len(c) > len(best)): best = c
     return best
@@ -353,6 +357,7 @@ for a, sg in (("l10_a1", 1.0), ("l25_a1", 2.5)):
                 st = 2 * u[hit[0]]; sh[th].append((1 - np.interp(st, n, k) / st) * sg * np.sqrt(np.pi / 2))
     out.append(f"  {a}: first " + " ".join(f"{s_}:{x:.2f}" for s_, x in fst.items()) + "; last " + " ".join(f"{s_}:{x:.2f}" for s_, x in lst.items()))
     ok = [s_ for s_ in fst if lst[s_] < .95]
+    if not ok or not all(sh.values()): out.append("    (training logs missing)"); continue
     out.append(f"    mean without runs that never approached the block: first {np.mean([fst[q] for q in ok]):.2f}, last {np.mean([lst[q] for q in ok]):.2f} (n = {len(ok)}); "
                + "; ".join(f"mean shift at success {th}: {min(x):.2f}-{max(x):.2f} cm (n = {len(x)})" for th, x in sh.items()) + f"; every copy at this sigma: {sg * np.sqrt(np.pi / 2):.2f} cm")
 rb2 = np.random.default_rng(1)
@@ -362,10 +367,12 @@ out.append("BREAK-EVEN ERROR AT OTHER MEASUREMENT POINTS (mean / IQM, cm): " + "
     f"{at:.0f}: {crossing([score(RUNS[a], at).mean() for a in EV], score(RUNS['no_da'], at).mean()):.2f} / {crossing([iqm(score(RUNS[a], at)) for a in EV], iqm(score(RUNS['no_da'], at))):.2f}"
     for at in (1.2e5, 1.5e5, 1.8e5, 2.0e5)))
 out.append("NO-AUGMENTATION MEAN SCORE at 1.2 / 1.5 / 1.8 / 2.0e5: " + " / ".join(f"{score(RUNS['no_da'], at).mean():.2f}" for at in (1.2e5, 1.5e5, 1.8e5, 2.0e5)))
-D = {k: score(PR[k]) for k in ("d100_x1", "d100_tg", "d100_n03", "d100_n06")}; dn = np.r_[D["d100_n03"], D["d100_n06"]]
-out.append(f"PILOT delta = 10 cm: IQM x1 {iqm(D['d100_x1']):.2f}, exact {iqm(D['d100_tg']):.2f}, 0.3 cm {iqm(D['d100_n03']):.2f}, 0.6 cm {iqm(D['d100_n06']):.2f}; "
+if HAVE_PILOTS:
+  D = {k: score(PR[k]) for k in ("d100_x1", "d100_tg", "d100_n03", "d100_n06")}; dn = np.r_[D["d100_n03"], D["d100_n06"]]
+  out.append(f"PILOT delta = 10 cm: IQM x1 {iqm(D['d100_x1']):.2f}, exact {iqm(D['d100_tg']):.2f}, 0.3 cm {iqm(D['d100_n03']):.2f}, 0.6 cm {iqm(D['d100_n06']):.2f}; "
            f"both errors pooled vs x1 MWU p = {mannwhitneyu(dn, D['d100_x1']).pvalue:.2g}, vs exact p = {mannwhitneyu(dn, D['d100_tg']).pvalue:.2g}")
-out.append("EARLY EXACT RUNS WITH alpha = 0.5 (seeds 0-2): " + ", ".join(f"{v:.2f}" for v in score(load("tg_a05"))))
+if load("tg_a05"):
+  out.append("EARLY EXACT RUNS WITH alpha = 0.5 (seeds 0-2): " + ", ".join(f"{v:.2f}" for v in score(load("tg_a05"))))
 out.append("COMPUTE (from monitor.csv: elapsed seconds of the last finished episode)")
 hours = []
 later = lambda f: int(f.split("run_")[-1].split(os.sep)[0]) in ROUND8.get(f.split(os.sep)[-4], ()) or f.split(os.sep)[-4] in LATER_ARMS
