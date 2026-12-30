@@ -542,7 +542,9 @@
   },
   "R145": {
    "launched": "2026-12-30T11:18+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2026-12-30T19:34+00:00",
+   "runs_with_results": 4
   },
   "R146": {
    "launched": "2026-12-30T11:39+00:00",
@@ -559,6 +561,9 @@
   "R108": {
    "launched": "2026-12-30T16:22+00:00",
    "last_status": "running"
+  },
+  "R109": {
+   "launched": "2026-12-30T19:34+00:00"
   }
  }
 }
