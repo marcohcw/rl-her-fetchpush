@@ -8,6 +8,7 @@ Tests as fixed in PREREGISTRATION_round10.md and PREREGISTRATION_round15.md:
   F1-F2  Mann-Whitney U on scores, Holm over the two
   C1n-C3n  the same as C1-C3 against seeds 10-19 of the comparison arms (reported only once all 40 runs exist), also without
            the four runs that had finished before the amendment (1 cm, seeds 10 and 11), and pooled over seeds 0-19
+and the Push part of PREREGISTRATION_round8.md: P1, P2 (Mann-Whitney U, seeds 10-19) and the two baselines on seeds 10-19 and 0-19
 """
 import glob, os, re, sys
 import numpy as np
@@ -156,11 +157,45 @@ def early(arm, pat, share):
 say("SHARE OF NOISY COPIES IN THE FIRST 1e5 (%): " + ", ".join(
     [f"{a} {early(a, r'after (?=[0-9]+ copies: matching share [0-9.]+%, noised share ([0-9.]+)%)([0-9]+)', lambda q: float(q[0])):.0f}" for a in ("qp10_a1", "qp25_a1", "ql10_a1", "ql25_a1")]
     + [f"{a} {early(a, r'locality-correction. ([0-9]+)/([0-9]+)', lambda q: 100 * (1 - int(q[0]) / int(q[1]))):.0f}" for a in ("l10_a1", "l25_a1")]))
+# ---------------- Push part of round 8 (PREREGISTRATION_round8.md): P1 and P2 on seeds 10-19, and 20-seed references ----------------
+# The round has four confirmatory tests with one Holm correction; S1 and S2 (PandaSlide) are not finished. Holm-adjusted values of
+# P1 and P2 can be at most 4 times the raw ones, whatever S1 and S2 give, so 4p is quoted.
+NEW, ALL = range(10, 20), range(20)
+def idiff(a, b, f=iqm):
+    bs = [f(rng.choice(a, len(a))) - f(rng.choice(b, len(b))) for _ in range(5000)]
+    return f"{f(a) - f(b):+.2f} [{np.percentile(bs, 2.5):+.2f}, {np.percentile(bs, 97.5):+.2f}]"
+if all(len(load(a, NEW)) == 10 for a in ("l10_a1", "m10_a1", "translate_goal", "no_da")):
+    say("ROUND 8, PUSH, new seeds 10-19 (P1, P2: Mann-Whitney U; Fisher beside it)")
+    for n, x, y in (("P1 1 cm corrected vs exact TranslateGoal", "l10_a1", "translate_goal"), ("P2 1 cm corrected vs 1 cm pushes only", "l10_a1", "m10_a1")):
+        a, b = load(x, NEW), load(y, NEW)
+        say(f"  {n}: IQM {iqm(a):.2f} vs {iqm(b):.2f}, MWU p = {mwu(a, b):.3g} (4p = {min(1, 4 * mwu(a, b)):.2g}); learned {L(a)}/10 vs {L(b)}/10, Fisher p = {fish(a, b):.2g}; IQM difference {idiff(a, b)}")
+        rows.append(("ROUND 8 PUSH, seeds 10-19 (holm = 4p bound)", n, L(a), 10, L(b), 10, fish(a, b), min(1, 4 * mwu(a, b)), mwu(a, b)))
+        a, b = load(x, NEW, 1.2e5), load(y, NEW, 1.2e5); say(f"    at 1.2e5 updates (exploratory): learned {L(a)}/10 vs {L(b)}/10, Fisher p = {fish(a, b):.2g}, MWU p = {mwu(a, b):.2g}")
+        a, b = load(x, ALL), load(y, ALL); say(f"    pooled seeds 0-19: IQM {iqm(a):.2f} vs {iqm(b):.2f}, learned {L(a)}/20 vs {L(b)}/20, Fisher p = {fish(a, b):.2g}, MWU p = {mwu(a, b):.2g}")
+    say("REFERENCES WITH 20 SEEDS (descriptive)")
+    for a in ("no_da", "translate_goal", "m10_a1", "m25_a1", "l10_a1", "l25_a1"):
+        for sd, nm in ((NEW, "10-19"), (ALL, "0-19")):
+            v = load(a, sd); lo, hi = np.percentile([iqm(rng.choice(v, len(v))) for _ in range(5000)], [2.5, 97.5])
+            say(f"  {a:15s} seeds {nm}: IQM {iqm(v):.2f} [{lo:.2f}, {hi:.2f}], mean {v.mean():.2f}, learned {L(v)}/{len(v)}, below 0.15: {int((v < .15).sum())}")
+    for sd, nm in ((NEW, "10-19"), (ALL, "0-19")):
+        a, b = load("translate_goal", sd), load("no_da", sd)
+        say(f"  exact vs no augmentation, seeds {nm}: {L(a)}/{len(a)} vs {L(b)}/{len(b)}, Fisher p = {fish(a, b):.2g}, MWU p = {mwu(a, b):.2g}, IQM difference {idiff(a, b)}")
+    a, b, c = load("translate_goal", ALL), load("no_da", ALL), [load(x) for x in EV[1:]]
+    say(f"  break-even error with 20-seed references: IQM {cross([iqm(a)] + [iqm(x) for x in c], iqm(b)):.2f} cm, mean {cross([a.mean()] + [x.mean() for x in c], b.mean()):.2f} cm")
+    bs = np.array([[cross([f(rng.choice(v, len(v))) for v in [a] + c], f(rng.choice(b, len(b)))) for f in (iqm, np.mean)] for _ in range(5000)], float)
+    say("    95% bootstrap: IQM [{:.2f}, {:.2f}], mean [{:.2f}, {:.2f}]; no crossing in the tested range: {:.1%} / {:.1%} of resamples".format(
+        *np.nanpercentile(bs[:, 0], [2.5, 97.5]), *np.nanpercentile(bs[:, 1], [2.5, 97.5]), *np.isnan(bs).mean(axis=0)))
+    ev = pool("n")
+    for stem, nm in (("m", "H2 pushes only"), ("l", "H3 corrected")):
+        a = pool(stem, NEW); say(f"  {nm}, new seeds, vs every copy: {L(a)}/20 vs {L(ev)}/20, Fisher p = {fish(a, ev):.2g}, MWU p = {mwu(a, ev):.2g}")
 hours = []
 for a in ("rs10_a1", "rs25_a1", "qp10_a1", "qp25_a1", "ql10_a1", "ql25_a1", "cp_a1"):
     for g in glob.glob(f"{RES}/PandaPush-v3/{a}/ddpg/run_*/monitor.csv"):
         hours.append(float(open(g).read().strip().splitlines()[-1].split(",")[2]) / 3600)
 say(f"COMPUTE of the {len(hours)} control runs: {sum(hours):.0f} run-hours")
+hours = [float(open(g).read().strip().splitlines()[-1].split(",")[2]) / 3600 for a in ("no_da", "translate_goal", "m10_a1", "m25_a1", "l10_a1", "l25_a1")
+         for s in NEW for g in glob.glob(f"{RES}/PandaPush-v3/{a}/ddpg/run_{s}/monitor.csv")]
+say(f"COMPUTE of the {len(hours)} runs on seeds 10-19: {sum(hours):.0f} run-hours")
 
 # ---------------- Fig. 4: which copies are wrong, 1 and 2.5 cm ----------------
 plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 7, "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.spines.top": False,

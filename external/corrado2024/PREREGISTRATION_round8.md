@@ -79,3 +79,13 @@ produce identical next states before and after the change (`offline/test_augment
 round-8 run is affected; the later Push sessions (R61+) will log the push share and how often the correction rule is
 wrong on the agent's own data. Round-10 sessions R91-R105 are queued before R61 because they test the main design
 objection to the round-1-7 claims.
+
+## Note on the analysis (2026-12-30, written after the Push results had been read)
+
+- P1, P2 and the 20-seed baselines were computed on 30 December, when all their seeds had finished but the PandaSlide runs
+  (S1, S2) and seeds 7-9 of `x2_policy` had not. The plan did not say whether to wait. The number of seeds was fixed in advance and
+  complete, so the Push results could not influence when their runs stopped.
+- The Holm correction runs over four tests, two of which are not known yet. An adjusted p-value of P1 or P2 is at most four times
+  the raw one whatever S1 and S2 give; `controls.txt` quotes that bound.
+- Result: P1 (p = 0.85) and P2 (p = 0.12) are not significant even before correction. As planned above, the exploratory claims of
+  rounds 1-7 are dropped and reported as not replicated.

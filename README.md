@@ -50,9 +50,9 @@ python external/corrado2024/controls.py results/corrado2024 figures/paper
 |---|---|
 | Fig. 1, 2, 3, 4 | `fig1_reproduction`, `fig2_dose_response`, `fig3_mechanism`, `fig4_controls` (`.svg`, `.png`) |
 | Table II | `table1_results.csv`, `controls.csv` |
-| Table III, and every other test | `table6_tests.csv`, `paper_numbers.txt`; the pre-registered controls: `controls_tests.csv`, `controls.txt` |
+| Table III, and every other test | `table6_tests.csv`, `paper_numbers.txt`; the pre-registered controls and everything on new seeds: `controls_tests.csv`, `controls.txt` |
 
-The other files there are supplementary. Runs of pre-registered rounds that are not finished yet are left out automatically.
+The other files there are supplementary. `results/` also holds runs of further registered rounds that the paper does not use; the scripts leave them out.
 The simulator checks quoted in the paper (how often labels flip, how often the correction is wrong, chance level) and the
 errors of the learned models are in `external/corrado2024/offline/`. To repeat them after `setup.sh` (below), which also
 installs what they need except scikit-learn:
@@ -84,7 +84,7 @@ There is no dataset to download: all data come from the PyBullet simulator.
 ## Train
 
 Every condition uses the same settings and differs only in its line in `external/corrado2024/runs.txt`. Seeds 0-9
-(0-6 for twice the real data), 400,000 environment steps, tested every 10,000 steps on 80 episodes. Give
+(0-6 for twice the real data; also 10-19 for `no_da`, `translate_goal`, `m10_a1`, `m25_a1`, `l10_a1`, `l25_a1`), 400,000 environment steps, tested every 10,000 steps on 80 episodes. Give
 `--steps 400000`, because the launcher's default is the source paper's 600,000.
 
 ```bash
@@ -122,7 +122,7 @@ rate 0.05, 256 real and 256 augmented transitions per update, one update per 2 s
 action noise 0.2, random action probability 0.3.
 
 **Runtime:** 4.3 hours per run on average on a Kaggle CPU machine (4 virtual cores, two runs at a time, no GPU); about
-1,070 run-hours for the 246 runs of the paper with timing logs.
+1,300 run-hours for the 306 runs of the paper with timing logs.
 
 ## Known limitations
 
@@ -132,7 +132,7 @@ action noise 0.2, random action probability 0.3.
   reseeds at every reset. Re-running a seed gives a different run from the same distribution, not the same curve.
 - With 10 seeds per condition, intervals are wide. The controls that separate *which* copies are wrong from *how many*
   (`external/corrado2024/PREREGISTRATION_round10.md`) settle this for the correction, but not for pushes-only error. A repeat
-  of the comparison conditions on new seeds is not finished.
+  of the comparison conditions on seeds 10-19 gave the same result; the control runs themselves were not repeated.
 
 ## Generative AI and collaboration
 

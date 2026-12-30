@@ -2,5 +2,13 @@ set,comparison,learned_a,n_a,learned_b,n_b,fisher_p,holm_p,mwu_p
 "PRIMARY C1-C3","C1 resting only vs pushes only",0,20,12,20,4.51e-05,0.000135,1.25e-05
 "PRIMARY C1-C3","C2 random copies vs pushes only",8,20,12,20,0.343,0.343,0.0639
 "PRIMARY C1-C3","C3 random copies vs corrected",5,20,18,20,6.86e-05,0.000137,5.25e-05
+"C1n-C3n","C1 resting only vs pushes only",0,20,13,20,1.29e-05,3.87e-05,0.000189
+"C1n-C3n","C2 random copies vs pushes only",8,20,13,20,0.205,0.205,0.0373
+"C1n-C3n","C3 random copies vs corrected",5,20,16,20,0.00123,0.00246,0.000234
+"POOLED","C1 resting only vs pushes only",0,20,25,40,8.45e-07,2.53e-06,2.54e-06
+"POOLED","C2 random copies vs pushes only",8,20,25,40,0.11,0.11,0.0221
+"POOLED","C3 random copies vs corrected",5,20,34,40,7.87e-06,1.57e-05,7.29e-06
 "PRIMARY F1-F2","F1 duplicates vs 1 cm on every copy",1,10,0,10,1,0.00117,0.000583
 "PRIMARY F1-F2","F2 duplicates vs no augmentation",1,10,0,10,1,0.85,0.85
+"ROUND 8 PUSH, seeds 10-19 (holm = 4p bound)","P1 1 cm corrected vs exact TranslateGoal",7,10,8,10,1,1,0.85
+"ROUND 8 PUSH, seeds 10-19 (holm = 4p bound)","P2 1 cm corrected vs 1 cm pushes only",7,10,4,10,0.37,0.485,0.121

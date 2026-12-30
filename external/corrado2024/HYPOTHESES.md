@@ -14,6 +14,8 @@ paper itself was later moved out of the repository). `git show 40f6388:paper/pap
 | Threshold for "a run learned" (score of at least 0.5) | `c9c3e8c`, 11 Dec 2026 13:13 | before any run for H1 or the correction |
 | Controls: resting only, random copies (tests C1-C3) | `43f7658`, 27 Dec 2026 04:37; first run started 05:55 | `PREREGISTRATION_round10.md`, with amendments of the same day |
 | Control: exact duplicates (tests F1-F2) | `7301920`, 27 Dec 2026 19:07; first run started 28 Dec 17:40 | `PREREGISTRATION_round15.md` |
+| Repeat of the pushes-only and corrected runs on seeds 10-19 (C1n-C3n) | `PREREGISTRATION_round10.md`, amendment of 27 Dec 2026 | rule: if the repeat and C1-C3 disagree, the point is called unresolved. Four of the 40 runs had finished before the amendment; the tests are also reported without them |
+| Baselines on seeds 10-19, and the two unplanned comparisons of the 1 cm corrected runs (P1, P2) | `PREREGISTRATION_round8.md`, 26 Dec 2026 | rule: if P1 and P2 do not replicate, the claims are dropped |
 
 Differences between the committed text and the paper: H1 gained "mainly" and is stated for "this error" only; H3 as tested is narrower
 than the committed sentence, because the correction leaves untouched blocks near the gripper noisy. The thresholds of the
