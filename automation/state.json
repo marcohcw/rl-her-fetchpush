@@ -563,7 +563,8 @@
    "last_status": "running"
   },
   "R109": {
-   "launched": "2026-12-30T19:34+00:00"
+   "launched": "2026-12-30T19:34+00:00",
+   "last_status": "running"
   }
  }
 }
