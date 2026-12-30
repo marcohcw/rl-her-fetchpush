@@ -93,5 +93,40 @@ REFERENCES WITH 20 SEEDS (descriptive)
     95% bootstrap: IQM [0.30, 0.83], mean [0.44, 0.83]; no crossing in the tested range: 0.0% / 0.0% of resamples
   H2 pushes only, new seeds, vs every copy: 13/20 vs 0/20, Fisher p = 1.3e-05, MWU p = 0.0002
   H3 corrected, new seeds, vs every copy: 16/20 vs 0/20, Fisher p = 1.5e-07, MWU p = 3e-07
+ROUND 14, SCORES at 1.8e5 updates: IQM [95% bootstrap], mean, learned
+  r10_a1   seeds 0-9  0.47 [0.27, 0.66]  mean 0.46  5/10   0.07 0.11 0.28 0.33 0.47 0.52 0.54 0.66 0.77 0.87
+  r10_a1   seeds 10-19 0.50 [0.28, 0.64]  mean 0.47  5/10   0.07 0.07 0.29 0.46 0.47 0.53 0.62 0.63 0.72 0.81
+  r10_a1   seeds 0-19 0.49 [0.34, 0.61]  mean 0.47  10/20   0.07 0.07 0.07 0.11 0.28 0.29 0.33 0.46 0.47 0.47 0.52 0.53 0.54 0.62 0.63 0.66 0.72 0.77 0.81 0.87
+  s10_a1   seeds 0-9  0.15 [0.11, 0.23]  mean 0.17  0/10   0.07 0.10 0.11 0.11 0.13 0.14 0.17 0.23 0.24 0.44
+  s10_a1   seeds 10-19 0.14 [0.12, 0.18]  mean 0.15  0/10   0.08 0.12 0.12 0.13 0.13 0.14 0.17 0.17 0.20 0.21
+  s10_a1   seeds 0-19 0.14 [0.12, 0.18]  mean 0.16  0/20   0.07 0.08 0.10 0.11 0.11 0.12 0.12 0.13 0.13 0.13 0.14 0.14 0.17 0.17 0.17 0.20 0.21 0.23 0.24 0.44
+  v10_a1   seeds 0-9  0.08 [0.07, 0.09]  mean 0.08  0/10   0.06 0.06 0.07 0.07 0.07 0.08 0.08 0.10 0.10 0.10
+  b02_a1   seeds 0-9  0.66 [0.44, 0.83]  mean 0.62  7/10   0.08 0.32 0.33 0.63 0.68 0.72 0.80 0.81 0.91 0.92
+  b03_a1   seeds 0-9  0.38 [0.20, 0.60]  mean 0.41  4/10   0.08 0.15 0.18 0.22 0.28 0.45 0.55 0.60 0.67 0.93
+  fs10_a1  seeds 0-9  0.60 [0.42, 0.76]  mean 0.59  7/10   0.24 0.25 0.46 0.53 0.55 0.60 0.67 0.78 0.87 0.94
+ROUND 14, REGISTERED TESTS (E1, E4 Mann-Whitney U; E2, E3 Fisher; Holm over the four)
+  E1 reward only vs next state only, seeds 10-19: 5/10 vs 0/10, test p = 0.0257, Holm 0.0772  (Fisher 0.033, MWU 0.026); IQM 0.50 vs 0.14, difference +0.36 [+0.14, +0.50]
+  E2 position and velocity shifted vs exact: 0/10 vs 7/10, test p = 0.0031, Holm 0.0124  (Fisher 0.0031, MWU 0.008); IQM 0.08 vs 0.65, difference -0.57 [-0.79, -0.20]
+  E3 constant shift vs random error of the same mean size (0.2 + 0.3 cm): 11/20 vs 12/20, test p = 1, Holm 1  (Fisher 1, MWU 0.92); IQM 0.52 vs 0.58, difference -0.06 [-0.31, +0.22]
+  E4 next state shifted only in label-flipping copies vs reward only (seeds 0-19): 7/10 vs 10/20, test p = 0.262, Holm 0.524  (Fisher 0.44, MWU 0.26); IQM 0.60 vs 0.49, difference +0.11 [-0.12, +0.33]
+ROUND 14, EXPLORATORY (Fisher / MWU, uncorrected)
+  position and velocity shifted vs position only (n10): 0/10 vs 0/10, 1 / 0.058, IQM difference -0.03 [-0.07, -0.00]
+  position and velocity shifted vs no augmentation: 0/10 vs 0/10, 1 / 0.00018, IQM difference -0.19 [-0.28, -0.12]
+  label-flipping state error vs exact: 7/10 vs 7/10, 1 / 0.79, IQM difference -0.05 [-0.36, +0.35]
+  constant shift 0.25 cm vs 0.2 cm error: 7/10 vs 6/10, 1 / 0.91, IQM difference +0.02 [-0.28, +0.33]
+  constant shift 0.38 cm vs 0.3 cm error: 4/10 vs 6/10, 0.66 / 0.68, IQM difference -0.11 [-0.41, +0.26]
+  constant shift 0.25 cm vs exact: 7/10 vs 7/10, 1 / 0.97, IQM difference +0.02 [-0.32, +0.42]
+  constant shift 0.38 cm vs exact: 4/10 vs 7/10, 0.37 / 0.43, IQM difference -0.27 [-0.56, +0.16]
+  constant shifts (both sizes) vs no augmentation: 11/20 vs 0/10, 0.004 / 0.058
+  at 1.2e+05 updates, reward only vs next state only, seeds 10-19: 0/10 vs 0/10, 1 / 0.026; seeds 0-19: 1/20 vs 0/20, 1 / 0.00056; velocity-matched vs exact: 0/10 vs 2/10, 0.47
+  at 1.5e+05 updates, reward only vs next state only, seeds 10-19: 4/10 vs 0/10, 0.087 / 0.019; seeds 0-19: 6/20 vs 0/20, 0.02 / 0.0017; velocity-matched vs exact: 0/10 vs 6/10, 0.011
+  at 1.8e+05 updates, reward only vs next state only, seeds 10-19: 5/10 vs 0/10, 0.033 / 0.026; seeds 0-19: 10/20 vs 0/20, 0.00044 / 0.00092; velocity-matched vs exact: 0/10 vs 7/10, 0.0031
+  at 2.0e+05 updates, reward only vs next state only, seeds 10-19: 7/10 vs 0/10, 0.0031 / 0.026; seeds 0-19: 13/20 vs 1/20, 0.00014 / 0.00084; velocity-matched vs exact: 0/10 vs 7/10, 0.0031
+  reward only vs exact, seeds 0-19: 10/20 vs 15/20, 0.19 / 0.029, IQM difference -0.23 [-0.43, +0.01]
+  reward only vs no augmentation, seeds 0-19: 10/20 vs 0/20, 0.00044 / 0.0043, IQM difference +0.26 [+0.09, +0.38]
+  next state only vs exact, seeds 0-19: 0/20 vs 15/20, 7.7e-07 / 0.00062, IQM difference -0.58 [-0.70, -0.36]
+  next state only vs no augmentation, seeds 0-19: 0/20 vs 0/20, 1 / 0.0013, IQM difference -0.09 [-0.14, -0.03]
+ACTOR STATISTICS (planned in round 14, descriptive) before 1.8e5 updates, median [range]: stuck (n = 57): saturated components 0.89 [0.55, 1.00], |Q(pi) - Q(random)| 0.24 [0.03, 505213.78]; learned (n = 64): saturated components 0.65 [0.48, 1.00], |Q(pi) - Q(random)| 0.45 [0.27, 0.63]
 COMPUTE of the 70 control runs: 305 run-hours
 COMPUTE of the 60 runs on seeds 10-19: 237 run-hours
+COMPUTE of the 60 runs of round 14: 255 run-hours

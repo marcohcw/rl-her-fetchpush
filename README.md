@@ -60,7 +60,6 @@ The other files there are supplementary. `results/` also holds runs of registere
 | 9, 13 | copies whose error comes from a learned dynamics model |
 | 11 | error only on resting blocks out of reach; four copies per transition |
 | 12 | dropping the copies that the correction would reset |
-| 14 | H1 on new seeds; position and velocity shifted together; a constant shift; label-flipping copies only |
 
 The simulator checks quoted in the paper (how often labels flip, how often the correction is wrong, chance level) and the
 errors of the learned models are in `external/corrado2024/offline/`. To repeat them after `setup.sh` (below), which also
@@ -93,7 +92,7 @@ There is no dataset to download: all data come from the PyBullet simulator.
 ## Train
 
 Every condition uses the same settings and differs only in its line in `external/corrado2024/runs.txt`. Seeds 0-9
-(0-6 for twice the real data; also 10-19 for `no_da`, `translate_goal`, `m10_a1`, `m25_a1`, `l10_a1`, `l25_a1`), 400,000 environment steps, tested every 10,000 steps on 80 episodes. Give
+(0-6 for twice the real data; also 10-19 for `no_da`, `translate_goal`, `r10_a1`, `s10_a1`, `m10_a1`, `m25_a1`, `l10_a1`, `l25_a1`), 400,000 environment steps, tested every 10,000 steps on 80 episodes. Give
 `--steps 400000`, because the launcher's default is the source paper's 600,000, and `--max-hours`, because it otherwise stops
 all runs after 11 hours (the limit of a Kaggle session). Twenty runs, four at a time, take about 21 hours on 4 cores.
 
@@ -127,13 +126,14 @@ Once every condition below has runs, `make_paper_figures.py work/results <folder
 | resting only, 1 and 2.5 cm | `rs10_a1`, `rs25_a1` |
 | random copies, share as pushes only / as corrected | `qp10_a1`, `qp25_a1` / `ql10_a1`, `ql25_a1` |
 | exact duplicates | `cp_a1` |
+| velocity-matched error, constant shift of 0.25 and 0.38 cm, label-flip error | `v10_a1`, `b02_a1`, `b03_a1`, `fs10_a1` |
 
 **Hyperparameters:** 3 layers of 256 units for actor and critic, Adam with learning rate 1e-3, γ = 0.95, target update
 rate 0.05, 256 real and 256 augmented transitions per update, one update per 2 steps after the first 1,000, buffer of 1e6,
 action noise 0.2, random action probability 0.3.
 
 **Runtime:** 4.3 hours per run on average on a Kaggle CPU machine (4 virtual cores, two runs at a time, no GPU); about
-1,300 run-hours for the 306 runs of the paper with timing logs.
+1,560 run-hours for the 366 runs of the paper with timing logs.
 
 ## Known limitations
 
@@ -144,6 +144,8 @@ action noise 0.2, random action probability 0.3.
 - With 10 seeds per condition, intervals are wide. The controls that separate *which* copies are wrong from *how many*
   (`external/corrado2024/PREREGISTRATION_round10.md`) settle this for the correction, but not for pushes-only error. A repeat
   of the comparison conditions on seeds 10-19 gave the same result; the control runs themselves were not repeated.
+- Whether the error acts mainly through the stored next state or the reward (H1) is not settled. A registered repeat gave the
+  same counts, but its test misses significance after correction (`external/corrado2024/PREREGISTRATION_round14.md`).
 
 ## Generative AI and collaboration
 

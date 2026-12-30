@@ -16,6 +16,7 @@ paper itself was later moved out of the repository). `git show 40f6388:paper/pap
 | Control: exact duplicates (tests F1-F2) | `7301920`, 27 Dec 2026 19:07; first run started 28 Dec 17:40 | `PREREGISTRATION_round15.md` |
 | Repeat of the pushes-only and corrected runs on seeds 10-19 (C1n-C3n) | `PREREGISTRATION_round10.md`, amendment of 27 Dec 2026 | rule: if the repeat and C1-C3 disagree, the point is called unresolved. Four of the 40 runs had finished before the amendment; the tests are also reported without them |
 | Baselines on seeds 10-19, and the two unplanned comparisons of the 1 cm corrected runs (P1, P2) | `PREREGISTRATION_round8.md`, 26 Dec 2026 | rule: if P1 and P2 do not replicate, the claims are dropped |
+| Repeat of H1 on seeds 10-19, velocity-matched error, constant shift, label-flip error (E1-E4) | `87fbae0`, 27 Dec 2026 13:54; first run started 29 Dec 10:11 | `PREREGISTRATION_round14.md`; rule: if E1 is not confirmed, H1 is reported as not replicated and leaves the abstract's claims. Result: 5/10 vs 0/10 as before, Mann-Whitney p = 0.026, 0.077 after Holm over the four tests, so H1 is not confirmed |
 
 Differences between the committed text and the paper: H1 gained "mainly" and is stated for "this error" only; H3 as tested is narrower
 than the committed sentence, because the correction leaves untouched blocks near the gripper noisy. The thresholds of the

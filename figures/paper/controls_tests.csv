@@ -12,3 +12,7 @@ set,comparison,learned_a,n_a,learned_b,n_b,fisher_p,holm_p,mwu_p
 "PRIMARY F1-F2","F2 duplicates vs no augmentation",1,10,0,10,1,0.85,0.85
 "ROUND 8 PUSH, seeds 10-19 (holm = 4p bound)","P1 1 cm corrected vs exact TranslateGoal",7,10,8,10,1,1,0.85
 "ROUND 8 PUSH, seeds 10-19 (holm = 4p bound)","P2 1 cm corrected vs 1 cm pushes only",7,10,4,10,0.37,0.485,0.121
+"ROUND 14 (holm over E1-E4)","E1 reward only vs next state only, seeds 10-19",5,10,0,10,0.0325,0.0772,0.0257
+"ROUND 14 (holm over E1-E4)","E2 position and velocity shifted vs exact",0,10,7,10,0.0031,0.0124,0.00803
+"ROUND 14 (holm over E1-E4)","E3 constant shift vs random error of the same mean size (0.2 + 0.3 cm)",11,20,12,20,1,1,0.925
+"ROUND 14 (holm over E1-E4)","E4 next state shifted only in label-flipping copies vs reward only (seeds 0-19)",7,10,10,20,0.44,0.524,0.262

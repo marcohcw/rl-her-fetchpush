@@ -9,6 +9,7 @@ Tests as fixed in PREREGISTRATION_round10.md and PREREGISTRATION_round15.md:
   C1n-C3n  the same as C1-C3 against seeds 10-19 of the comparison arms (reported only once all 40 runs exist), also without
            the four runs that had finished before the amendment (1 cm, seeds 10 and 11), and pooled over seeds 0-19
 and the Push part of PREREGISTRATION_round8.md: P1, P2 (Mann-Whitney U, seeds 10-19) and the two baselines on seeds 10-19 and 0-19
+  E1-E4  PREREGISTRATION_round14.md: H1 on new seeds, velocity-matched error, constant shift, state error only in label-flipping copies
 """
 import glob, os, re, sys
 import numpy as np
@@ -188,6 +189,53 @@ if all(len(load(a, NEW)) == 10 for a in ("l10_a1", "m10_a1", "translate_goal", "
     ev = pool("n")
     for stem, nm in (("m", "H2 pushes only"), ("l", "H3 corrected")):
         a = pool(stem, NEW); say(f"  {nm}, new seeds, vs every copy: {L(a)}/20 vs {L(ev)}/20, Fisher p = {fish(a, ev):.2g}, MWU p = {mwu(a, ev):.2g}")
+# ---------------- Round 14 (PREREGISTRATION_round14.md): E1-E4, Holm over the four; run once all 60 runs exist ----------------
+R14 = {"r10_a1": NEW, "s10_a1": NEW, "v10_a1": range(10), "b02_a1": range(10), "b03_a1": range(10), "fs10_a1": range(10)}
+if all(len(load(a, sd)) == 10 for a, sd in R14.items()):
+    r14 = np.random.default_rng(14)
+    ci = lambda a, b: "{:+.2f} [{:+.2f}, {:+.2f}]".format(iqm(a) - iqm(b), *np.percentile([iqm(r14.choice(a, len(a))) - iqm(r14.choice(b, len(b))) for _ in range(5000)], [2.5, 97.5]))
+    say("ROUND 14, SCORES at 1.8e5 updates: IQM [95% bootstrap], mean, learned")
+    for a, sd in [("r10_a1", range(10)), ("r10_a1", NEW), ("r10_a1", ALL), ("s10_a1", range(10)), ("s10_a1", NEW), ("s10_a1", ALL)] + [(a, range(10)) for a in ("v10_a1", "b02_a1", "b03_a1", "fs10_a1")]:
+        v = load(a, sd); lo, hi = np.percentile([iqm(r14.choice(v, len(v))) for _ in range(5000)], [2.5, 97.5])
+        say(f"  {a:8s} seeds {min(sd)}-{max(sd):<2d} {iqm(v):.2f} [{lo:.2f}, {hi:.2f}]  mean {v.mean():.2f}  {L(v)}/{len(v)}   {' '.join(f'{x:.2f}' for x in np.sort(v))}")
+    two = lambda x, y, at=AT: np.r_[load(x, at=at), load(y, at=at)]
+    E = [("E1 reward only vs next state only, seeds 10-19", load("r10_a1", NEW), load("s10_a1", NEW), mwu),
+         ("E2 position and velocity shifted vs exact", load("v10_a1"), load("translate_goal"), fish),
+         ("E3 constant shift vs random error of the same mean size (0.2 + 0.3 cm)", two("b02_a1", "b03_a1"), two("n02_a1", "n03_a1"), fish),
+         ("E4 next state shifted only in label-flipping copies vs reward only (seeds 0-19)", load("fs10_a1"), load("r10_a1", ALL), mwu)]
+    adj = holm(np.array([t(a, b) for _, a, b, t in E]))
+    say("ROUND 14, REGISTERED TESTS (E1, E4 Mann-Whitney U; E2, E3 Fisher; Holm over the four)")
+    for (n, a, b, t), h in zip(E, adj):
+        say(f"  {n}: {L(a)}/{len(a)} vs {L(b)}/{len(b)}, test p = {t(a, b):.3g}, Holm {h:.3g}  (Fisher {fish(a, b):.2g}, MWU {mwu(a, b):.2g}); IQM {iqm(a):.2f} vs {iqm(b):.2f}, difference {ci(a, b)}")
+        rows.append(("ROUND 14 (holm over E1-E4)", n, L(a), len(a), L(b), len(b), fish(a, b), h, mwu(a, b)))
+    say("ROUND 14, EXPLORATORY (Fisher / MWU, uncorrected)")
+    X = [("position and velocity shifted vs position only (n10)", "v10_a1", "n10_a1"), ("position and velocity shifted vs no augmentation", "v10_a1", "no_da"),
+         ("label-flipping state error vs exact", "fs10_a1", "translate_goal"), ("constant shift 0.25 cm vs 0.2 cm error", "b02_a1", "n02_a1"), ("constant shift 0.38 cm vs 0.3 cm error", "b03_a1", "n03_a1"),
+         ("constant shift 0.25 cm vs exact", "b02_a1", "translate_goal"), ("constant shift 0.38 cm vs exact", "b03_a1", "translate_goal")]
+    for n, x, y in X:
+        a, b = load(x), load(y); say(f"  {n}: {L(a)}/10 vs {L(b)}/10, {fish(a, b):.2g} / {mwu(a, b):.2g}, IQM difference {ci(a, b)}")
+    a, b = two("b02_a1", "b03_a1"), load("no_da"); say(f"  constant shifts (both sizes) vs no augmentation: {L(a)}/20 vs {L(b)}/10, {fish(a, b):.2g} / {mwu(a, b):.2g}")
+    for at in (1.2e5, 1.5e5, 1.8e5, 2.0e5):
+        r = []
+        for sd in (NEW, ALL):
+            a, b = load("r10_a1", sd, at), load("s10_a1", sd, at); r.append(f"seeds {min(sd)}-{max(sd)}: {L(a)}/{len(a)} vs {L(b)}/{len(b)}, {fish(a, b):.2g} / {mwu(a, b):.2g}")
+        a, b = load("v10_a1", at=at), load("translate_goal", at=at)
+        say(f"  at {at:.1e} updates, reward only vs next state only, " + "; ".join(r) + f"; velocity-matched vs exact: {L(a)}/10 vs {L(b)}/10, {fish(a, b):.2g}")
+    for x, nm in (("r10_a1", "reward only"), ("s10_a1", "next state only")):
+        a = load(x, ALL)
+        for y, ny in (("translate_goal", "exact"), ("no_da", "no augmentation")):
+            b = load(y, ALL); say(f"  {nm} vs {ny}, seeds 0-19: {L(a)}/20 vs {L(b)}/20, {fish(a, b):.2g} / {mwu(a, b):.2g}, IQM difference {ci(a, b)}")
+    # planned description of the actor statistics: last print before 1.8e5 updates (3.6e5 steps), every later session with such a log, unfinished rounds left out
+    sat, dq = {"stuck": [], "learned": []}, {"stuck": [], "learned": []}
+    for f in glob.glob(f"{RES}/PandaPush-v3/*/ddpg/run_*/evaluations.npz"):
+        arm, sd = f.split(os.sep)[-4], int(f.split("run_")[-1].split(os.sep)[0])
+        g = glob.glob(f"{RES}/logs_R*/{arm}_s{sd}.log") + glob.glob(f"{RES}/../logs/{arm}_s{sd}.log")
+        if not (arm in {a for a, _ in NAMES} | set(R14) and g): continue
+        q = [(int(a), float(b), float(c)) for a, b, c in re.findall(r"\[actor-stats\] step (\d+): components saturated ([\d.]+),.*?\|Q\(pi\) - Q\(random\)\| ([\d.]+)", open(g[0], errors="ignore").read())]
+        q = [z for z in q if z[0] <= 3.6e5]; v = load(arm, [sd])[0]
+        if q and (v < .2 or v >= .5): k = "stuck" if v < .2 else "learned"; sat[k].append(q[-1][1]); dq[k].append(q[-1][2])
+    say("ACTOR STATISTICS (planned in round 14, descriptive) before 1.8e5 updates, median [range]: " + "; ".join(
+        f"{k} (n = {len(sat[k])}): saturated components {np.median(sat[k]):.2f} [{min(sat[k]):.2f}, {max(sat[k]):.2f}], |Q(pi) - Q(random)| {np.median(dq[k]):.2f} [{min(dq[k]):.2f}, {max(dq[k]):.2f}]" for k in sat if sat[k]))
 hours = []
 for a in ("rs10_a1", "rs25_a1", "qp10_a1", "qp25_a1", "ql10_a1", "ql25_a1", "cp_a1"):
     for g in glob.glob(f"{RES}/PandaPush-v3/{a}/ddpg/run_*/monitor.csv"):
@@ -196,6 +244,9 @@ say(f"COMPUTE of the {len(hours)} control runs: {sum(hours):.0f} run-hours")
 hours = [float(open(g).read().strip().splitlines()[-1].split(",")[2]) / 3600 for a in ("no_da", "translate_goal", "m10_a1", "m25_a1", "l10_a1", "l25_a1")
          for s in NEW for g in glob.glob(f"{RES}/PandaPush-v3/{a}/ddpg/run_{s}/monitor.csv")]
 say(f"COMPUTE of the {len(hours)} runs on seeds 10-19: {sum(hours):.0f} run-hours")
+hours = [float(open(g).read().strip().splitlines()[-1].split(",")[2]) / 3600 for a, sd in (R14.items() if "ROUND 14" in " ".join(out) else [])
+         for s in sd for g in glob.glob(f"{RES}/PandaPush-v3/{a}/ddpg/run_{s}/monitor.csv")]
+say(f"COMPUTE of the {len(hours)} runs of round 14: {sum(hours):.0f} run-hours")
 
 # ---------------- Fig. 4: which copies are wrong, 1 and 2.5 cm ----------------
 plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 7, "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.spines.top": False,
