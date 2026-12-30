@@ -22,6 +22,7 @@ through which part of the learning update does the error act, and can a simple c
 | `TranslateGoal` augmentation | Ablations: error in the reward only, in the next state only, on push outcomes only |
 | PandaPush-v3 environment | Locality correction: resets resting blocks that the gripper could not have reached |
 | | Controls: error on resting blocks only, on a matched share of random copies, and exact duplicates |
+| | Variants of the error: velocity changed to match the shift, one constant shift per run, next state shifted only where the success label would flip |
 | | Experiment design, runs, statistics and figures |
 | | Two small additions that change no result of the paper: read-only diagnostics (`actor_stats.patch`) and the success tolerance as an option (`panda_gym.patch`) |
 
@@ -37,7 +38,7 @@ through which part of the learning update does the error act, and can a simple c
 
 ## Regenerate every figure and test from the raw logs
 
-About a minute on a laptop:
+Two to three minutes on a laptop:
 
 ```bash
 git clone https://github.com/marcohcw/rl-her-fetchpush.git && cd rl-her-fetchpush
@@ -49,10 +50,11 @@ python external/corrado2024/controls.py results/corrado2024 figures/paper
 | In the paper | File in `figures/paper/` |
 |---|---|
 | Fig. 1, 2, 3, 4 | `fig1_reproduction`, `fig2_dose_response`, `fig3_mechanism`, `fig4_controls` (`.svg`, `.png`) |
-| Table II | `table1_results.csv`, `controls.csv` |
+| Table II | `table1_results.csv`; `controls.csv` for the controls, the variants of the error and the column "New seeds" |
 | Table III, and every other test | `table6_tests.csv`, `paper_numbers.txt`; the pre-registered controls and everything on new seeds: `controls_tests.csv`, `controls.txt` |
 
-The other files there are supplementary. `results/` also holds runs of registered rounds that were not finished when the paper was written. The scripts leave them out:
+The other files there are supplementary. 56 of the 383 runs were small pilots with other goal tolerances, another update ratio or
+PandaSlide (`table5_pilots.csv`); the paper does not use them. `results/` also holds runs of registered rounds that were not finished when the paper was written. The scripts leave them out:
 
 | Round (`PREREGISTRATION_round<N>.md`) | What it tests |
 |---|---|

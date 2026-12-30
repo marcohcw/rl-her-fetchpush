@@ -155,6 +155,13 @@ def early(arm, pat, share):
             m = re.findall(pat, open(g, errors="ignore").read())
             if m: v.append(share(min(m, key=lambda q: abs(float(q[-1]) - 1e5))))
     return np.mean(v)
+mv = {}      # share of the first 1e5 copies whose block moved by more than 1 mm, from every run that logs pushes or resting blocks
+for f in glob.glob(f"{RES}/logs_R*/*_s*.log") + glob.glob(f"{RES}/../logs/*_s*.log"):
+    a, sd = os.path.basename(f)[:-4].rsplit("_s", 1)
+    if a not in ("rs10_a1", "rs25_a1", "m10_a1", "m25_a1", "qp10_a1", "qp25_a1"): continue
+    m = re.search(r"\[(push|rest)-share\] (\d+)/100000 |\[matched-random:push\] after 100000 copies: matching share ([\d.]+)%", open(f, errors="ignore").read())
+    if m: mv.setdefault(a, {})[int(sd)] = float(m.group(3)) if m.group(3) else int(m.group(2)) / 1e3 if m.group(1) == "push" else 100 - int(m.group(2)) / 1e3
+say("BLOCK MOVED BY MORE THAN 1 mm, % of the first 1e5 copies, by condition: " + ", ".join(f"{a} {np.mean(list(v.values())):.1f} ({min(v.values()):.1f}-{max(v.values()):.1f}, n = {len(v)})" for a, v in sorted(mv.items())))
 say("SHARE OF NOISY COPIES IN THE FIRST 1e5 (%): " + ", ".join(
     [f"{a} {early(a, r'after (?=[0-9]+ copies: matching share [0-9.]+%, noised share ([0-9.]+)%)([0-9]+)', lambda q: float(q[0])):.0f}" for a in ("qp10_a1", "qp25_a1", "ql10_a1", "ql25_a1")]
     + [f"{a} {early(a, r'locality-correction. ([0-9]+)/([0-9]+)', lambda q: 100 * (1 - int(q[0]) / int(q[1]))):.0f}" for a in ("l10_a1", "l25_a1")]))
@@ -236,6 +243,16 @@ if all(len(load(a, sd)) == 10 for a, sd in R14.items()):
         if q and (v < .2 or v >= .5): k = "stuck" if v < .2 else "learned"; sat[k].append(q[-1][1]); dq[k].append(q[-1][2])
     say("ACTOR STATISTICS (planned in round 14, descriptive) before 1.8e5 updates, median [range]: " + "; ".join(
         f"{k} (n = {len(sat[k])}): saturated components {np.median(sat[k]):.2f} [{min(sat[k]):.2f}, {max(sat[k]):.2f}], |Q(pi) - Q(random)| {np.median(dq[k]):.2f} [{min(dq[k]):.2f}, {max(dq[k]):.2f}]" for k in sat if sat[k]))
+# every other row and column of Table II, added to controls.csv
+rc = np.random.default_rng(2)
+with open(f"{OUT}/controls.csv", "a") as fh:
+    for a, lab, sd in [(a, n, NEW) for a, n in (("no_da", "no augmentation"), ("translate_goal", "exact TranslateGoal"), ("r10_a1", "1 cm, reward only"), ("s10_a1", "1 cm, next state only"),
+                       ("m10_a1", "1 cm, pushes only"), ("m25_a1", "2.5 cm, pushes only"), ("l10_a1", "1 cm, corrected"), ("l25_a1", "2.5 cm, corrected"))] + \
+                      [(a, n, range(10)) for a, n in (("fs10_a1", "1 cm, label-flip"), ("v10_a1", "1 cm, velocity-matched"), ("b02_a1", "constant shift, 0.25 cm"), ("b03_a1", "constant shift, 0.38 cm"))]:
+        v = load(a, sd)
+        if len(v):
+            lo, hi = np.percentile([iqm(rc.choice(v, len(v))) for _ in range(5000)], [2.5, 97.5])
+            fh.write(f'{a},"{lab} (seeds {min(sd)}-{max(sd)})",{len(v)},{iqm(v):.3f},{lo:.3f},{hi:.3f},{v.mean():.3f},{L(v)}\n')
 hours = []
 for a in ("rs10_a1", "rs25_a1", "qp10_a1", "qp25_a1", "ql10_a1", "ql25_a1", "cp_a1"):
     for g in glob.glob(f"{RES}/PandaPush-v3/{a}/ddpg/run_*/monitor.csv"):

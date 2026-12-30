@@ -44,11 +44,11 @@ ROUND8 = {**{a: set(range(10, 20)) for a in ("no_da", "translate_goal", "m10_a1"
 # arms of rounds 9-15, analysed separately
 LATER_ARMS = {"mw_a1", "ms_a1", "mwl_a1", "rs10_a1", "rs25_a1", "qp10_a1", "qp25_a1", "ql10_a1", "ql25_a1", "f10_a1", "f25_a1", "nr10_a1",
               "tg_n4", "n10_n4", "d10_a1", "d25_a1", "mpw_a1", "mps_a1", "mpwl_a1", "v10_a1", "b02_a1", "b03_a1", "fs10_a1", "cp_a1"}
-def load(arm, env=ENV):
+def load(arm, env=ENV, every_seed=False):
     runs = []
     for f in glob.glob(f"{RES}/{env}/{arm}/ddpg/run_*/evaluations.npz"):
         seed = int(f.split("run_")[-1].split(os.sep)[0])
-        if seed in ROUND8.get(arm, ()) and not os.environ.get("INCLUDE_ROUND8"):
+        if seed in ROUND8.get(arm, ()) and not every_seed and not os.environ.get("INCLUDE_ROUND8"):
             continue
         d = np.load(f)
         per = 4 if arm == "x2_policy" else 2
@@ -69,13 +69,13 @@ def boot(v, f=iqm):
     return np.percentile([f(v[i]) for i in idx], [2.5, 97.5])
 
 
-def curve(runs, xmax=2.0e5, step=5e3):
+def curve(runs, xmax=2.0e5, step=5e3, rng=RNG):
     """IQM and 95% bootstrap band of the learning curves on a common grid of updates."""
     grid = np.arange(step, xmax + 1, step)
     Y = np.stack([np.interp(grid, u, s) for _, u, s in runs if u.max() >= xmax - step])
     Ys = np.stack([np.convolve(np.pad(y, 1, mode="edge"), np.ones(3) / 3, mode="valid") for y in Y])  # 3-evaluation smoothing
     m = iqm(Ys, axis=0)
-    idx = RNG.integers(0, len(Ys), (B, len(Ys)))
+    idx = rng.integers(0, len(Ys), (B, len(Ys)))
     bs = np.stack([iqm(Ys[i], axis=0) for i in idx])
     lo, hi = np.percentile(bs, [2.5, 97.5], axis=0)
     return grid, m, lo, hi, len(Ys)
@@ -107,10 +107,11 @@ with open(f"{OUT}/table3_budget.csv", "w") as fh:
     for a, lab in CONDS:
         fh.write(a + "," + ",".join(f"{int((score(RUNS[a], p) >= .5).sum())}/{len(RUNS[a])}" for p in pts) + "\n")
 
-# ---------------- Fig. 1: reproduction ----------------
+# ---------------- Fig. 1: reproduction, with every seed of the three conditions (0-19 for x1 and exact TranslateGoal) ----------------
 fig, ax = plt.subplots(figsize=(3.5, 2.5))
 for a, lab, c in [("x2_policy", "x2 policy data", ORANGE), ("translate_goal", "exact TranslateGoal", BLUE), ("no_da", "no augmentation (x1)", GREY)]:
-    g, m, lo, hi, n = curve(RUNS[a], xmax=1.85e5)
+    curve(RUNS[a], xmax=1.85e5)     # keeps the random stream, and so every interval below, as it was with 10 seeds
+    g, m, lo, hi, n = curve(load(a, every_seed=True), xmax=1.85e5, rng=np.random.default_rng(1))
     ax.fill_between(g / 1e5, lo, hi, color=c, alpha=0.18, lw=0)
     ax.plot(g / 1e5, m, color=c, lw=1.6, label=f"{lab} (n={n})")
 ax.axvline(AT / 1e5, color="#444444", lw=0.7, ls=":")

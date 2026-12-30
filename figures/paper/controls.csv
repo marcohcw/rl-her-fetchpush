@@ -14,3 +14,15 @@ l10_a1,"1 cm, corrected",10,0.895,0.874,0.922,0.897,10
 l25_a1,"2.5 cm, corrected",10,0.642,0.495,0.678,0.578,8
 ql10_a1,"1 cm, random copies (share as corrected)",10,0.477,0.262,0.696,0.478,5
 ql25_a1,"2.5 cm, random copies (share as corrected)",10,0.187,0.127,0.247,0.189,0
+no_da,"no augmentation (seeds 10-19)",10,0.203,0.155,0.250,0.205,0
+translate_goal,"exact TranslateGoal (seeds 10-19)",10,0.724,0.535,0.873,0.681,8
+r10_a1,"1 cm, reward only (seeds 10-19)",10,0.500,0.277,0.641,0.468,5
+s10_a1,"1 cm, next state only (seeds 10-19)",10,0.144,0.122,0.178,0.148,0
+m10_a1,"1 cm, pushes only (seeds 10-19)",10,0.482,0.195,0.771,0.488,4
+m25_a1,"2.5 cm, pushes only (seeds 10-19)",10,0.766,0.595,0.842,0.705,9
+l10_a1,"1 cm, corrected (seeds 10-19)",10,0.808,0.482,0.917,0.704,7
+l25_a1,"2.5 cm, corrected (seeds 10-19)",10,0.677,0.589,0.727,0.655,9
+fs10_a1,"1 cm, label-flip (seeds 0-9)",10,0.596,0.411,0.757,0.588,7
+v10_a1,"1 cm, velocity-matched (seeds 0-9)",10,0.078,0.067,0.094,0.080,0
+b02_a1,"constant shift, 0.25 cm (seeds 0-9)",10,0.662,0.430,0.825,0.621,7
+b03_a1,"constant shift, 0.38 cm (seeds 0-9)",10,0.380,0.207,0.602,0.411,4

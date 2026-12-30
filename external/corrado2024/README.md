@@ -33,7 +33,7 @@ about 85 env steps/s per run on one core.
 - `runs.txt` - the experiments (their arguments)
 - `launch.py` - runs experiments x seeds in parallel, with a time limit
 - `plot.py` - IQM + bootstrap figure, like the paper
-- `controls.py` - the pre-registered tests and figure of the control rounds 10 and 15
+- `controls.py` - the pre-registered tests of rounds 8 (Push part), 10, 14 and 15, everything on new seeds, and Fig. 4
 - `make_paper_figures.py` - regenerates Fig. 1-3 and the other tables of the paper, and `paper_numbers.txt` with every test,
   interval and count quoted in it, from `results/corrado2024/`:
   `python external/corrado2024/make_paper_figures.py results/corrado2024 figures/paper` (about 15 s on a laptop CPU)
@@ -52,7 +52,7 @@ about 85 env steps/s per run on one core.
 
 ## Known differences from the paper
 
-- 10 seeds (0-9) per condition, as in the paper, except x2 policy data (seeds 0-6).
+- 10 seeds (0-9) per condition, as in the paper, except x2 policy data (seeds 0-6). Eight conditions were repeated on seeds 10-19.
 - `commands.txt` in their repo has no line for Figure 3; our arguments follow the paper's text (α = 1, m = 1).
 - Their replay-ratio commands do not set random action probability 0, which the paper's Table 2 note says the
   β experiments use: check before reproducing Figure 6.

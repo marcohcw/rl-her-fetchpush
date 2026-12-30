@@ -66,6 +66,7 @@ SHARE OF COPIES WITH ERROR in the whole run (mean over seeds, from the run logs)
   rs25_a1: noised 97.3% (range 96-98, n = 10)
   l10_a1: noised 45.1% (range 42-50, n = 10)
   l25_a1: noised 37.6% (range 0-44, n = 10)
+BLOCK MOVED BY MORE THAN 1 mm, % of the first 1e5 copies, by condition: m10_a1 6.0 (1.1-9.3, n = 8), m25_a1 9.8 (1.4-14.8, n = 10), qp10_a1 6.0 (0.1-9.1, n = 10), qp25_a1 5.9 (2.6-10.1, n = 10), rs10_a1 3.7 (0.6-5.9, n = 10), rs25_a1 3.5 (2.4-4.3, n = 10)
 SHARE OF NOISY COPIES IN THE FIRST 1e5 (%): qp10_a1 6, qp25_a1 5, ql10_a1 12, ql25_a1 9, l10_a1 20, l25_a1 21
 ROUND 8, PUSH, new seeds 10-19 (P1, P2: Mann-Whitney U; Fisher beside it)
   P1 1 cm corrected vs exact TranslateGoal: IQM 0.81 vs 0.72, MWU p = 0.85 (4p = 1); learned 7/10 vs 8/10, Fisher p = 1; IQM difference +0.08 [-0.27, +0.31]
