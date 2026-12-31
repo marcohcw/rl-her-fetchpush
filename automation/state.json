@@ -594,7 +594,9 @@
   },
   "R113": {
    "launched": "2026-12-31T01:18+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2026-12-31T09:42+00:00",
+   "runs_with_results": 4
   },
   "R114": {
    "launched": "2026-12-31T04:30+00:00",
@@ -607,6 +609,9 @@
   "R116": {
    "launched": "2026-12-31T05:30+00:00",
    "last_status": "running"
+  },
+  "R117": {
+   "launched": "2026-12-31T09:42+00:00"
   }
  }
 }
