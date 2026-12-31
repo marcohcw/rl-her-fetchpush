@@ -647,7 +647,8 @@
    "last_status": "running"
   },
   "R123": {
-   "launched": "2026-12-31T18:38+00:00"
+   "launched": "2026-12-31T18:38+00:00",
+   "last_status": "running"
   }
  }
 }
