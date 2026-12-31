@@ -623,7 +623,8 @@
    "last_status": "running"
   },
   "R119": {
-   "launched": "2026-12-31T12:34+00:00"
+   "launched": "2026-12-31T12:34+00:00",
+   "last_status": "running"
   }
  }
 }
