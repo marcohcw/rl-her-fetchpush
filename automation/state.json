@@ -605,7 +605,8 @@
    "last_status": "running"
   },
   "R116": {
-   "launched": "2026-12-31T05:30+00:00"
+   "launched": "2026-12-31T05:30+00:00",
+   "last_status": "running"
   }
  }
 }
