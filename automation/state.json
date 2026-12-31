@@ -593,7 +593,8 @@
    "last_status": "running"
   },
   "R114": {
-   "launched": "2026-12-31T04:30+00:00"
+   "launched": "2026-12-31T04:30+00:00",
+   "last_status": "running"
   }
  }
 }
