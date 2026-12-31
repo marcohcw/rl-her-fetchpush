@@ -611,7 +611,8 @@
    "last_status": "running"
   },
   "R117": {
-   "launched": "2026-12-31T09:42+00:00"
+   "launched": "2026-12-31T09:42+00:00",
+   "last_status": "running"
   }
  }
 }
