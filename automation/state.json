@@ -707,7 +707,8 @@
    "last_status": "running"
   },
   "R64": {
-   "launched": "2027-01-01T12:28+00:00"
+   "launched": "2027-01-01T12:28+00:00",
+   "last_status": "running"
   }
  }
 }
