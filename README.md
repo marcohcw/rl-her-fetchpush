@@ -22,7 +22,8 @@ through which part of the learning update does the error act, and can a simple c
 | `TranslateGoal` augmentation | Ablations: error in the reward only, in the next state only, on push outcomes only |
 | PandaPush-v3 environment | Locality correction: resets resting blocks that the gripper could not have reached |
 | | Controls: error on resting blocks only, on a matched share of random copies, and exact duplicates |
-| | Variants of the error: velocity changed to match the shift, one constant shift per run, next state shifted only where the success label would flip |
+| | Location tests: error only on resting blocks out of the gripper's reach, or only on resting blocks near it |
+| | Variants of the error: four copies per transition, velocity changed to match the shift, one constant shift per run, next state shifted only where the success label would flip |
 | | Experiment design, runs, statistics and figures |
 | | Two small additions that change no result of the paper: read-only diagnostics (`actor_stats.patch`) and the success tolerance as an option (`panda_gym.patch`) |
 
@@ -53,14 +54,13 @@ python external/corrado2024/controls.py results/corrado2024 figures/paper
 | Table II | `table1_results.csv`; `controls.csv` for the controls, the variants of the error and the column "New seeds" |
 | Table III, and every other test | `table6_tests.csv`, `paper_numbers.txt`; the pre-registered controls and everything on new seeds: `controls_tests.csv`, `controls.txt` |
 
-The other files there are supplementary. 56 of the 383 runs were small pilots with other goal tolerances, another update ratio or
+The other files there are supplementary. 56 of the 433 runs were small pilots with other goal tolerances, another update ratio or
 PandaSlide (`table5_pilots.csv`); the paper does not use them. `results/` also holds runs of registered rounds that were not finished when the paper was written. The scripts leave them out:
 
 | Round (`PREREGISTRATION_round<N>.md`) | What it tests |
 |---|---|
 | 8 (rest of it) | PandaSlide with 10 seeds; three more seeds with twice the real data |
 | 9, 13 | copies whose error comes from a learned dynamics model |
-| 11 | error only on resting blocks out of reach; four copies per transition |
 | 12 | dropping the copies that the correction would reset |
 
 The simulator checks quoted in the paper (how often labels flip, how often the correction is wrong, chance level) and the
@@ -128,6 +128,8 @@ Once every condition below has runs, `make_paper_figures.py work/results <folder
 | resting only, 1 and 2.5 cm | `rs10_a1`, `rs25_a1` |
 | random copies, share as pushes only / as corrected | `qp10_a1`, `qp25_a1` / `ql10_a1`, `ql25_a1` |
 | exact duplicates | `cp_a1` |
+| error out of reach only, near the gripper only | `f10_a1`, `f25_a1`, `nr10_a1` |
+| four copies per transition, exact and 1 cm | `tg_n4`, `n10_n4` |
 | velocity-matched error, constant shift of 0.25 and 0.38 cm, label-flip error | `v10_a1`, `b02_a1`, `b03_a1`, `fs10_a1` |
 
 **Hyperparameters:** 3 layers of 256 units for actor and critic, Adam with learning rate 1e-3, γ = 0.95, target update
@@ -135,7 +137,7 @@ rate 0.05, 256 real and 256 augmented transitions per update, one update per 2 s
 action noise 0.2, random action probability 0.3.
 
 **Runtime:** 4.3 hours per run on average on a Kaggle CPU machine (4 virtual cores, two runs at a time, no GPU); about
-1,560 run-hours for the 366 runs of the paper with timing logs.
+1,770 run-hours for the 416 runs of the paper with timing logs.
 
 ## Known limitations
 

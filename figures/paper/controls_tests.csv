@@ -16,3 +16,5 @@ set,comparison,learned_a,n_a,learned_b,n_b,fisher_p,holm_p,mwu_p
 "ROUND 14 (holm over E1-E4)","E2 position and velocity shifted vs exact",0,10,7,10,0.0031,0.0124,0.00803
 "ROUND 14 (holm over E1-E4)","E3 constant shift vs random error of the same mean size (0.2 + 0.3 cm)",11,20,12,20,1,1,0.925
 "ROUND 14 (holm over E1-E4)","E4 next state shifted only in label-flipping copies vs reward only (seeds 0-19)",7,10,10,20,0.44,0.524,0.262
+"ROUND 11 (holm over the two)","error only on resting blocks out of reach vs corrected (1 + 2.5 cm)",0,20,18,20,3.35e-09,6.7e-09,6.01e-07
+"ROUND 11 (holm over the two)","4 noisy copies vs 1 noisy copy (1 cm)",0,10,0,10,1,1,1

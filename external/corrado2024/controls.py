@@ -9,6 +9,7 @@ Tests as fixed in PREREGISTRATION_round10.md and PREREGISTRATION_round15.md:
   C1n-C3n  the same as C1-C3 against seeds 10-19 of the comparison arms (reported only once all 40 runs exist), also without
            the four runs that had finished before the amendment (1 cm, seeds 10 and 11), and pooled over seeds 0-19
 and the Push part of PREREGISTRATION_round8.md: P1, P2 (Mann-Whitney U, seeds 10-19) and the two baselines on seeds 10-19 and 0-19
+  F1-F2 of round 11  PREREGISTRATION_round11.md: error only on resting blocks out of reach; four copies per transition
   E1-E4  PREREGISTRATION_round14.md: H1 on new seeds, velocity-matched error, constant shift, state error only in label-flipping copies
 """
 import glob, os, re, sys
@@ -237,18 +238,53 @@ if all(len(load(a, sd)) == 10 for a, sd in R14.items()):
     for f in glob.glob(f"{RES}/PandaPush-v3/*/ddpg/run_*/evaluations.npz"):
         arm, sd = f.split(os.sep)[-4], int(f.split("run_")[-1].split(os.sep)[0])
         g = glob.glob(f"{RES}/logs_R*/{arm}_s{sd}.log") + glob.glob(f"{RES}/../logs/{arm}_s{sd}.log")
-        if not (arm in {a for a, _ in NAMES} | set(R14) and g): continue
+        if not (arm in {a for a, _ in NAMES} | set(R14) | {"f10_a1", "f25_a1", "nr10_a1", "tg_n4", "n10_n4"} and g): continue
         q = [(int(a), float(b), float(c)) for a, b, c in re.findall(r"\[actor-stats\] step (\d+): components saturated ([\d.]+),.*?\|Q\(pi\) - Q\(random\)\| ([\d.]+)", open(g[0], errors="ignore").read())]
         q = [z for z in q if z[0] <= 3.6e5]; v = load(arm, [sd])[0]
         if q and (v < .2 or v >= .5): k = "stuck" if v < .2 else "learned"; sat[k].append(q[-1][1]); dq[k].append(q[-1][2])
     say("ACTOR STATISTICS (planned in round 14, descriptive) before 1.8e5 updates, median [range]: " + "; ".join(
         f"{k} (n = {len(sat[k])}): saturated components {np.median(sat[k]):.2f} [{min(sat[k]):.2f}, {max(sat[k]):.2f}], |Q(pi) - Q(random)| {np.median(dq[k]):.2f} [{min(dq[k]):.2f}, {max(dq[k]):.2f}]" for k in sat if sat[k]))
+# ---------------- Round 11 (PREREGISTRATION_round11.md): F1-F2, Holm over the two; run once all 50 runs exist ----------------
+R11 = ("f10_a1", "f25_a1", "nr10_a1", "tg_n4", "n10_n4")
+if all(len(load(a)) == 10 for a in R11):
+    r11 = np.random.default_rng(11)
+    def ci11(a, b):
+        d = [iqm(r11.choice(a, len(a))) - iqm(r11.choice(b, len(b))) for _ in range(5000)]
+        return "{:+.2f} [{:+.2f}, {:+.2f}]".format(iqm(a) - iqm(b), *np.percentile(d, [2.5, 97.5]))
+    say("ROUND 11, SCORES at 1.8e5 updates: IQM [95% bootstrap], mean, learned")
+    for a in R11:
+        v = load(a); lo, hi = np.percentile([iqm(r11.choice(v, len(v))) for _ in range(5000)], [2.5, 97.5])
+        say(f"  {a:8s} {iqm(v):.2f} [{lo:.2f}, {hi:.2f}]  mean {v.mean():.2f}  {L(v)}/{len(v)}   {' '.join(f'{x:.2f}' for x in np.sort(v))}")
+    two11 = lambda x, y, at=AT, sd=range(10): np.r_[load(x, sd, at), load(y, sd, at)]
+    T = [("error only on resting blocks out of reach vs corrected (1 + 2.5 cm)", two11("f10_a1", "f25_a1"), two11("l10_a1", "l25_a1")),
+         ("4 noisy copies vs 1 noisy copy (1 cm)", load("n10_n4"), load("n10_a1"))]
+    adj = holm(np.array([fish(a, b) for _, a, b in T]))
+    say("ROUND 11, REGISTERED TESTS (Fisher; Holm over the two)")
+    for (n, a, b), h in zip(T, adj):
+        say(f"  {n}: {L(a)}/{len(a)} vs {L(b)}/{len(b)}, Fisher p = {fish(a, b):.3g}, Holm {h:.3g}, MWU {mwu(a, b):.2g}; IQM {iqm(a):.2f} vs {iqm(b):.2f}, difference {ci11(a, b)}")
+        rows.append(("ROUND 11 (holm over the two)", n, L(a), len(a), L(b), len(b), fish(a, b), h, mwu(a, b)))
+    for a in ("f10_a1", "f25_a1", "nr10_a1"):
+        q = {n: [] for n in (100000, 400000)}
+        for g in glob.glob(f"{RES}/logs_R*/{a}_s*.log") + glob.glob(f"{RES}/../logs/{a}_s*.log"):
+            for k, n in re.findall(r"\[region-\d\] (\d+)/(\d+) augmented", open(g, errors="ignore").read()):
+                if int(n) in q: q[int(n)].append(100 * int(k) / int(n))
+        say(f"  {a}: % of copies with error, " + "; ".join(f"first {n} copies {np.mean(v):.1f} ({min(v):.1f}-{max(v):.1f}, n = {len(v)})" for n, v in q.items() if v))
+    say("ROUND 11, EXPLORATORY (Fisher / MWU, uncorrected)")
+    X = [("out of reach vs every copy (1 + 2.5 cm)", two11("f10_a1", "f25_a1"), two11("n10_a1", "n25_a1")), ("out of reach vs resting only (1 + 2.5 cm)", two11("f10_a1", "f25_a1"), two11("rs10_a1", "rs25_a1")),
+         ("out of reach vs corrected, seeds 10-19", two11("f10_a1", "f25_a1"), two11("l10_a1", "l25_a1", sd=NEW)), ("out of reach vs random copies (share as corrected)", two11("f10_a1", "f25_a1"), two11("ql10_a1", "ql25_a1")),
+         ("out of reach vs no augmentation", two11("f10_a1", "f25_a1"), load("no_da")), ("near gripper, resting, vs exact", load("nr10_a1"), load("translate_goal")), ("near gripper, resting, vs exact (seeds 0-19)", load("nr10_a1"), load("translate_goal", ALL)),
+         ("near gripper, resting, vs corrected 1 cm", load("nr10_a1"), load("l10_a1")), ("out of reach 1 cm vs near gripper 1 cm", load("f10_a1"), load("nr10_a1")), ("4 exact copies vs 1 exact copy", load("tg_n4"), load("translate_goal")), ("4 exact copies vs 1 exact copy (seeds 0-19)", load("tg_n4"), load("translate_goal", ALL)),
+         ("4 noisy copies vs 4 exact copies", load("n10_n4"), load("tg_n4")), ("4 noisy copies vs no augmentation", load("n10_n4"), load("no_da"))]
+    for n, a, b in X: say(f"  {n}: {L(a)}/{len(a)} vs {L(b)}/{len(b)}, {fish(a, b):.2g} / {mwu(a, b):.2g}, IQM difference {ci11(a, b)}")
+    for at in (1.2e5, 1.5e5, 1.8e5, 2.0e5):
+        f, l, n, e, c, q = two11("f10_a1", "f25_a1", at), two11("l10_a1", "l25_a1", at), load("nr10_a1", at=at), load("translate_goal", at=at), load("l10_a1", at=at), load("n10_n4", at=at)
+        say(f"  at {at:.1e} updates: out of reach vs corrected {L(f)}/20 vs {L(l)}/20, {fish(f, l):.2g}; near gripper vs exact {L(n)}/10 vs {L(e)}/10, {fish(n, e):.2g} / {mwu(n, e):.2g}; near gripper vs corrected 1 cm {L(n)}/10 vs {L(c)}/10; 4 noisy copies {L(q)}/10")
 # every other row and column of Table II, added to controls.csv
 rc = np.random.default_rng(2)
 with open(f"{OUT}/controls.csv", "a") as fh:
     for a, lab, sd in [(a, n, NEW) for a, n in (("no_da", "no augmentation"), ("translate_goal", "exact TranslateGoal"), ("r10_a1", "1 cm, reward only"), ("s10_a1", "1 cm, next state only"),
                        ("m10_a1", "1 cm, pushes only"), ("m25_a1", "2.5 cm, pushes only"), ("l10_a1", "1 cm, corrected"), ("l25_a1", "2.5 cm, corrected"))] + \
-                      [(a, n, range(10)) for a, n in (("fs10_a1", "1 cm, label-flip"), ("v10_a1", "1 cm, velocity-matched"), ("b02_a1", "constant shift, 0.25 cm"), ("b03_a1", "constant shift, 0.38 cm"))]:
+                      [(a, n, range(10)) for a, n in (("f10_a1", "1 cm, out of reach only"), ("f25_a1", "2.5 cm, out of reach only"), ("nr10_a1", "1 cm, resting near gripper only"), ("tg_n4", "exact, 4 copies per transition"), ("n10_n4", "1 cm on every copy, 4 copies per transition"), ("fs10_a1", "1 cm, label-flip"), ("v10_a1", "1 cm, velocity-matched"), ("b02_a1", "constant shift, 0.25 cm"), ("b03_a1", "constant shift, 0.38 cm"))]:
         v = load(a, sd)
         if len(v):
             lo, hi = np.percentile([iqm(rc.choice(v, len(v))) for _ in range(5000)], [2.5, 97.5])
@@ -264,11 +300,13 @@ say(f"COMPUTE of the {len(hours)} runs on seeds 10-19: {sum(hours):.0f} run-hour
 hours = [float(open(g).read().strip().splitlines()[-1].split(",")[2]) / 3600 for a, sd in (R14.items() if "ROUND 14" in " ".join(out) else [])
          for s in sd for g in glob.glob(f"{RES}/PandaPush-v3/{a}/ddpg/run_{s}/monitor.csv")]
 say(f"COMPUTE of the {len(hours)} runs of round 14: {sum(hours):.0f} run-hours")
+hours = [float(open(g).read().strip().splitlines()[-1].split(",")[2]) / 3600 for a in ("f10_a1", "f25_a1", "nr10_a1", "tg_n4", "n10_n4") for g in glob.glob(f"{RES}/PandaPush-v3/{a}/ddpg/run_*/monitor.csv")]
+say(f"COMPUTE of the {len(hours)} runs of round 11: {sum(hours):.0f} run-hours")
 
 # ---------------- Fig. 4: which copies are wrong, 1 and 2.5 cm ----------------
 plt.rcParams.update({"font.size": 8, "axes.labelsize": 8, "legend.fontsize": 7, "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.spines.top": False,
                      "axes.spines.right": False, "legend.frameon": False, "savefig.dpi": 400, "savefig.bbox": "tight", "font.family": "DejaVu Sans", "svg.fonttype": "path"})
-G = [("n", "every\ncopy", "#c0392b"), ("rs", "resting\nonly", "#c0392b"), ("m", "pushes\nonly", "#d97706"), ("qp", "random\ncopies", "#8c8c8c"),
+G = [("n", "every\ncopy", "#c0392b"), ("f", "out of\nreach", "#c0392b") if len(load("f25_a1")) else ("rs", "resting\nonly", "#c0392b"), ("m", "pushes\nonly", "#d97706"), ("qp", "random\ncopies", "#8c8c8c"),
      ("l", "corrected", "#2f855a"), ("ql", "random\ncopies", "#8c8c8c")]
 X = [0, 1, 2.3, 3.35, 4.7, 5.95]
 fig, ax = plt.subplots(figsize=(3.5, 2.6))

@@ -127,7 +127,38 @@ ROUND 14, EXPLORATORY (Fisher / MWU, uncorrected)
   reward only vs no augmentation, seeds 0-19: 10/20 vs 0/20, 0.00044 / 0.0043, IQM difference +0.26 [+0.09, +0.38]
   next state only vs exact, seeds 0-19: 0/20 vs 15/20, 7.7e-07 / 0.00062, IQM difference -0.58 [-0.70, -0.36]
   next state only vs no augmentation, seeds 0-19: 0/20 vs 0/20, 1 / 0.0013, IQM difference -0.09 [-0.14, -0.03]
-ACTOR STATISTICS (planned in round 14, descriptive) before 1.8e5 updates, median [range]: stuck (n = 57): saturated components 0.89 [0.55, 1.00], |Q(pi) - Q(random)| 0.24 [0.03, 505213.78]; learned (n = 64): saturated components 0.65 [0.48, 1.00], |Q(pi) - Q(random)| 0.45 [0.27, 0.63]
+ACTOR STATISTICS (planned in round 14, descriptive) before 1.8e5 updates, median [range]: stuck (n = 89): saturated components 0.87 [0.55, 1.00], |Q(pi) - Q(random)| 0.26 [0.02, 505213.78]; learned (n = 78): saturated components 0.64 [0.47, 1.00], |Q(pi) - Q(random)| 0.47 [0.27, 0.63]
+ROUND 11, SCORES at 1.8e5 updates: IQM [95% bootstrap], mean, learned
+  f10_a1   0.10 [0.09, 0.13]  mean 0.11  0/10   0.06 0.08 0.08 0.10 0.10 0.10 0.11 0.11 0.13 0.20
+  f25_a1   0.08 [0.07, 0.08]  mean 0.08  0/10   0.07 0.07 0.07 0.07 0.08 0.08 0.08 0.08 0.09 0.09
+  nr10_a1  0.89 [0.72, 0.94]  mean 0.81  9/10   0.07 0.77 0.82 0.85 0.92 0.93 0.93 0.93 0.95 0.97
+  tg_n4    0.52 [0.18, 0.86]  mean 0.51  5/10   0.06 0.08 0.08 0.20 0.40 0.57 0.90 0.93 0.95 0.96
+  n10_n4   0.11 [0.07, 0.23]  mean 0.15  0/10   0.05 0.06 0.07 0.08 0.09 0.10 0.17 0.17 0.30 0.43
+ROUND 11, REGISTERED TESTS (Fisher; Holm over the two)
+  error only on resting blocks out of reach vs corrected (1 + 2.5 cm): 0/20 vs 18/20, Fisher p = 3.35e-09, Holm 6.7e-09, MWU 6e-07; IQM 0.09 vs 0.78, difference -0.69 [-0.78, -0.59]
+  4 noisy copies vs 1 noisy copy (1 cm): 0/10 vs 0/10, Fisher p = 1, Holm 1, MWU 1; IQM 0.11 vs 0.11, difference +0.00 [-0.05, +0.11]
+  f10_a1: % of copies with error, first 100000 copies 92.8 (88.1-97.5, n = 10); first 400000 copies 92.6 (89.0-95.6, n = 10)
+  f25_a1: % of copies with error, first 100000 copies 92.7 (88.8-94.6, n = 10); first 400000 copies 95.0 (93.3-96.5, n = 10)
+  nr10_a1: % of copies with error, first 100000 copies 8.3 (1.5-11.3, n = 10); first 400000 copies 15.1 (1.5-18.7, n = 10)
+ROUND 11, EXPLORATORY (Fisher / MWU, uncorrected)
+  out of reach vs every copy (1 + 2.5 cm): 0/20 vs 0/20, 1 / 0.27, IQM difference -0.01 [-0.02, +0.01]
+  out of reach vs resting only (1 + 2.5 cm): 0/20 vs 0/20, 1 / 0.42, IQM difference -0.01 [-0.02, +0.01]
+  out of reach vs corrected, seeds 10-19: 0/20 vs 16/20, 1.5e-07 / 1.9e-07, IQM difference -0.65 [-0.74, -0.52]
+  out of reach vs random copies (share as corrected): 0/20 vs 5/20, 0.047 / 0.00014, IQM difference -0.17 [-0.34, -0.09]
+  out of reach vs no augmentation: 0/20 vs 0/10, 1 / 2.2e-05, IQM difference -0.18 [-0.26, -0.11]
+  near gripper, resting, vs exact: 9/10 vs 7/10, 0.58 / 0.037, IQM difference +0.25 [-0.03, +0.61]
+  near gripper, resting, vs exact (seeds 0-19): 9/10 vs 15/20, 0.63 / 0.037, IQM difference +0.17 [-0.03, +0.39]
+  near gripper, resting, vs corrected 1 cm: 9/10 vs 10/10, 1 / 1, IQM difference -0.00 [-0.18, +0.05]
+  out of reach 1 cm vs near gripper 1 cm: 0/10 vs 9/10, 0.00012 / 0.0022, IQM difference -0.79 [-0.84, -0.62]
+  4 exact copies vs 1 exact copy: 5/10 vs 7/10, 0.65 / 0.91, IQM difference -0.13 [-0.56, +0.39]
+  4 exact copies vs 1 exact copy (seeds 0-19): 5/10 vs 15/20, 0.23 / 0.71, IQM difference -0.21 [-0.56, +0.20]
+  4 noisy copies vs 4 exact copies: 0/10 vs 5/10, 0.033 / 0.059, IQM difference -0.40 [-0.74, -0.03]
+  4 noisy copies vs no augmentation: 0/10 vs 0/10, 1 / 0.021, IQM difference -0.16 [-0.25, -0.03]
+  at 1.2e+05 updates: out of reach vs corrected 0/20 vs 12/20, 4.5e-05; near gripper vs exact 6/10 vs 2/10, 0.17 / 0.076; near gripper vs corrected 1 cm 6/10 vs 10/10; 4 noisy copies 0/10
+  at 1.5e+05 updates: out of reach vs corrected 0/20 vs 16/20, 1.5e-07; near gripper vs exact 9/10 vs 6/10, 0.3 / 0.14; near gripper vs corrected 1 cm 9/10 vs 10/10; 4 noisy copies 0/10
+  at 1.8e+05 updates: out of reach vs corrected 0/20 vs 18/20, 3.4e-09; near gripper vs exact 9/10 vs 7/10, 0.58 / 0.037; near gripper vs corrected 1 cm 9/10 vs 10/10; 4 noisy copies 0/10
+  at 2.0e+05 updates: out of reach vs corrected 0/20 vs 18/20, 3.4e-09; near gripper vs exact 9/10 vs 7/10, 0.58 / 0.045; near gripper vs corrected 1 cm 9/10 vs 10/10; 4 noisy copies 1/10
 COMPUTE of the 70 control runs: 305 run-hours
 COMPUTE of the 60 runs on seeds 10-19: 237 run-hours
 COMPUTE of the 60 runs of round 14: 255 run-hours
+COMPUTE of the 50 runs of round 11: 211 run-hours

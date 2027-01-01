@@ -33,7 +33,7 @@ about 85 env steps/s per run on one core.
 - `runs.txt` - the experiments (their arguments)
 - `launch.py` - runs experiments x seeds in parallel, with a time limit
 - `plot.py` - IQM + bootstrap figure, like the paper
-- `controls.py` - the pre-registered tests of rounds 8 (Push part), 10, 14 and 15, everything on new seeds, and Fig. 4
+- `controls.py` - the pre-registered tests of rounds 8 (Push part), 10, 11, 14 and 15, everything on new seeds, and Fig. 4
 - `make_paper_figures.py` - regenerates Fig. 1-3 and the other tables of the paper, and `paper_numbers.txt` with every test,
   interval and count quoted in it, from `results/corrado2024/`:
   `python external/corrado2024/make_paper_figures.py results/corrado2024 figures/paper` (about 15 s on a laptop CPU)
