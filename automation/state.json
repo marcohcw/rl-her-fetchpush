@@ -701,7 +701,8 @@
    "last_status": "running"
   },
   "R62": {
-   "launched": "2027-01-01T09:06+00:00"
+   "launched": "2027-01-01T09:06+00:00",
+   "last_status": "running"
   }
  }
 }
