@@ -137,7 +137,7 @@ rate 0.05, 256 real and 256 augmented transitions per update, one update per 2 s
 action noise 0.2, random action probability 0.3.
 
 **Runtime:** 4.3 hours per run on average on a Kaggle CPU machine (4 virtual cores, two runs at a time, no GPU); about
-1,770 run-hours for the 416 runs of the paper with timing logs.
+1,770 run-hours for the 416 runs with timing logs, pilots included.
 
 ## Known limitations
 

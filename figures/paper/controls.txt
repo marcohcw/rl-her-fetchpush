@@ -128,6 +128,15 @@ ROUND 14, EXPLORATORY (Fisher / MWU, uncorrected)
   next state only vs exact, seeds 0-19: 0/20 vs 15/20, 7.7e-07 / 0.00062, IQM difference -0.58 [-0.70, -0.36]
   next state only vs no augmentation, seeds 0-19: 0/20 vs 0/20, 1 / 0.0013, IQM difference -0.09 [-0.14, -0.03]
 ACTOR STATISTICS (planned in round 14, descriptive) before 1.8e5 updates, median [range]: stuck (n = 89): saturated components 0.87 [0.55, 1.00], |Q(pi) - Q(random)| 0.26 [0.02, 505213.78]; learned (n = 78): saturated components 0.64 [0.47, 1.00], |Q(pi) - Q(random)| 0.47 [0.27, 0.63]
+CONTROLS BY ERROR SIZE (secondary, uncorrected: Fisher / MWU)
+  random copies vs pushes only, 1 cm, m10 seeds 0-9: 5/10 vs 5/10, 1 / 0.52
+  random copies vs pushes only, 1 cm, m10 seeds 10-19: 5/10 vs 4/10, 1 / 0.5
+  random copies vs pushes only, 2.5 cm, m25 seeds 0-9: 3/10 vs 7/10, 0.18 / 0.16
+  random copies vs pushes only, 2.5 cm, m25 seeds 10-19: 3/10 vs 9/10, 0.02 / 0.0091
+  random copies vs corrected, 1 cm, l10 seeds 0-9: 5/10 vs 10/10, 0.033 / 0.00077
+  random copies vs corrected, 1 cm, l10 seeds 10-19: 5/10 vs 7/10, 0.65 / 0.054
+  random copies vs corrected, 2.5 cm, l25 seeds 0-9: 0/10 vs 8/10, 0.00071 / 0.0022
+  random copies vs corrected, 2.5 cm, l25 seeds 10-19: 0/10 vs 9/10, 0.00012 / 0.00018
 ROUND 11, SCORES at 1.8e5 updates: IQM [95% bootstrap], mean, learned
   f10_a1   0.10 [0.09, 0.13]  mean 0.11  0/10   0.06 0.08 0.08 0.10 0.10 0.10 0.11 0.11 0.13 0.20
   f25_a1   0.08 [0.07, 0.08]  mean 0.08  0/10   0.07 0.07 0.07 0.07 0.08 0.08 0.08 0.08 0.09 0.09

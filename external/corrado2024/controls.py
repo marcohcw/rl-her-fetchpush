@@ -244,6 +244,13 @@ if all(len(load(a, sd)) == 10 for a, sd in R14.items()):
         if q and (v < .2 or v >= .5): k = "stuck" if v < .2 else "learned"; sat[k].append(q[-1][1]); dq[k].append(q[-1][2])
     say("ACTOR STATISTICS (planned in round 14, descriptive) before 1.8e5 updates, median [range]: " + "; ".join(
         f"{k} (n = {len(sat[k])}): saturated components {np.median(sat[k]):.2f} [{min(sat[k]):.2f}, {max(sat[k]):.2f}], |Q(pi) - Q(random)| {np.median(dq[k]):.2f} [{min(dq[k]):.2f}, {max(dq[k]):.2f}]" for k in sat if sat[k]))
+# ---------------- secondary analysis named in PREREGISTRATION_round10.md: the control comparisons at each error size ----------------
+say("CONTROLS BY ERROR SIZE (secondary, uncorrected: Fisher / MWU)")
+for nm, x, y in (("random copies vs pushes only", "qp", "m"), ("random copies vs corrected", "ql", "l")):
+    for sz, cm in (("10", "1 cm"), ("25", "2.5 cm")):
+        for sd in (range(10), NEW):
+            a, b = load(f"{x}{sz}_a1"), load(f"{y}{sz}_a1", sd)
+            if len(a) and len(b): say(f"  {nm}, {cm}, {y}{sz} seeds {min(sd)}-{max(sd)}: {L(a)}/{len(a)} vs {L(b)}/{len(b)}, {fish(a, b):.2g} / {mwu(a, b):.2g}")
 # ---------------- Round 11 (PREREGISTRATION_round11.md): F1-F2, Holm over the two; run once all 50 runs exist ----------------
 R11 = ("f10_a1", "f25_a1", "nr10_a1", "tg_n4", "n10_n4")
 if all(len(load(a)) == 10 for a in R11):
