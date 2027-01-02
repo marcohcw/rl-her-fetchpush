@@ -755,7 +755,8 @@
    "last_status": "running"
   },
   "R78": {
-   "launched": "2027-01-02T04:25+00:00"
+   "launched": "2027-01-02T04:25+00:00",
+   "last_status": "running"
   }
  }
 }
