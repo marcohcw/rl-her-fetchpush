@@ -749,7 +749,8 @@
    "last_status": "running"
   },
   "R77": {
-   "launched": "2027-01-02T01:44+00:00"
+   "launched": "2027-01-02T01:44+00:00",
+   "last_status": "running"
   }
  }
 }
