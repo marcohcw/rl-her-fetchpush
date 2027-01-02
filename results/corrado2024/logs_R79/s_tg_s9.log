@@ -1,0 +1,439 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment CartPole-v1[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment Walker2d-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment Humanoid-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment HumanoidStandup-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment Reacher-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment InvertedPendulum-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/envs/registration.py:542: UserWarning: [33mWARN: Overriding environment InvertedDoublePendulum-v4[0m
+  logger.warn(f"Overriding environment {spec.id}")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/_fontconfig_pattern.py:88: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+  parse = parser.parseString(pattern)
+/kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/_fontconfig_pattern.py:92: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+  parser.resetCache()
+/kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+  ParserElement.enablePackrat()
+In /kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'parseString' deprecated - use 'parse_string'
+In /kaggle/working/cw/venv/lib/python3.11/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'resetCache' deprecated - use 'reset_cache'
+Results will be saved to /kaggle/working/cw/results/PandaSlide-v3/s_tg/ddpg//run_9
+Overwriting n_timesteps with n=800000
+pybullet build time: Jan 29 2025 23:17:20
+argv[0]=--background_color_red=0.8745098114013672
+argv[1]=
+argv[2]=
+argv[3]=
+argv[4]=
+argv[5]=
+argv[6]=
+argv[7]=
+argv[8]=
+argv[9]=
+argv[10]=
+argv[11]=
+argv[12]=
+argv[13]=
+argv[14]=
+argv[15]=
+argv[16]=
+argv[17]=
+argv[18]=
+argv[19]=
+argv[20]=
+argv[21]=--background_color_green=0.21176470816135406
+argv[22]=
+argv[23]=
+argv[24]=
+argv[25]=
+argv[26]=
+argv[27]=
+argv[28]=
+argv[29]=
+argv[30]=
+argv[31]=
+argv[32]=
+argv[33]=
+argv[34]=
+argv[35]=
+argv[36]=
+argv[37]=
+argv[38]=
+argv[39]=
+argv[40]=
+argv[41]=
+argv[42]=--background_color_blue=0.1764705926179886
+PyBullet: Constraint Solver: MLCP + Dantzig
+switched solver
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/core.py:317: DeprecationWarning: [33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.[0m
+  deprecation(
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/wrappers/step_api_compatibility.py:39: DeprecationWarning: [33mWARN: Initializing environment in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.[0m
+  deprecation(
+argv[0]=--background_color_red=0.8745098114013672
+argv[1]=
+argv[2]=
+argv[3]=
+argv[4]=
+argv[5]=
+argv[6]=
+argv[7]=
+argv[8]=
+argv[9]=
+argv[10]=
+argv[11]=
+argv[12]=
+argv[13]=
+argv[14]=
+argv[15]=
+argv[16]=
+argv[17]=
+argv[18]=
+argv[19]=
+argv[20]=
+argv[21]=--background_color_green=0.21176470816135406
+argv[22]=
+argv[23]=
+argv[24]=
+argv[25]=
+argv[26]=
+argv[27]=
+argv[28]=
+argv[29]=
+argv[30]=
+argv[31]=
+argv[32]=
+argv[33]=
+argv[34]=
+argv[35]=
+argv[36]=
+argv[37]=
+argv[38]=
+argv[39]=
+argv[40]=
+argv[41]=
+argv[42]=--background_color_blue=0.1764705926179886
+Applying normal noise with std 0.2
+both both
+Namespace(algo='ddpg', env='PandaSlide-v3', seed=9, n_timesteps=800000, eval_freq=10000, eval_episodes=80, trained_agent='', device='cpu', env_kwargs={}, eval_env_kwargs={}, hyperparams=None, linear=False, linear_neural=False, data_factor=1, layers=None, n_critics=None, use_coda=False, coda_n=1, aug_function='translate_goal', aug_function_kwargs={}, aug_n=1.0, aug_ratio=1.0, aug_freq=1, aug_schedule='constant', aug_schedule_kwargs={}, aug_buffer=True, aug_buffer_size=None, aug_constraint=None, separate_aug_critic=False, freeze_features_for_aug_update=0, actor_data_source='both', critic_data_source='both', obs_active_layer_mask=[], aug_active_layer_mask=[], add_policy_kwargs={}, log_folder='/kaggle/working/cw/results', save_best_model=True, model_save_freq=None, experiment_name='s_tg', run_id=9, run_id_offset=0, save_replay_buffer=False, save_aug_replay_buffer=False, verbose=0, random_hyperparameters=False)
+{'learning_rate': 0.001, 'buffer_size': 1000000, 'learning_starts': 1000, 'batch_size': 256, 'tau': 0.05, 'gamma': 0.95, 'train_freq': 2, 'extra_collect_info': (0, 0), 'gradient_steps': 1, 'random_action_prob': 0.3, 'replay_buffer_class': <class 'augment.rl.algs.buffers.ReplayBuffer'>, 'replay_buffer_kwargs': None, 'optimize_memory_usage': False, 'tensorboard_log': None, 'policy_kwargs': {'net_arch': [256, 256, 256], 'n_critics': 1}, 'verbose': 0, 'seed': None, 'device': 'cpu', '_init_setup_model': True, 'aug_function': 'translate_goal', 'aug_ratio': <function constant_schedule.<locals>.func at 0x7b53ac492020>, 'aug_n': 1.0, 'aug_freq': 1, 'aug_buffer': True, 'aug_buffer_size': None, 'aug_constraint': None, 'actor_data_source': 'both', 'critic_data_source': 'both', 'obs_active_layer_mask': [], 'aug_active_layer_mask': [], 'separate_aug_critic': False, 'coda_function': None, 'coda_n': 1, 'policy': 'MlpPolicy', 'noise_type': 'normal', 'noise_std': 0.2, 'aug_function_kwargs': {}}
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/utils/passive_env_checker.py:190: UserWarning: [33mWARN: Future gym versions will require that `Env.reset` can be passed `return_info` to return information from the environment resetting.[0m
+  logger.warn(
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/utils/passive_env_checker.py:137: UserWarning: [33mWARN: The obs returned by the `reset()` method was expecting a numpy array, actual type: <class 'tuple'>[0m
+  logger.warn(
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/spaces/box.py:226: UserWarning: [33mWARN: Casting input x to numpy array.[0m
+  logger.warn("Casting input x to numpy array.")
+/kaggle/working/cw/venv/lib/python3.11/site-packages/gym/utils/passive_env_checker.py:167: UserWarning: [33mWARN: The obs returned by the `reset()` method is not within the observation space with exception: setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (2,) + inhomogeneous part.[0m
+  logger.warn(f"{pre} is not within the observation space with exception: {e}")
+/kaggle/working/cw/uda/augment/rl/augmentation_functions/augmentation_function.py:28: DeprecationWarning: `np.bool` is a deprecated alias for the builtin `bool`. To silence this warning, use `bool` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.bool_` here.
+Deprecated in NumPy 1.20; for more details and guidance: https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations
+  aug_done = np.tile(done, (augmentation_n,1,1)).astype(np.bool)
+Eval num_timesteps=10000, episode_reward=-50.00 +/- 0.00
+Episode length: 50.00 +/- 0.00
+Success rate: 0.00%
+New best mean reward!
+/kaggle/working/cw/uda/augment/rl/augmentation_functions/augmentation_function.py:28: DeprecationWarning: `np.bool` is a deprecated alias for the builtin `bool`. To silence this warning, use `bool` by itself. Doing this will not modify any behavior and is safe. If you specifically wanted the numpy scalar type, use `np.bool_` here.
+Deprecated in NumPy 1.20; for more details and guidance: https://numpy.org/devdocs/release/1.20.0-notes.html#deprecations
+  aug_done = np.tile(done, (augmentation_n,1,1)).astype(np.bool)
+Eval num_timesteps=20000, episode_reward=-49.54 +/- 4.11
+Episode length: 49.55 +/- 4.00
+Success rate: 1.25%
+New best mean reward!
+[actor-stats] step 20000: components saturated 0.423, actions fully saturated 0.094, action s.d. over states 0.792, Q(pi) mean -14.746 s.d. 2.765, mean |Q(pi) - Q(random)| 0.2821
+Eval num_timesteps=30000, episode_reward=-47.15 +/- 9.27
+Episode length: 47.24 +/- 8.99
+Success rate: 8.75%
+New best mean reward!
+Eval num_timesteps=40000, episode_reward=-46.61 +/- 9.42
+Episode length: 46.74 +/- 9.11
+Success rate: 12.50%
+New best mean reward!
+[actor-stats] step 40000: components saturated 0.516, actions fully saturated 0.227, action s.d. over states 0.855, Q(pi) mean -15.899 s.d. 3.332, mean |Q(pi) - Q(random)| 0.2893
+Eval num_timesteps=50000, episode_reward=-41.35 +/- 13.73
+Episode length: 41.66 +/- 13.30
+Success rate: 31.25%
+New best mean reward!
+Eval num_timesteps=60000, episode_reward=-41.65 +/- 13.90
+Episode length: 41.94 +/- 13.47
+Success rate: 28.75%
+[actor-stats] step 60000: components saturated 0.558, actions fully saturated 0.242, action s.d. over states 0.887, Q(pi) mean -15.953 s.d. 3.617, mean |Q(pi) - Q(random)| 0.2716
+Eval num_timesteps=70000, episode_reward=-40.64 +/- 15.22
+Episode length: 40.94 +/- 14.79
+Success rate: 30.00%
+New best mean reward!
+Eval num_timesteps=80000, episode_reward=-38.16 +/- 15.89
+Episode length: 38.54 +/- 15.42
+Success rate: 37.50%
+New best mean reward!
+[actor-stats] step 80000: components saturated 0.607, actions fully saturated 0.326, action s.d. over states 0.872, Q(pi) mean -16.416 s.d. 3.840, mean |Q(pi) - Q(random)| 0.2440
+Eval num_timesteps=90000, episode_reward=-41.30 +/- 14.19
+Episode length: 41.59 +/- 13.75
+Success rate: 28.75%
+Eval num_timesteps=100000, episode_reward=-40.71 +/- 14.91
+Episode length: 41.00 +/- 14.47
+Success rate: 28.75%
+[actor-stats] step 100000: components saturated 0.553, actions fully saturated 0.281, action s.d. over states 0.869, Q(pi) mean -16.004 s.d. 4.356, mean |Q(pi) - Q(random)| 0.2803
+Eval num_timesteps=110000, episode_reward=-39.36 +/- 15.56
+Episode length: 39.69 +/- 15.10
+Success rate: 32.50%
+Eval num_timesteps=120000, episode_reward=-40.90 +/- 14.21
+Episode length: 41.21 +/- 13.77
+Success rate: 31.25%
+[actor-stats] step 120000: components saturated 0.581, actions fully saturated 0.281, action s.d. over states 0.879, Q(pi) mean -16.050 s.d. 4.423, mean |Q(pi) - Q(random)| 0.2818
+Eval num_timesteps=130000, episode_reward=-35.33 +/- 17.00
+Episode length: 35.76 +/- 16.51
+Success rate: 43.75%
+New best mean reward!
+Eval num_timesteps=140000, episode_reward=-37.23 +/- 16.37
+Episode length: 37.62 +/- 15.90
+Success rate: 40.00%
+[actor-stats] step 140000: components saturated 0.586, actions fully saturated 0.326, action s.d. over states 0.869, Q(pi) mean -16.335 s.d. 4.337, mean |Q(pi) - Q(random)| 0.2711
+Eval num_timesteps=150000, episode_reward=-35.55 +/- 17.37
+Episode length: 35.98 +/- 16.89
+Success rate: 42.50%
+Eval num_timesteps=160000, episode_reward=-40.75 +/- 16.17
+Episode length: 41.00 +/- 15.74
+Success rate: 25.00%
+[actor-stats] step 160000: components saturated 0.637, actions fully saturated 0.385, action s.d. over states 0.892, Q(pi) mean -16.761 s.d. 4.428, mean |Q(pi) - Q(random)| 0.2868
+Eval num_timesteps=170000, episode_reward=-36.26 +/- 17.62
+Episode length: 36.65 +/- 17.14
+Success rate: 38.75%
+Eval num_timesteps=180000, episode_reward=-39.04 +/- 16.84
+Episode length: 39.34 +/- 16.38
+Success rate: 30.00%
+[actor-stats] step 180000: components saturated 0.627, actions fully saturated 0.404, action s.d. over states 0.885, Q(pi) mean -16.508 s.d. 4.253, mean |Q(pi) - Q(random)| 0.2810
+Eval num_timesteps=190000, episode_reward=-34.44 +/- 17.79
+Episode length: 34.88 +/- 17.30
+Success rate: 43.75%
+New best mean reward!
+Eval num_timesteps=200000, episode_reward=-33.83 +/- 17.27
+Episode length: 34.30 +/- 16.78
+Success rate: 47.50%
+New best mean reward!
+[actor-stats] step 200000: components saturated 0.661, actions fully saturated 0.414, action s.d. over states 0.894, Q(pi) mean -16.186 s.d. 4.631, mean |Q(pi) - Q(random)| 0.3191
+Eval num_timesteps=210000, episode_reward=-33.04 +/- 18.25
+Episode length: 33.51 +/- 17.77
+Success rate: 47.50%
+New best mean reward!
+Eval num_timesteps=220000, episode_reward=-33.94 +/- 17.71
+Episode length: 34.40 +/- 17.22
+Success rate: 46.25%
+[actor-stats] step 220000: components saturated 0.630, actions fully saturated 0.373, action s.d. over states 0.881, Q(pi) mean -16.246 s.d. 4.523, mean |Q(pi) - Q(random)| 0.2822
+Eval num_timesteps=230000, episode_reward=-37.41 +/- 17.12
+Episode length: 37.77 +/- 16.65
+Success rate: 36.25%
+Eval num_timesteps=240000, episode_reward=-30.02 +/- 17.93
+Episode length: 30.59 +/- 17.44
+Success rate: 56.25%
+New best mean reward!
+[actor-stats] step 240000: components saturated 0.611, actions fully saturated 0.363, action s.d. over states 0.858, Q(pi) mean -15.698 s.d. 4.443, mean |Q(pi) - Q(random)| 0.3107
+Eval num_timesteps=250000, episode_reward=-33.58 +/- 17.54
+Episode length: 34.06 +/- 17.07
+Success rate: 48.75%
+Eval num_timesteps=260000, episode_reward=-31.74 +/- 18.13
+Episode length: 32.25 +/- 17.64
+Success rate: 51.25%
+[actor-stats] step 260000: components saturated 0.617, actions fully saturated 0.373, action s.d. over states 0.857, Q(pi) mean -15.933 s.d. 4.584, mean |Q(pi) - Q(random)| 0.2697
+Eval num_timesteps=270000, episode_reward=-33.30 +/- 17.54
+Episode length: 33.79 +/- 17.05
+Success rate: 48.75%
+Eval num_timesteps=280000, episode_reward=-35.90 +/- 17.00
+Episode length: 36.33 +/- 16.52
+Success rate: 42.50%
+[actor-stats] step 280000: components saturated 0.617, actions fully saturated 0.352, action s.d. over states 0.869, Q(pi) mean -15.820 s.d. 4.293, mean |Q(pi) - Q(random)| 0.3228
+Eval num_timesteps=290000, episode_reward=-30.95 +/- 16.97
+Episode length: 31.52 +/- 16.49
+Success rate: 57.50%
+Eval num_timesteps=300000, episode_reward=-33.15 +/- 17.47
+Episode length: 33.64 +/- 16.98
+Success rate: 48.75%
+[actor-stats] step 300000: components saturated 0.615, actions fully saturated 0.375, action s.d. over states 0.859, Q(pi) mean -15.732 s.d. 4.382, mean |Q(pi) - Q(random)| 0.3518
+Eval num_timesteps=310000, episode_reward=-33.21 +/- 18.40
+Episode length: 33.67 +/- 17.91
+Success rate: 46.25%
+Eval num_timesteps=320000, episode_reward=-31.69 +/- 18.18
+Episode length: 32.20 +/- 17.69
+Success rate: 51.25%
+[actor-stats] step 320000: components saturated 0.641, actions fully saturated 0.418, action s.d. over states 0.870, Q(pi) mean -15.876 s.d. 4.608, mean |Q(pi) - Q(random)| 0.3191
+Eval num_timesteps=330000, episode_reward=-30.21 +/- 17.47
+Episode length: 30.79 +/- 16.99
+Success rate: 57.50%
+Eval num_timesteps=340000, episode_reward=-37.58 +/- 15.88
+Episode length: 37.99 +/- 15.42
+Success rate: 41.25%
+[actor-stats] step 340000: components saturated 0.566, actions fully saturated 0.334, action s.d. over states 0.865, Q(pi) mean -15.394 s.d. 4.617, mean |Q(pi) - Q(random)| 0.3231
+Eval num_timesteps=350000, episode_reward=-30.60 +/- 17.22
+Episode length: 31.18 +/- 16.74
+Success rate: 57.50%
+Eval num_timesteps=360000, episode_reward=-30.55 +/- 18.02
+Episode length: 31.10 +/- 17.53
+Success rate: 55.00%
+[actor-stats] step 360000: components saturated 0.602, actions fully saturated 0.367, action s.d. over states 0.862, Q(pi) mean -14.749 s.d. 5.101, mean |Q(pi) - Q(random)| 0.3526
+Eval num_timesteps=370000, episode_reward=-28.49 +/- 17.60
+Episode length: 29.10 +/- 17.12
+Success rate: 61.25%
+New best mean reward!
+Eval num_timesteps=380000, episode_reward=-28.14 +/- 17.20
+Episode length: 28.79 +/- 16.76
+Success rate: 65.00%
+New best mean reward!
+[actor-stats] step 380000: components saturated 0.587, actions fully saturated 0.354, action s.d. over states 0.864, Q(pi) mean -15.782 s.d. 4.892, mean |Q(pi) - Q(random)| 0.3246
+Eval num_timesteps=390000, episode_reward=-28.44 +/- 17.53
+Episode length: 29.05 +/- 17.06
+Success rate: 61.25%
+Eval num_timesteps=400000, episode_reward=-25.19 +/- 15.90
+Episode length: 25.91 +/- 15.47
+Success rate: 72.50%
+New best mean reward!
+[actor-stats] step 400000: components saturated 0.561, actions fully saturated 0.336, action s.d. over states 0.840, Q(pi) mean -15.007 s.d. 4.786, mean |Q(pi) - Q(random)| 0.3255
+Eval num_timesteps=410000, episode_reward=-30.56 +/- 16.98
+Episode length: 31.15 +/- 16.50
+Success rate: 58.75%
+Eval num_timesteps=420000, episode_reward=-28.25 +/- 16.64
+Episode length: 28.90 +/- 16.18
+Success rate: 65.00%
+[actor-stats] step 420000: components saturated 0.559, actions fully saturated 0.342, action s.d. over states 0.847, Q(pi) mean -14.796 s.d. 5.311, mean |Q(pi) - Q(random)| 0.4215
+Eval num_timesteps=430000, episode_reward=-25.93 +/- 16.69
+Episode length: 26.61 +/- 16.24
+Success rate: 68.75%
+Eval num_timesteps=440000, episode_reward=-25.57 +/- 16.51
+Episode length: 26.30 +/- 16.10
+Success rate: 72.50%
+[actor-stats] step 440000: components saturated 0.574, actions fully saturated 0.369, action s.d. over states 0.836, Q(pi) mean -14.696 s.d. 4.902, mean |Q(pi) - Q(random)| 0.4190
+Eval num_timesteps=450000, episode_reward=-27.48 +/- 16.16
+Episode length: 28.15 +/- 15.71
+Success rate: 67.50%
+Eval num_timesteps=460000, episode_reward=-26.64 +/- 16.90
+Episode length: 27.31 +/- 16.45
+Success rate: 67.50%
+[actor-stats] step 460000: components saturated 0.564, actions fully saturated 0.350, action s.d. over states 0.809, Q(pi) mean -14.716 s.d. 4.845, mean |Q(pi) - Q(random)| 0.3676
+Eval num_timesteps=470000, episode_reward=-25.41 +/- 17.31
+Episode length: 26.09 +/- 16.85
+Success rate: 67.50%
+Eval num_timesteps=480000, episode_reward=-28.94 +/- 17.19
+Episode length: 29.55 +/- 16.72
+Success rate: 61.25%
+[actor-stats] step 480000: components saturated 0.540, actions fully saturated 0.303, action s.d. over states 0.790, Q(pi) mean -14.001 s.d. 5.266, mean |Q(pi) - Q(random)| 0.4578
+Eval num_timesteps=490000, episode_reward=-27.54 +/- 17.32
+Episode length: 28.18 +/- 16.85
+Success rate: 63.75%
+Eval num_timesteps=500000, episode_reward=-21.76 +/- 14.20
+Episode length: 22.57 +/- 13.83
+Success rate: 81.25%
+New best mean reward!
+[actor-stats] step 500000: components saturated 0.567, actions fully saturated 0.396, action s.d. over states 0.818, Q(pi) mean -14.492 s.d. 5.353, mean |Q(pi) - Q(random)| 0.3871
+Eval num_timesteps=510000, episode_reward=-28.10 +/- 16.76
+Episode length: 28.75 +/- 16.30
+Success rate: 65.00%
+Eval num_timesteps=520000, episode_reward=-24.52 +/- 15.85
+Episode length: 25.26 +/- 15.43
+Success rate: 73.75%
+[actor-stats] step 520000: components saturated 0.562, actions fully saturated 0.355, action s.d. over states 0.831, Q(pi) mean -14.690 s.d. 5.106, mean |Q(pi) - Q(random)| 0.3948
+Eval num_timesteps=530000, episode_reward=-21.01 +/- 14.09
+Episode length: 21.84 +/- 13.73
+Success rate: 82.50%
+New best mean reward!
+Eval num_timesteps=540000, episode_reward=-27.00 +/- 16.83
+Episode length: 27.68 +/- 16.39
+Success rate: 67.50%
+[actor-stats] step 540000: components saturated 0.589, actions fully saturated 0.334, action s.d. over states 0.837, Q(pi) mean -14.414 s.d. 5.124, mean |Q(pi) - Q(random)| 0.4212
+Eval num_timesteps=550000, episode_reward=-24.70 +/- 16.12
+Episode length: 25.43 +/- 15.69
+Success rate: 72.50%
+Eval num_timesteps=560000, episode_reward=-19.61 +/- 12.67
+Episode length: 20.48 +/- 12.34
+Success rate: 86.25%
+New best mean reward!
+[actor-stats] step 560000: components saturated 0.576, actions fully saturated 0.348, action s.d. over states 0.846, Q(pi) mean -14.326 s.d. 5.405, mean |Q(pi) - Q(random)| 0.4726
+Eval num_timesteps=570000, episode_reward=-21.39 +/- 13.77
+Episode length: 22.21 +/- 13.40
+Success rate: 82.50%
+Eval num_timesteps=580000, episode_reward=-26.49 +/- 16.20
+Episode length: 27.18 +/- 15.75
+Success rate: 68.75%
+[actor-stats] step 580000: components saturated 0.557, actions fully saturated 0.354, action s.d. over states 0.843, Q(pi) mean -14.445 s.d. 5.319, mean |Q(pi) - Q(random)| 0.2926
+Eval num_timesteps=590000, episode_reward=-23.30 +/- 14.23
+Episode length: 24.10 +/- 13.86
+Success rate: 80.00%
+Eval num_timesteps=600000, episode_reward=-21.94 +/- 14.52
+Episode length: 22.74 +/- 14.14
+Success rate: 80.00%
+[actor-stats] step 600000: components saturated 0.581, actions fully saturated 0.361, action s.d. over states 0.839, Q(pi) mean -13.970 s.d. 5.489, mean |Q(pi) - Q(random)| 0.4954
+Eval num_timesteps=610000, episode_reward=-20.30 +/- 11.64
+Episode length: 21.20 +/- 11.39
+Success rate: 90.00%
+Eval num_timesteps=620000, episode_reward=-22.35 +/- 14.44
+Episode length: 23.15 +/- 14.05
+Success rate: 80.00%
+[actor-stats] step 620000: components saturated 0.522, actions fully saturated 0.322, action s.d. over states 0.810, Q(pi) mean -13.833 s.d. 5.370, mean |Q(pi) - Q(random)| 0.3945
+Eval num_timesteps=630000, episode_reward=-21.48 +/- 13.85
+Episode length: 22.30 +/- 13.49
+Success rate: 82.50%
+Eval num_timesteps=640000, episode_reward=-21.86 +/- 14.12
+Episode length: 22.68 +/- 13.75
+Success rate: 81.25%
+[actor-stats] step 640000: components saturated 0.596, actions fully saturated 0.354, action s.d. over states 0.854, Q(pi) mean -13.583 s.d. 5.599, mean |Q(pi) - Q(random)| 0.4556
+Eval num_timesteps=650000, episode_reward=-17.16 +/- 10.11
+Episode length: 18.09 +/- 9.86
+Success rate: 92.50%
+New best mean reward!
+Eval num_timesteps=660000, episode_reward=-19.35 +/- 11.92
+Episode length: 20.24 +/- 11.63
+Success rate: 88.75%
+[actor-stats] step 660000: components saturated 0.567, actions fully saturated 0.352, action s.d. over states 0.845, Q(pi) mean -13.967 s.d. 5.489, mean |Q(pi) - Q(random)| 0.4935
+Eval num_timesteps=670000, episode_reward=-20.26 +/- 13.07
+Episode length: 21.11 +/- 12.73
+Success rate: 85.00%
+Eval num_timesteps=680000, episode_reward=-19.82 +/- 12.55
+Episode length: 20.70 +/- 12.25
+Success rate: 87.50%
+[actor-stats] step 680000: components saturated 0.605, actions fully saturated 0.389, action s.d. over states 0.856, Q(pi) mean -14.029 s.d. 5.488, mean |Q(pi) - Q(random)| 0.4727
+Eval num_timesteps=690000, episode_reward=-18.21 +/- 11.34
+Episode length: 19.11 +/- 11.06
+Success rate: 90.00%
+Eval num_timesteps=700000, episode_reward=-24.65 +/- 14.82
+Episode length: 25.41 +/- 14.42
+Success rate: 76.25%
+[actor-stats] step 700000: components saturated 0.587, actions fully saturated 0.342, action s.d. over states 0.849, Q(pi) mean -13.302 s.d. 5.510, mean |Q(pi) - Q(random)| 0.5493
+Eval num_timesteps=710000, episode_reward=-22.70 +/- 13.75
+Episode length: 23.51 +/- 13.38
+Success rate: 81.25%
+Eval num_timesteps=720000, episode_reward=-17.94 +/- 9.93
+Episode length: 18.86 +/- 9.69
+Success rate: 92.50%
+[actor-stats] step 720000: components saturated 0.567, actions fully saturated 0.379, action s.d. over states 0.844, Q(pi) mean -13.944 s.d. 5.313, mean |Q(pi) - Q(random)| 0.4241
+Eval num_timesteps=730000, episode_reward=-17.19 +/- 7.90
+Episode length: 18.15 +/- 7.75
+Success rate: 96.25%
+Eval num_timesteps=740000, episode_reward=-19.52 +/- 12.31
+Episode length: 20.40 +/- 12.00
+Success rate: 87.50%
+[actor-stats] step 740000: components saturated 0.538, actions fully saturated 0.330, action s.d. over states 0.828, Q(pi) mean -13.220 s.d. 5.762, mean |Q(pi) - Q(random)| 0.4843
+Eval num_timesteps=750000, episode_reward=-19.31 +/- 11.93
+Episode length: 20.20 +/- 11.64
+Success rate: 88.75%
+Eval num_timesteps=760000, episode_reward=-20.56 +/- 14.01
+Episode length: 21.39 +/- 13.65
+Success rate: 82.50%
+[actor-stats] step 760000: components saturated 0.622, actions fully saturated 0.373, action s.d. over states 0.815, Q(pi) mean -13.549 s.d. 5.906, mean |Q(pi) - Q(random)| 0.5253
+Eval num_timesteps=770000, episode_reward=-19.90 +/- 12.24
+Episode length: 20.77 +/- 11.93
+Success rate: 87.50%
+Eval num_timesteps=780000, episode_reward=-19.40 +/- 12.09
+Episode length: 20.27 +/- 11.77
+Success rate: 87.50%
+[actor-stats] step 780000: components saturated 0.566, actions fully saturated 0.369, action s.d. over states 0.830, Q(pi) mean -13.341 s.d. 5.619, mean |Q(pi) - Q(random)| 0.5233
+Eval num_timesteps=790000, episode_reward=-19.10 +/- 12.78
+Episode length: 19.96 +/- 12.45
+Success rate: 86.25%
+Eval num_timesteps=800000, episode_reward=-16.64 +/- 8.17
+Episode length: 17.60 +/- 8.02
+Success rate: 96.25%
+New best mean reward!
+[actor-stats] step 800000: components saturated 0.559, actions fully saturated 0.330, action s.d. over states 0.826, Q(pi) mean -13.232 s.d. 5.785, mean |Q(pi) - Q(random)| 0.4939
+Results saved to /kaggle/working/cw/results/PandaSlide-v3/s_tg/ddpg//run_9
