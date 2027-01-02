@@ -797,7 +797,8 @@
    "last_status": "running"
   },
   "R86": {
-   "launched": "2027-01-02T17:03+00:00"
+   "launched": "2027-01-02T17:03+00:00",
+   "last_status": "running"
   }
  }
 }
