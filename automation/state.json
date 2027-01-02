@@ -803,7 +803,8 @@
    "last_status": "running"
   },
   "R87": {
-   "launched": "2027-01-02T17:43+00:00"
+   "launched": "2027-01-02T17:43+00:00",
+   "last_status": "running"
   }
  }
 }
