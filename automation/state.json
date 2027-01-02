@@ -758,7 +758,9 @@
   },
   "R77": {
    "launched": "2027-01-02T01:44+00:00",
-   "last_status": "running"
+   "last_status": "complete",
+   "collected": "2027-01-02T12:50+00:00",
+   "runs_with_results": 2
   },
   "R78": {
    "launched": "2027-01-02T04:25+00:00",
@@ -775,6 +777,9 @@
   "R81": {
    "launched": "2027-01-02T10:19+00:00",
    "last_status": "running"
+  },
+  "R82": {
+   "launched": "2027-01-02T12:50+00:00"
   }
  }
 }
